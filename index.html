@@ -268,6 +268,98 @@ const SAFETY=[
 const scan=x=>SAFETY.filter(s=>s.re.test(x)).map(s=>s.t);
 /* personal data is masked as it is typed in: long digit runs (phones, IDs) and e-mail addresses */
 const maskPII=x=>x.replace(/[\d٠-٩]{6,}/g,'—').replace(/\S+@\S+/g,'—');
+/* ---------- expansion: more problems, activities and strategies for the family page (Arabic + English) ---------- */
+(function(){
+const P=(a,e)=>{EN_MAP[a]=e;return a};
+const NEWP=[
+ ['refuse',['العناد ورفض الأوامر والتعليمات','Stubbornness and refusing instructions'],['العناد ورفض الأوامر','Stubbornness and refusing instructions'],{escape:3,attention:1},
+  [['يقول «لا» لكل شيء','Says "no" to everything'],['يتجاهل ما أقوله له','Ignores what I tell him or her'],['يفعل عكس ما أطلبه','Does the opposite of what I ask'],['يجادل ويعاند كثيراً','Argues and resists a lot']],
+  ['لا تكرر الأمر كثيراً؛ قل التعليمة مرة واحدة بوضوح وبجملة قصيرة، ثم انتظر بهدوء وساعده على البدء، وامدح أي بداية.','Say the instruction once, clearly and briefly, then wait calmly, help them start, and praise any start.'],
+  ['firstthen','choice','clear']],
+ ['school',['رفض الذهاب إلى المدرسة صباحاً','Refusing to go to school in the morning'],['رفض الذهاب إلى المدرسة','Refusing to go to school'],{escape:3,sensory:1},
+  [['يبكي أو يتشبث بي عند الخروج','Cries or clings to me at the door'],['يشتكي من ألم في بطنه أو رأسه صباحاً','Complains of a stomach or head ache in the morning'],['يتأخر في الاستعداد عمداً','Deliberately dawdles getting ready'],['يرفض ركوب الحافلة أو دخول المدرسة','Refuses the bus or to go in']],
+  ['جهّز الحقيبة والملابس في الليلة السابقة، وثبّت وداعاً قصيراً بعبارة واحدة ثم المغادرة. تواصل مع المعلمة لمعرفة ما يصعب عليه، وإن استمر الألم الجسدي فاعرضه على الطبيب.','Prepare the bag and clothes the night before and keep goodbyes short with one phrase, then leave. Talk with the teacher about what is hard for them, and see a doctor if physical complaints continue.'],
+  ['goodbye','routine','feelings']],
+ ['toilet',['صعوبة التدريب على الحمام أو الحوادث','Trouble with toileting or accidents'],['صعوبة التدريب على الحمام','Trouble with toileting'],{escape:1,sensory:1,attention:1},
+  [['يتبول أو يتبرز في ملابسه','Wets or soils his or her clothes'],['يرفض الجلوس على المرحاض','Refuses to sit on the toilet'],['لا يخبرني أنه يريد الحمام','Does not tell me when they need to go'],['يخاف من الحمام أو صوت السيفون','Is afraid of the bathroom or the flush']],
+  ['ثبّت أوقاتاً للجلوس (بعد الأكل وقبل النوم) لدقائق قليلة، وامدح المحاولة حتى لو لم ينجح. عند الحوادث لا توبخه ولا تُحرجه، ونظّفه بهدوء. إن تكررت الحوادث بعد سن التدريب فاسأل الطبيب.','Set regular sit times (after meals and before bed) for a few minutes and praise trying, even without success. After accidents do not scold or shame; clean up calmly. If accidents continue beyond the usual age, ask the doctor.'],
+  ['toiletsched','social','tokens']],
+ ['speech',['يصرخ أو يشير بدل أن يطلب بالكلام','Screams or points instead of asking'],['الصراخ أو الإشارة بدل الطلب','Screaming or pointing instead of asking'],{tangible:2,escape:1,attention:1},
+  [['يصرخ حتى أفهم ما يريد','Screams until I understand what they want'],['يسحبني من يدي نحو الشيء','Pulls me by the hand to the thing'],['يبكي لأني لم أفهمه','Cries because I did not understand'],['يشير ويصرّ دون كلمات','Points and insists with no words']],
+  ['سمِّ له ما يشير إليه قبل أن تعطيه («ماء؟ قل: ماء»)، وعلّمه كلمة أو صورة أو إشارة لكل شيء يطلبه كثيراً، واستجب فوراً لأي محاولة. وإن كان تأخر الكلام ملحوظاً فاستشر أخصائي التخاطب.','Name what they point at before giving it ("water? say: water"), teach a word, picture or sign for what they ask for most, and respond right away to any attempt. If speech delay is noticeable, consult a speech therapist.'],
+  ['comm','firstthen','choice']],
+ ['selfinj',['إيذاء النفس (ضرب الرأس، عض اليد)','Hurting themselves (head hitting, biting hand)'],['إيذاء النفس','Hurting themselves'],{sensory:2,escape:2,attention:1},
+  [['يضرب رأسه','Hits their head'],['يعض يده','Bites their hand'],['يخدش جلده','Scratches their skin'],['يضرب جسمه بالجدار','Hits their body against the wall']],
+  ['سلامته أولاً: ضع يدك أو وسادة بين رأسه وما يضربه بهدوء ولا تصرخ. لا تتجاهل هذا السلوك؛ أخبر المدرسة وطبيب الأطفال أو أخصائياً نفسياً في أقرب وقت، فقد يكون وراءه ألم أو ضيق شديد.','Safety first: calmly place your hand or a pillow between the head and what it hits, and do not shout. Do not ignore it; tell the school and a pediatrician or psychologist soon, since pain or severe distress may be behind it.'],
+  ['comm','calm','fidget']],
+ ['hyper',['فرط الحركة والاندفاع في البيت','High activity and impulsivity at home'],['فرط الحركة والاندفاع','High activity and impulsivity'],{sensory:2,escape:1,attention:1},
+  [['لا يجلس دقيقة واحدة','Cannot sit still for a minute'],['يقاطع الحديث ويجيب قبل انتهاء السؤال','Interrupts and answers before the question ends'],['يتسلق ويقفز على الأثاث','Climbs and jumps on furniture'],['يتصرف دون تفكير ويتعرض للخطر','Acts without thinking and gets into danger']],
+  ['أعطه فرصاً يومية للحركة (ركض، قفز، لعب خارجي) قبل الجلوس للواجب، وقسّم المهام لفترات قصيرة. وإن لاحظت أن الأمر يتكرر في كل مكان فاعرضه على مختص للتقييم.','Give daily chances to move (running, jumping, outdoor play) before sitting for homework, and split tasks into short blocks. If it happens everywhere, have a specialist assess it.'],
+  ['fidget','tokens','timer']],
+ ['chores',['رفض الأعمال المنزلية وترتيب الغرفة','Refusing chores and tidying the room'],['رفض الأعمال المنزلية','Refusing chores'],{escape:3,attention:1},
+  [['يرفض ترتيب غرفته','Refuses to tidy their room'],['يبدأ ثم يترك العمل','Starts then abandons the task'],['يشتكي من التعب أو الصعوبة','Complains of being tired or that it is hard'],['ينتظر أن يفعلها غيره','Waits for someone else to do it']],
+  ['اختر مهمة صغيرة واحدة واضحة (مثل: ضع الملابس في السلة)، وصوّر خطواتها، وابدأ معه ثم قلّل مساعدتك تدريجياً. امدح الإنجاز وليس الكمال.','Pick one small clear task (for example, put clothes in the basket), photograph the steps, start together and reduce help gradually. Praise effort, not perfection.'],
+  ['helper','firstthen','tokens']],
+ ['fear',['الخوف والتعلق الزائد بالأسرة','Fear and excessive clinging'],['الخوف والتعلق الزائد','Fear and clinging'],{escape:2,sensory:1,attention:1},
+  [['يخاف من الظلام أو الأماكن الجديدة','Afraid of the dark or new places'],['يتبعني في كل مكان','Follows me everywhere'],['يبكي إن غبت عن نظره','Cries when I am out of sight'],['يرفض النوم وحده','Refuses to sleep alone']],
+  ['لا تسخر من خوفه ولا تجبره دفعة واحدة. عرّضه تدريجياً وبخطوات صغيرة مع مدح شجاعته، وأعطه جملة طمأنة ثابتة. وإن اشتد الخوف أو أثّر على حياته اليومية فاستشر أخصائياً نفسياً.','Do not mock fear or force it all at once. Expose gradually in small steps with praise for bravery, and use a steady reassurance phrase. If fear is strong or affects daily life, consult a psychologist.'],
+  ['feelings','goodbye','calm']],
+ ['social',['صعوبة اللعب مع الأطفال وتكوين صداقات','Difficulty playing and making friends'],['صعوبة اللعب مع الأطفال','Difficulty playing with children'],{attention:2,tangible:1,sensory:1},
+  [['لا ينتظر دوره في اللعب','Does not wait for a turn'],['يأخذ الألعاب من الأطفال','Takes toys from other children'],['يقف جانباً ولا يشارك','Stands aside and does not join'],['يغضب إذا خسر أو لم يُسمع له','Gets angry if they lose or are not heard']],
+  ['رتّب موعد لعب قصيراً (30 إلى 45 دقيقة) مع طفل واحد في البيت أولاً وبنشاط يحبه. قبل اللعب ذكّره بالقواعد (الدور والمشاركة)، وامدح كل مرة ينتظر أو يشارك.','Arrange a short playdate (30 to 45 minutes) with one child at home first, around an activity they like. Before play, remind them of rules (turns, sharing) and praise each time they wait or share.'],
+  ['turns','social','tokens']],
+ ['words',['ألفاظ غير مناسبة أو كلام جارح','Inappropriate words or hurtful speech'],['ألفاظ غير مناسبة','Inappropriate words'],{attention:3,tangible:1},
+  [['يردد كلمات سيئة سمعها','Repeats bad words they heard'],['يشتم أو ينادي بألقاب جارحة','Swears or uses hurtful names'],['يقول كلمات مسيئة ليضحكنا أو ليغضبنا','Says offensive words to make us laugh or upset us'],['يصرخ بعبارات جارحة عند الغضب','Shouts hurtful phrases when angry']],
+  ['لا تضحك ولا تنفعل أمامه؛ قل بهدوء: «هذه كلمة لا نقولها، قل بدلها...» وأعطه البديل (أنا غاضب، أحتاج وقتاً). امدح كل مرة يستخدم كلاماً لطيفاً، وراجع ما يسمعه من الشاشات والأصدقاء.','Do not laugh or react strongly; say calmly, "we do not say that word; say this instead..." and give a replacement (I am angry, I need time). Praise each kind phrase and check what they hear on screens and from friends.'],
+  ['words','feelings','tokens']],
+ ['takes',['أخذ أغراض الآخرين دون إذن','Taking others\' belongings without asking'],['أخذ أغراض الآخرين','Taking others\' belongings'],{tangible:3,attention:1},
+  [['يأخذ أغراض إخوته أو أصدقائه','Takes siblings\' or friends\' things'],['يخبئ أشياء ليست له','Hides things that are not theirs'],['يأخذ نقوداً أو حلوى دون إذن','Takes money or sweets without asking'],['يرفض إعادة ما أخذه','Refuses to give back what they took']],
+  ['لا تصفه بـ«سارق»؛ اسأله بهدوء وأعد الشيء لصاحبه معه، وعلّمه جملة «هل أستطيع أن آخذ هذا؟». وفّر له طرقاً مقبولة للحصول على ما يريده (طلب أو ادخار أو مكافأة).','Do not call them a "thief"; ask calmly and return the item with them, and teach the phrase "may I take this?" Offer acceptable ways to get what they want (asking, saving or earning).'],
+  ['ownership','social','tokens']],
+ ['sensit',['حساسية من الأصوات أو الملابس أو الملمس','Sensitivity to sounds, clothes or textures'],['الحساسية من الأصوات والملمس','Sensitivity to sounds and textures'],{sensory:3,escape:1},
+  [['يغطي أذنيه عند الأصوات العالية','Covers ears at loud sounds'],['يرفض لبس ملابس معينة أو الملصقات','Refuses certain clothes or labels'],['ينزعج من لمس معين','Dislikes certain touch'],['يبكي من الضوء أو الازدحام','Cries at bright light or crowds']],
+  ['سجّل ما يزعجه بالتحديد وجنّبه ما أمكن (قص الملصقات، ملابس قطنية ناعمة، سماعات عازلة). عرّضه تدريجياً وبقدر ما يتحمله، واستشر أخصائي العلاج الوظيفي إذا أثّر ذلك على حياته اليومية.','Note exactly what bothers them and avoid it where possible (cut labels, soft cotton clothes, noise-cancelling headphones). Introduce gradually at a level they can tolerate, and consult an occupational therapist if it affects daily life.'],
+  ['quiet','fidget','calm']]
+];
+const oi=PROBS.findIndex(p=>p.id==='other');
+PROBS.splice(oi,0,...NEWP.map(p=>({id:p[0],t:P(p[1][0],p[1][1])})));
+NEWP.forEach(p=>{PNAME[p[0]]=P(p[2][0],p[2][1]);PRIOR[p[0]]=p[3];BOPT[p[0]]=p[4].map(x=>P(x[0],x[1]));PTIP[p[0]]=P(p[5][0],p[5][1]);AMAP[p[0]]=p[6]});
+
+const A=(k,n,g,m,d,s)=>{ACT[k]={n:P(n[0],n[1]),g:P(g[0],g[1]),m:P(m[0],m[1]),d:P(d[0],d[1]),s:s.map(x=>P(x[0],x[1]))}};
+A('clear',['تعليمة واحدة واضحة','One clear instruction'],['زيادة التعاون وتقليل الجدال','Increase cooperation and reduce arguing'],['لا شيء','Nothing needed'],['تُستخدم عند كل طلب','Used with every request'],
+ [['اقترب منه وانظر إلى عينيه وقل التعليمة بجملة قصيرة (ضع الحذاء).','Get close, make eye contact and say a short instruction (put on your shoes).'],['انتظر 5 إلى 10 ثوانٍ دون تكرار أو صراخ.','Wait 5 to 10 seconds with no repeating or shouting.'],['ساعده بإشارة أو بخطوة أولى ثم امدح فور البدء.','Help with a gesture or first step, then praise right away.']]);
+A('goodbye',['روتين وداع قصير','A short goodbye routine'],['تخفيف القلق عند الانفصال أو الذهاب إلى المدرسة','Ease worry when separating or going to school'],['صورة صغيرة للأسرة، بطاقة «سأعود بعد...»','A small family photo, a "I will be back after..." card'],['دقيقتان صباحاً','Two minutes each morning'],
+ [['اتفقا على وداع ثابت: عبارة وحضن ثم تغادر دون تأخير.','Agree on a fixed goodbye: a phrase and a hug, then leave without delay.'],['أرِه متى ستعود بصورة أو ساعة («بعد الفسحة»).','Show when you will return with a picture or clock ("after break").'],['امدح شجاعته عند اللقاء وتحدثا عن أجمل ما حدث.','Praise their bravery at pickup and talk about the best part of the day.']]);
+A('feelings',['بطاقات المشاعر','Feelings cards'],['تسمية الشعور وطلب المساعدة قبل الانفعال','Naming feelings and asking for help before upset'],['4 وجوه مصوّرة: سعيد، حزين، غاضب، خائف','4 face pictures: happy, sad, angry, scared'],['3 دقائق يومياً','3 minutes a day'],
+ [['اطلب منه كل مساء أن يشير إلى شعوره اليوم.','Each evening ask them to point to how they felt today.'],['سمِّ الشعور بكلمات بسيطة («أنت غاضب لأن اللعبة أُخذت»).','Name the feeling in simple words ("you are angry because the toy was taken").'],['اتفقا على حل لكل شعور (تنفس، ضمة، ركن الهدوء).','Agree on a coping step for each feeling (breathing, hug, calm corner).']]);
+A('turns',['لعبة الدور والانتظار','Turns and waiting game'],['تعليم الانتظار والمشاركة','Teach waiting and sharing'],['لعبة بسيطة، مؤقت، بطاقتا «دوري» و«دورك»','A simple game, a timer, "my turn" and "your turn" cards'],['10 دقائق ثلاث مرات أسبوعياً','10 minutes three times a week'],
+ [['العبا بدور واحد قصير جداً وناديا الأدوار بصوت واضح.','Play with a very short turn and call each turn out loud.'],['ارفع بطاقة «دورك» وامدح انتظاره فوراً.','Hold up the "your turn" card and praise waiting at once.'],['زد مدة الانتظار تدريجياً وأضف لاعباً ثانياً.','Slowly lengthen waiting and add a second player.']]);
+A('fidget',['صندوق الحركة والتنظيم','A movement and calming box'],['منح الجسم حركة أو ضغطاً بطريقة مقبولة','Give the body movement or pressure in an acceptable way'],['كرة ضغط، وسادة، حبل قفز، أشياء ناعمة','Stress ball, pillow, jump rope, soft items'],['5 دقائق قبل المهام أو عند الحاجة','5 minutes before tasks or when needed'],
+ [['اتفقا على أدوات الصندوق وضعاها في مكان ثابت.','Agree on the items and keep the box in a fixed place.'],['قبل الواجب أو الجلوس يقوم بحركات (قفز، دفع الجدار) لدقائق.','Before homework or sitting, do movements (jumps, wall push) for a few minutes.'],['امدحه حين يختار أداة بدل السلوك المزعج.','Praise them when they choose a tool instead of the troubling behavior.']]);
+A('ownership',['صندوق «لي» و«لك»','"Mine" and "yours" boxes'],['تعليم الفرق بين ما يملكه وما يخص غيره','Teach the difference between what is theirs and what belongs to others'],['صندوقان ببطاقتين وأسماء','Two boxes with labels and names'],['5 دقائق يومياً','5 minutes a day'],
+ [['ضع اسمه على أغراضه واسم كل فرد على أغراضه.','Put their name on their things and each person\'s name on theirs.'],['درّبه على سؤال «هل أستطيع أخذها؟» قبل أن يأخذ.','Teach them to ask "may I take it?" before taking.'],['امدح السؤال والإعادة، وأعطه بدائل يستعيرها بإذن.','Praise asking and returning, and offer things to borrow with permission.']]);
+A('quiet',['تقليل الضوضاء والمثيرات','Reduce noise and triggers'],['خفض الانزعاج الحسي وتهيئته مسبقاً','Lower sensory discomfort and prepare ahead'],['سماعات عازلة، ملابس ناعمة، ركن هادئ','Noise-cancelling headphones, soft clothes, a quiet corner'],['تعديل مرة واحدة ثم متابعة','One-time change, then follow up'],
+ [['اعرف ما يزعجه بالتحديد (صوت، ملمس، إضاءة) وسجّله.','Identify exactly what bothers them (sound, texture, light) and note it.'],['أخبره مسبقاً بما سيحدث وأعطه سماعات أو بديلاً مريحاً.','Tell them beforehand what will happen and offer headphones or a comfortable alternative.'],['عرّضه للمثير تدريجياً وبقدر ما يتحمله مع مدح.','Introduce the trigger gradually, at a level they can handle, with praise.']]);
+A('words',['الكلمة البديلة','The replacement words'],['استبدال الألفاظ الجارحة بعبارات مناسبة','Replace hurtful words with suitable phrases'],['بطاقتان: «لا نقول» و«نقول»','Two cards: "we do not say" and "we say"'],['دقيقتان عند الحاجة','Two minutes when needed'],
+ [['اتفقا في وقت هادئ على كلمات بديلة («أنا غاضب»، «ابتعد قليلاً»).','At a calm time agree on replacement phrases ("I am angry", "give me space").'],['حين يقول كلمة سيئة ذكّره بالبديل دون إطالة أو انفعال.','When a bad word appears, remind them of the replacement briefly and calmly.'],['امدح كل مرة يستخدم البديل وزد التعزيز تدريجياً.','Praise every use of the replacement and thin the reinforcement over time.']]);
+A('toiletsched',['جدول الحمام المصوّر','Picture toilet schedule'],['تنظيم أوقات الحمام وتعليم الخطوات','Organise toilet times and teach the steps'],['جدول بأوقات ثابتة وصور خطوات الحمام','A schedule with fixed times and step pictures'],['يومياً','Daily'],
+ [['حدّدا أوقاتاً ثابتة (بعد الفطور وقبل الخروج وقبل النوم) وصوّرا الخطوات.','Set fixed times (after breakfast, before going out, before bed) and photograph the steps.'],['رافقه في البداية وقلّل مساعدتك تدريجياً.','Go with them at first and gradually reduce help.'],['امدح كل خطوة ولا توبخ عند الحوادث.','Praise every step and do not scold after accidents.']]);
+
+/* one more idea per strategy block */
+const pushP=(f,k,a,e)=>STRAT[f][k].push(P(a,e));
+pushP('attention','prevent','سجّل أوقات السلوك لتعرف متى يحتاج انتباهاً أكثر وامنحه مسبقاً.','Note when the behavior appears to learn when they need more attention, and give it in advance.');
+pushP('attention','replace','علّمه جملة قصيرة مثل «شاهدني» حين يريد أن تنظروا إليه.','Teach a short phrase such as "watch me" for when they want you to look.');
+pushP('attention','respond','اتفقوا جميعاً في الأسرة على الاستجابة نفسها حتى لا يتشتت التعلم.','Agree as a family on the same response so learning is not confused.');
+pushP('escape','prevent','ابدأ بمهمة سهلة يتقنها ثم الصعبة (سهل، سهل، صعب).','Start with an easy task they master, then the hard one (easy, easy, hard).');
+pushP('escape','replace','علّمه أن يقول «ممكن بعد قليل؟» كوسيلة مقبولة للتأجيل.','Teach them to say "maybe in a little while?" as an acceptable way to delay.');
+pushP('escape','respond','أعطه لحظة هدوء قصيرة ثم أعد الطلب بصيغة أبسط.','Give a short calm moment, then repeat the request in a simpler way.');
+pushP('tangible','prevent','اجعل الشيء المحبوب مكافأة بعد إنجاز واضح وليس متاحاً دائماً.','Make the favorite item a reward after a clear achievement rather than always available.');
+pushP('tangible','replace','درّبه على عبارة «أستطيع أن أنتظر» وعلى نشاط يشغله أثناء الانتظار.','Practice the phrase "I can wait" and an activity to fill the wait.');
+pushP('tangible','respond','حافظوا في البيت كله على قاعدة واحدة للطلب والانتظار.','Keep one rule for asking and waiting across the whole household.');
+pushP('sensory','prevent','اجعل في يومه وقتاً ثابتاً للحركة أو اللعب الحر.','Build fixed time for movement or free play into the day.');
+pushP('sensory','replace','درّبه على تنفس بطيء أو ضغط اليدين حين يشعر بالانزعاج.','Practice slow breathing or pressing hands together when upset.');
+pushP('sensory','respond','لاحظ ما سبق السلوك (صوت، تعب، جوع) وسجّله لمساعدة الأخصائي.','Note what came before (noise, tiredness, hunger) to help the specialist.');
+})();
 /* Supabase connection (public anon key only; every write goes through narrow RPC functions) */
 const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co';
 const SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
