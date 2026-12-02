@@ -1,0 +1,1392 @@
+<title>مستشار الدمج الذكي</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
+<style>
+/* Layout: sticky header + tab bar, one centered column (max 52rem); chat is the home view, composer sticks to the bottom of the chat. */
+:root{
+  --bg:#F2F5F6; --surface:#FFFFFF; --ink:#12303B; --muted:#587480; --line:#D3DFE3;
+  --accent:#0E7C86; --accent-ink:#FFFFFF; --accent-soft:#DCF0F1;
+  --warn:#8F5A09; --warn-soft:#FBEFD6; --good:#26704A; --good-soft:#DDF1E5; --danger:#A8352A; --danger-soft:#FBE3DF;
+  --f-head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1A1F; --surface:#14262D; --ink:#E5F0F2; --muted:#9BB3BB; --line:#294249;
+  --accent:#4FC3CC; --accent-ink:#06262A; --accent-soft:#12393F;
+  --warn:#E6B552; --warn-soft:#352C12; --good:#74C896; --good-soft:#12301F; --danger:#F29286; --danger-soft:#3A1B17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1A1F; --surface:#14262D; --ink:#E5F0F2; --muted:#9BB3BB; --line:#294249;
+  --accent:#4FC3CC; --accent-ink:#06262A; --accent-soft:#12393F;
+  --warn:#E6B552; --warn-soft:#352C12; --good:#74C896; --good-soft:#12301F; --danger:#F29286; --danger-soft:#3A1B17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;direction:rtl;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);line-height:1.4;margin:0;text-wrap:balance}
+h2{font-size:1.25rem} h3{font-size:1.05rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:52rem;margin-inline:auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand svg{flex:none}
+.brand .t{display:flex;flex-direction:column;min-width:0}
+.brand h1{font-size:1.35rem}
+.brand small{color:var(--muted);font-size:.85rem}
+.pill{margin-inline-start:auto;font-size:.78rem;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--ink);border:1px solid var(--line)}
+.pill.off{background:var(--warn-soft)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+nav.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--muted);font-weight:500}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main{padding-block:18px 28px}
+section.view[hidden]{display:none}
+/* chat */
+.log{display:flex;flex-direction:column;gap:14px;padding-bottom:12px}
+.msg{max-width:92%;border-radius:14px;padding:10px 14px;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:var(--accent-soft);border:1px solid var(--line)}
+.msg.safety{background:var(--danger-soft);border-color:var(--danger)}
+.msg.bot .who{font-size:.78rem;color:var(--muted);margin-bottom:2px}
+.msg p+p{margin-top:8px}
+.blk{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.blk:first-child{margin-top:0;padding-top:0;border-top:0}
+.blk h3{margin-bottom:6px}
+.blk ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.tag{display:inline-block;font-size:.8rem;padding:1px 10px;border-radius:99px;background:var(--accent-soft);border:1px solid var(--line);margin:2px 0 2px 6px}
+.tag.warn{background:var(--warn-soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:14px}
+.cols>div{min-width:0}
+.callout{background:var(--good-soft);border-radius:10px;padding:10px 12px;margin-top:12px}
+.callout b{font-family:var(--f-head);font-size:.92rem}
+.act{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--bg)}
+.act dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.92rem}
+.act dt{color:var(--muted)} .act dd{margin:0}
+.act ol{margin:6px 0 0;padding-inline-start:20px;font-size:.92rem}
+.composer{position:sticky;bottom:0;background:var(--bg);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{background:var(--surface);border:1px solid var(--accent);color:var(--ink);border-radius:99px;padding:5px 14px;font-size:.92rem}
+.chip:hover{background:var(--accent-soft)}
+.chip.quiet{border-color:var(--line);color:var(--muted)}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row textarea{flex:1;min-width:0;resize:vertical;min-height:2.8rem;max-height:10rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:8px 18px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.sm{padding:3px 12px;font-size:.88rem}
+.mic[aria-pressed="true"]{background:var(--danger-soft);border-color:var(--danger)}
+/* generic panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel>h2,.panel>h3{margin-bottom:8px}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:2px 0}
+.kpi b{display:block;font-family:var(--f-head);font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.86rem}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(6rem,38%) 1fr auto;gap:10px;align-items:center;font-size:.92rem}
+.bar .tr{height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden}
+.bar .fl{height:100%;background:var(--accent);border-radius:99px}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.days{display:flex;align-items:flex-end;gap:4px;height:90px;direction:ltr}
+.days i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;display:block}
+.dl{display:flex;gap:4px;direction:ltr;font-size:.7rem;color:var(--muted);margin-top:4px}
+.dl span{flex:1;text-align:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:16px}
+.grid2>*{min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-weight:500;font-size:.94rem}
+.f input,.f select,.f textarea,.inp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:100%}
+.item{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item>div{min-width:0;flex:1 1 14rem}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+.scale{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.scale label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px 10px;background:var(--bg)}
+.scale label:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.92rem;margin-top:10px;overflow-wrap:anywhere}
+.tblw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;min-width:30rem;width:100%;font-size:.88rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:start}
+th{background:var(--accent-soft)}
+.toast{position:fixed;inset-inline:0;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:20}
+.toast span{background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-size:.92rem;max-width:90%}
+@media (prefers-reduced-motion:no-preference){.msg{animation:in .25s ease-out}@keyframes in{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+/* robot stage */
+.stage{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 16px;margin-bottom:16px}
+.stage .st{flex:1 1 14rem;min-width:0}
+.stage .st b{font-family:var(--f-head);font-size:1.05rem;display:block}
+.robot{width:96px;height:104px;flex:none;overflow:visible}
+.robot .skin{fill:var(--surface);stroke:var(--ink);stroke-width:4}
+.robot .screen{fill:var(--accent-soft);stroke:var(--line);stroke-width:2}
+.robot .eye{fill:var(--ink);transform-box:fill-box;transform-origin:center}
+.robot .mouth{fill:var(--accent);transform-box:fill-box;transform-origin:center}
+.robot .ear{fill:var(--line)}
+.robot .torso{fill:var(--accent)}
+.robot .ant{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.robot .bulb{fill:var(--accent)}
+.robot .cheek{fill:var(--accent);opacity:.35}
+.robot .badge{fill:none;stroke:var(--accent-ink);stroke-width:2.6}
+.robot .ring{fill:none;stroke:var(--accent);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.stage[data-state="listening"] .ear{fill:var(--accent)}
+.stage[data-state="listening"] .ring{opacity:.5}
+.stage[data-state="speaking"] .mouth{transform:scaleY(1.7)}
+@media (prefers-reduced-motion:no-preference){
+  .robot .eye{animation:blink 4.2s infinite}
+  .stage[data-state="speaking"] .mouth{animation:talk .3s ease-in-out infinite alternate}
+  .stage[data-state="speaking"] .bulb{animation:pulse .6s ease-in-out infinite alternate}
+  .stage[data-state="listening"] .ring{animation:ring 1.3s ease-out infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  @keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(2)}}
+  @keyframes pulse{from{opacity:1}to{opacity:.35}}
+  @keyframes ring{from{opacity:.7;transform:scale(.92)}to{opacity:0;transform:scale(1.2)}}
+}
+.school{margin-top:8px;padding:6px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;font-size:.88rem}
+.school b{font-family:var(--f-head);font-size:.95rem}
+.school span{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--accent);border-radius:99px;overflow:hidden}
+.seg-b{background:transparent;border:0;padding:5px 20px;color:var(--ink);font-weight:500}
+.seg-b[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip[aria-pressed="true"]::before{content:"\2713\00a0"}
+.composer.pickonly #inp,.composer.pickonly #mic{display:none}
+.follow{margin-top:8px;width:100%}
+.follow summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:36px}
+.trend{width:100%;max-width:26rem;height:auto;display:block;margin:6px 0}
+.trend .grid{stroke:var(--line);stroke-width:1}
+.trend .ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.trend .pt{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+.trend .ax{fill:var(--muted);font-size:10px}
+@media (max-width:700px),(max-height:700px){
+  header.top{position:static;padding-block:8px 0}
+  .stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;gap:8px 10px;padding:6px 10px;margin-bottom:8px;flex-wrap:nowrap;align-items:flex-start}
+  .stage .robot{width:46px;height:50px;margin-top:2px}
+  .stage .st{flex:1 1 0}
+  .stage .st b{font-size:.95rem}
+  #modeHelp{display:none}
+  .stage .acts{margin-top:4px!important;gap:6px;flex-wrap:wrap}
+  .stage .acts>span.small{display:none}
+  .stage .seg-b{padding:3px 8px;min-height:32px;font-size:.8rem}
+  #testVoice{display:none}
+  #voiceInfo{font-size:.75rem;line-height:1.4}
+  #readToggle{min-height:32px;padding:2px 10px;font-size:.8rem}
+  .stage .btn.sm{padding:2px 10px;min-height:32px;font-size:.82rem}
+  .composer{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  .composer .chips{max-height:30vh;max-height:30dvh;overflow-y:auto;gap:6px;margin-bottom:6px;overscroll-behavior:contain}
+  .composer .chip{padding:4px 11px;min-height:38px;font-size:.88rem}
+  .row textarea{min-height:2.6rem;max-height:5rem}
+  .toast{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+}
+.log .msg{scroll-margin-bottom:calc(var(--cmp-h,0px) + 12px);scroll-margin-top:130px}
+#readToggle[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#readToggle[aria-pressed="false"]{color:var(--muted);border-color:var(--line)}
+#readToggle[aria-pressed="false"]::after{content:" (متوقف)"}
+/* bigger, more expressive robot: eyes widen, mouth opens and closes, head bobs while speaking */
+.robot .mouth-in{fill:var(--ink);opacity:0;transform-box:fill-box;transform-origin:center}
+.robot{transform-origin:50% 100%}
+.stage[data-state="speaking"] .robot .mouth-in,
+.robot.speaking .mouth-in{opacity:1;transform:scaleY(2)}
+.stage[data-state="speaking"] .robot .mouth,
+.robot.speaking .mouth{opacity:0}
+.stage[data-state="speaking"] .robot .eye,
+.robot.speaking .eye{transform:scale(1.25)}
+.stage[data-state="listening"] .robot .eye{transform:scale(1.3)}
+@media (prefers-reduced-motion:no-preference){
+.stage[data-state="speaking"] .robot .mouth-in,
+.robot.speaking .mouth-in{animation:vtalk .64s linear infinite}
+.stage[data-state="speaking"] .robot .eye,
+.robot.speaking .eye{animation:ewide 2.4s ease-in-out infinite}
+.stage[data-state="speaking"] .robot,
+.robot.speaking{animation:bob .5s ease-in-out infinite alternate}
+@keyframes vtalk{0%{transform:scaleY(.35)}14%{transform:scaleY(2.6)}28%{transform:scaleY(1)}44%{transform:scaleY(3.3)}58%{transform:scaleY(.5)}74%{transform:scaleY(2.2)}100%{transform:scaleY(.35)}}
+@keyframes ewide{0%,100%{transform:scale(1.2)}40%{transform:scale(1.4)}46%{transform:scale(1.3,.12)}52%{transform:scale(1.4)}}
+@keyframes bob{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-3px) rotate(1.2deg)}}
+}
+.robot{width:132px;height:143px}
+@media (max-width:700px),(max-height:700px){.stage .robot{width:66px;height:72px;margin-top:0}}
+/* vivid face: blue eyes, red mouth */
+:root{--eye:#1F6FEB;--mouth:#D92D2D;--mouth-in:#B01E1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--eye:#5AA2FF;--mouth:#FF6B6B;--mouth-in:#E04848}}
+:root[data-theme="dark"]{--eye:#5AA2FF;--mouth:#FF6B6B;--mouth-in:#E04848}
+.robot .eye{fill:var(--eye);stroke:var(--ink);stroke-width:1.2}
+.robot .mouth{fill:var(--mouth)}
+.robot .mouth-in{fill:var(--mouth-in);stroke:var(--ink);stroke-width:.8}
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="12" fill="none" stroke="var(--accent)" stroke-width="4"/><circle cx="31" cy="24" r="12" fill="none" stroke="var(--ink)" stroke-width="4"/></svg>
+    <div class="t"><h1>مستشار الدمج الذكي</h1><small>مساعد المعلم في السلوك والتعليم الدامج (ABA)</small></div>
+    <span class="pill" id="mode">جارٍ التحميل</span>
+  </div>
+  <div class="school"><b>مدرسة عبدالجليل الفهيم - قسم التعليم الدامج</b><span>إعداد معلمة التعليم الدامج: مي صبحي</span></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<main>
+  <section class="view" id="v-chat">
+    <div class="stage" id="stage" data-state="idle">
+      <svg class="robot" viewBox="0 0 120 130" role="img" aria-label="صورة الروبوت مستشار الدمج الذكي">
+        <circle class="ring" cx="60" cy="54" r="50"/>
+        <line class="ant" x1="60" y1="22" x2="60" y2="9"/>
+        <circle class="bulb" cx="60" cy="7" r="6"/>
+        <rect class="ear" x="7" y="42" width="14" height="26" rx="7"/>
+        <rect class="ear" x="99" y="42" width="14" height="26" rx="7"/>
+        <rect class="skin" x="20" y="22" width="80" height="64" rx="24"/>
+        <rect class="screen" x="31" y="34" width="58" height="40" rx="16"/>
+        <ellipse class="eye" cx="47" cy="50" rx="5.5" ry="6.5"/>
+        <ellipse class="eye" cx="73" cy="50" rx="5.5" ry="6.5"/>
+        <circle class="cheek" cx="38" cy="62" r="4"/>
+        <circle class="cheek" cx="82" cy="62" r="4"/>
+        <rect class="mouth" x="52" y="60" width="16" height="5" rx="2.5"/>
+        <ellipse class="mouth-in" cx="60" cy="62.5" rx="7" ry="2"/>
+        <rect class="torso" x="34" y="92" width="52" height="32" rx="13"/>
+        <circle class="badge" cx="54" cy="108" r="7.5"/>
+        <circle class="badge" cx="66" cy="108" r="7.5"/>
+      </svg>
+      <div class="st">
+        <b id="stText">جاهز لمساعدتك</b>
+        <p class="muted small" id="modeHelp">اختر طريقتك: الكتابة، أو التحدث بصوتك، أو الاختيار من القائمة الجاهزة. يمكنك التبديل في أي وقت.</p>
+        <div class="acts" style="margin-top:8px;align-items:center">
+          <span class="small muted">طريقة الإجابة:</span>
+          <div class="seg" role="group" aria-label="طريقة الإجابة">
+            <button class="seg-b" id="modeType" type="button" aria-pressed="true">كتابة</button>
+            <button class="seg-b" id="modeTalk" type="button" aria-pressed="false">تحدّث</button>
+            <button class="seg-b" id="modePick" type="button" aria-pressed="false">اختيار من القائمة</button>
+          </div>
+          <p class="small muted" id="voiceInfo" style="margin:4px 0 0;flex-basis:100%"></p>
+          <button class="chip" id="readToggle" type="button" aria-pressed="true" title="تشغيل أو إيقاف قراءة الردود">الصوت</button>
+          <button class="btn sm ghost" id="stopSpeak" type="button" hidden>إيقاف الصوت</button>
+          <button class="btn sm ghost" id="testVoice" type="button">جرّب الصوت</button>
+          <button class="btn sm ghost" id="rateBtn" type="button">قيّم المستشار</button>
+        </div>
+      </div>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="composer" id="composer">
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <textarea id="inp" rows="2" aria-label="اكتب هنا" placeholder="اكتب هنا"></textarea>
+        <button class="btn ghost mic" id="mic" aria-pressed="false" hidden type="button">تحدّث</button>
+        <button class="btn" id="send" type="button">إرسال</button>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="v-cases" hidden></section>
+  <section class="view" id="v-stats" hidden></section>
+  <section class="view" id="v-surveys" hidden></section>
+  <section class="view" id="v-forms" hidden></section>
+  <section class="view" id="v-family" hidden></section>
+  <section class="view" id="v-coord" hidden></section>
+</main>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script>
+document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ar');
+const $=s=>document.querySelector(s);
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;
+  if(n==='class')e.className=v;else if(n==='text')e.textContent=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);
+  else if(n==='value'||n==='checked'||n==='disabled')e[n]=v;else e.setAttribute(n,v===true?'':v)}
+  for(const c of k.flat()){if(c==null||c===false)continue;e.append(c&&c.nodeType?c:document.createTextNode(String(c)))}return e};
+const nowMs=()=>Date.now();
+const fmtDate=ts=>{try{return new Date(ts).toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
+const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const monthKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)};
+let toastT;function toast(m){const t=$('#toast');t.replaceChildren(h('span',{text:m}));clearTimeout(toastT);toastT=setTimeout(()=>t.replaceChildren(),3200)}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast('تم النسخ')}catch(e){toast('تعذّر النسخ تلقائياً، حدّد النص وانسخه يدوياً')}}
+let DL=null;
+async function saveFile(name,data){if(!DL){toast('التنزيل غير متاح هنا، استخدم النسخ');return}try{await DL.save({filename:name,data});toast('تم الحفظ')}catch(e){if(e&&e.code!=='declined')toast('تعذّر تنزيل الملف')}}
+const BOM='﻿';
+const csvCell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+
+const PROBLEMS=[
+ {id:'verbal',t:'سلوك لفظي (صراخ، ألفاظ، مقاطعة)'},
+ {id:'aggr',t:'سلوك عدواني (ضرب، دفع، عض، رمي أغراض)'},
+ {id:'seat',t:'ترك المقعد أو الخروج من الصف'},
+ {id:'refuse',t:'رفض تنفيذ المهام والتعليمات'},
+ {id:'tantrum',t:'نوبات غضب أو بكاء'},
+ {id:'stereo',t:'سلوكيات نمطية أو تكرارية'},
+ {id:'withdraw',t:'انسحاب وعزلة وقلة تفاعل'},
+ {id:'inatt',t:'تشتت وقلة انتباه'},
+ {id:'trans',t:'صعوبة الانتقال بين الأنشطة'},
+ {id:'other',t:'أخرى (أصفها بنفسي)'}];
+const PNAME=Object.fromEntries(PROBLEMS.map(p=>[p.id,p.t.replace(/\s*\(.*\)/,'')]));
+const GRADES=['رياض أطفال','ابتدائي (1–3)','ابتدائي (4–6)','متوسط','ثانوي'];
+const FN={
+ attention:{t:'الحصول على الانتباه',d:'يبدو أن السلوك يساعد الطالب على نيل اهتمام المعلم أو الزملاء.'},
+ escape:{t:'الهروب أو تجنّب مهمة',d:'يبدو أن السلوك يساعد الطالب على تجنّب مهمة أو موقف صعب أو غير مرغوب.'},
+ tangible:{t:'الحصول على شيء أو نشاط',d:'يبدو أن السلوك يساعد الطالب على نيل شيء يريده أو الاستمرار في نشاط يحبه.'},
+ sensory:{t:'حسّية / تنظيم ذاتي',d:'يبدو أن السلوك يمنح الطالب إحساساً مريحاً أو يساعده على تنظيم انفعاله وحواسه.'}};
+const PRIOR={verbal:{attention:2,escape:1},aggr:{escape:1,tangible:1,attention:1},seat:{escape:2,sensory:1},refuse:{escape:3},
+ tantrum:{tangible:2,escape:1},stereo:{sensory:3},withdraw:{escape:1,sensory:1},inatt:{escape:1,sensory:1},trans:{tangible:2,escape:1},other:{}};
+const KW={
+ escape:['طلب','طلبت','مهمة','واجب','كتابة','اكتب','حل ','تمرين','تعليمات','امتحان','اختبار','صعب','فقرة','قراءة','أمرته','أمر ','سحب','أعفي','أعفيته','ترك المهمة','أتركه','أنتقل','ينتهي الموقف'],
+ attention:['انتباه','اهتمام','تجاهل','انشغل','انشغلت','يضحك','ضحكوا','يضحكون','التفت','ألتفت','أنظر','ينظر','يلتفت','أوبخ','أنبه','أحاول','الزملاء'],
+ tangible:['لعبة','العاب','ألعاب','طعام','حلوى','جوال','يريد','يطلب','أخذ','أخذت','منع','منعته','رفضت إعطاءه','انتهى النشاط','انتهى اللعب','دور','مكافأة','أعطيته'],
+ sensory:['يرفرف','يهز','هز','ضوضاء','صوت عال','ازدحام','إضاءة','يغطي أذن','يستمتع','بمفرده','تلقائي','يكرر','لا يتأثر','حركة','يلمس']};
+function inferFn(prob,a,b,c){
+  const sc={attention:0,escape:0,tangible:0,sensory:0};
+  Object.entries(PRIOR[prob]||{}).forEach(([k,v])=>sc[k]+=v);
+  const A=a+' ',C=c+' ',B=b+' ';
+  for(const[k,list]of Object.entries(KW)){for(const w of list){if(A.includes(w))sc[k]+=2;if(C.includes(w))sc[k]+=2;if(B.includes(w)&&k==='sensory')sc[k]+=1}}
+  const r=Object.entries(sc).sort((x,y)=>y[1]-x[1]);
+  const top=r[0],sec=r[1];
+  return{scores:sc,primary:top[0],secondary:(sec[1]>0&&top[1]-sec[1]<=1)?sec[0]:null,unclear:top[1]<=1};
+}
+const STRAT={
+ attention:{
+  prevent:['امنحه انتباهاً إيجابياً منتظماً (مدح محدد، ابتسامة، تحية) كل 5–10 دقائق، قبل أن يطلبه بسلوك غير مناسب.','أسند إليه دوراً مسؤولاً في الحصة (توزيع الأوراق، مساعد المعلم) يمنحه حضوراً إيجابياً.','اتفق مع الزملاء على تجاهل السلوك الخفيف وتشجيع التعاون.'],
+  replace:['علّمه طريقة مناسبة لطلب الانتباه: رفع اليد أو بطاقة «أحتاج انتباهك».','تدرّب معه في وقت هادئ، وعزّز كل محاولة صحيحة فوراً.'],
+  respond:['للسلوك الخفيف غير الخطر: قلّل التفاعل (تجاهل مخطط) دون توبيخ طويل، مع إبقاء الجميع في أمان.','حين يظهر السلوك البديل أو أي سلوك جيد، انتبه له فوراً وبحماس.','إن اضطررت للتدخل فليكن ردّك قصيراً وهادئاً وثابتاً.'],
+  start:'غداً: امنحه مدحاً محدداً مرة كل 10 دقائق (مثل: «أعجبني أنك أنهيت السطر») طوال حصة واحدة، وسجّل عدد مرات السلوك.'},
+ escape:{
+  prevent:['قسّم المهمة إلى خطوات صغيرة أو خفّف صعوبتها، وابدأ بجزء يستطيع إنجازه.','استخدم لوحة «أول ثم»: أول مهمة قصيرة ثم نشاط يحبه.','أعطه خيارين في المهمة أو ترتيبها ليشعر بالتحكم.'],
+  replace:['علّمه طلب استراحة قصيرة أو طلب مساعدة بكلمة أو بطاقة أو إشارة.','درّبه على الطلب قبل أن يشتد الضيق، وعزّز كل طلب مناسب.'],
+  respond:['لا تُلغِ المهمة بعد السلوك؛ قلّصها وقدّم تلقيناً خفيفاً لإكمال جزء صغير.','عزّز إنجاز الجزء فوراً ثم امنحه الاستراحة المتفق عليها.','حافظ على نبرة هادئة وتجنّب الجدال.'],
+  start:'غداً: قسّم أول مهمة تثير الرفض إلى خطوة واحدة صغيرة، وضع أمامه لوحة «أول ثم» مع نشاط يحبه.'},
+ tangible:{
+  prevent:['اجعل الوصول إلى الأشياء المفضلة مجدولاً وواضحاً بجدول بصري (متى وكم).','نبّه قبل انتهاء النشاط الممتع بمؤقت أو عدّ تنازلي (5 دقائق، دقيقتان، الآن).','جهّز بدائل مقبولة حين لا يتوفر الشيء.'],
+  replace:['علّمه طلب الشيء بطريقة مناسبة: كلمة أو صورة أو بطاقة أو إشارة.','درّبه على الانتظار تدريجياً (ثانيتان ثم خمس ثم أكثر) وعزّز الانتظار.'],
+  respond:['لا تمنحه الشيء أثناء السلوك غير المناسب.','امنحه الشيء فور طلبه بالطريقة المتفق عليها.','كرّر عبارة ثابتة بهدوء: «عندما تطلب بالبطاقة أعطيك».'],
+  start:'غداً: ضع مؤقتاً بصرياً قبل انتهاء النشاط المفضل، وامنحه بطاقة يطلب بها «مزيد» أو «دوري».'},
+ sensory:{
+  prevent:['وفّر استراحات حسّية مجدولة (حركة، ضغط عميق، أدوات تنظيم) قبل أن تزداد الحاجة.','عدّل البيئة: قلّل الضوضاء والازدحام، ووفّر مكاناً هادئاً.','ضع بين يديه أداة مقبولة (كرة ضغط، قطعة قماش) أثناء الاستماع.'],
+  replace:['علّمه طلب أداة أو استراحة ببطاقة «أحتاج هدوءاً» أو «أحتاج حركة».','وفّر بديلاً آمناً يعطي الإحساس نفسه (مثل الضغط على كرة بدل العض أو الضرب).'],
+  respond:['لا تعاقب السلوك الحسّي غير المؤذي؛ وجّهه بلطف إلى البديل.','إن كان السلوك يؤذيه أو يؤذي غيره فأوقفه بهدوء وسلامة، وأبلغ الأخصائي.','استشر أخصائي العلاج الوظيفي إن استمر السلوك أو زاد.'],
+  start:'غداً: حدّد استراحتين قصيرتين (دقيقتان) بأدوات تنظيم قبل المهام الصعبة، دون انتظار حدوث السلوك.'}};
+const EXTRA={
+ aggr:'سلامة الجميع أولاً: أبعد الأدوات الخطرة، وأخلِ المكان بهدوء، واطلب دعم زميل أو الإدارة. لا تستخدم التقييد الجسدي دون تدريب معتمد.',
+ withdraw:'الانسحاب الطويل أو المفاجئ يستحق نظرة الأخصائي النفسي أو الاجتماعي إلى جانب ما سبق.',
+ tantrum:'أثناء النوبة: قلّل الكلام والمثيرات، وأعد الحديث والتفاوض إلى ما بعد الهدوء.',
+ stereo:'السلوك النمطي غير المؤذي لا يحتاج إيقافاً؛ الهدف تنظيم وقته ومكانه وتعليم بدائل مقبولة.',
+ inatt:'راجع أيضاً مستوى المهمة ومدتها ومكان جلوس الطالب، وتأكد من حالة السمع والبصر مع الأسرة.'};
+const ACT={
+ firstthen:{n:'لوحة «أول ثم»',g:'تقليل رفض المهام وتوضيح ما سيحدث بعد الإنجاز',m:'ورقة مقسومة نصفين، صور أو كلمات، شريط لاصق',d:'5 دقائق إعداد، وتُستخدم يومياً',s:['ضع صورة المهمة في خانة «أول» والمكافأة في «ثم».','اعرضها قبل البدء: «أول نكتب جملة، ثم تلعب بالمكعبات».','بعد الإنجاز أشِر إلى «ثم» وامنحه المكافأة فوراً.']},
+ breakcard:{n:'بطاقة الاستراحة وركن الهدوء',g:'تعليم طلب الاستراحة بدل الهروب أو الانفعال',m:'بطاقة بصورة «استراحة»، ركن بوسادة وأدوات هادئة، مؤقت',d:'دقيقتان إلى ثلاث لكل استراحة',s:['درّبه في وقت هادئ: يرفع البطاقة فتبدأ استراحة قصيرة.','اعرض البطاقة عند ظهور أول علامات الضيق وعزّز استخدامها.','أعده بعد الاستراحة إلى جزء صغير من المهمة.']},
+ tokens:{n:'جدول التعزيز بالنجوم',g:'تعزيز السلوك المرغوب بشكل واضح ومتكرر',m:'لوحة بعدد نجوم محدد، قائمة مكافآت يختارها الطالب',d:'تُستخدم طوال اليوم، وتُراجع أسبوعياً',s:['اتفق معه على سلوك واحد واضح (مثل: «أبقى في مقعدي 10 دقائق»).','امنح نجمة فور تحقق السلوك مع مدح محدد.','عند اكتمال النجوم يختار مكافأته من القائمة، ثم ارفع الشرط تدريجياً.']},
+ social:{n:'قصة اجتماعية قصيرة',g:'تهيئة الطالب لموقف يتكرر ويثير صعوبة',m:'4–6 جمل قصيرة مع صور بسيطة',d:'دقيقتان قبل الموقف',s:['اكتب بصيغة المتكلم: ماذا يحدث؟ ماذا أفعل؟ ماذا يحدث بعدها؟','اقرأها معه قبل الموقف بقليل.','امدحه بعد الموقف وراجع ما نجح.']},
+ timer:{n:'المؤقّت البصري والعدّ التنازلي',g:'تسهيل الانتقال وإنهاء الأنشطة',m:'مؤقت بصري أو ساعة رملية، بطاقة «انتهى»',d:'يُستخدم عند كل انتقال',s:['نبّه قبل 5 دقائق ثم دقيقتين ثم دقيقة.','ضع بطاقة «انتهى» وأعطه دوراً (إطفاء المؤقت).','اربط النشاط التالي بشيء ينتظره.']},
+ breathing:{n:'تنفّس البالونة',g:'تهدئة الجسم عند بداية الانفعال',m:'لا شيء، أو بالونة صورة',d:'دقيقة واحدة',s:['تخيل بالونة في بطنك، خذ شهيقاً ببطء من الأنف وتضخمها.','أخرج الزفير ببطء من الفم كأنك تفرغها.','كرّرها ثلاث مرات معه، وامدح مشاركته.']},
+ roleplay:{n:'لعب أدوار لمهارات التواصل',g:'تدريب الطالب على طلب الانتباه أو المساعدة بطريقة مقبولة',m:'بطاقات مواقف قصيرة، دمى أو زميل مساعد',d:'10 دقائق مرتين أسبوعياً',s:['مثّل موقفاً (مثلاً: أحتاج مساعدة) بطريقة خاطئة ثم صحيحة.','دع الطالب يجرب الدور الصحيح مع تلقين خفيف.','عزّز المحاولات، وانقل التدريب إلى الموقف الحقيقي.']},
+ helper:{n:'مهمة المسؤولية (مساعد المعلم)',g:'تعزيز الانتماء والمشاركة الإيجابية',m:'بطاقة «مساعد اليوم»',d:'5 دقائق يومياً',s:['اختر مهمة بسيطة ومحددة (توزيع الدفاتر، ترتيب الأقلام).','أعلن دوره أمام الصف بعبارة إيجابية.','نوّع المهام وارفع المسؤولية تدريجياً.']},
+ catch:{n:'«شاهدتك وأنت...» بطاقات التعزيز الإيجابي',g:'زيادة الانتباه الإيجابي للسلوك الجيد',m:'بطاقات صغيرة، قلم',d:'دقيقة لكل بطاقة',s:['حين يفعل شيئاً جيداً اكتب: «شاهدتك وأنت تنتظر دورك».','سلّمها له مع ابتسامة أو كلمة قصيرة.','ينقلها إلى البيت أو يجمعها في لوحة الصف.']},
+ choice:{n:'لوحة الخيارات',g:'منح الطالب شعوراً بالتحكم وتقليل الرفض',m:'بطاقتان أو ثلاث بصور المهام أو الأدوات',d:'30 ثانية قبل كل مهمة',s:['اعرض خيارين مقبولين لك (القلم الأزرق أو الأحمر، الجملة الأولى أو الثانية).','دعه يختار بالإشارة أو الكلمة.','ابدأ فوراً بما اختاره وامدح الاختيار.']},
+ move:{n:'استراحات الحركة (5 حركات)',g:'تصريف الطاقة وتحسين الانتباه',m:'بطاقات صور لخمس حركات (دفع الجدار، قفز، تمدد…)',d:'دقيقتان كل 20–30 دقيقة',s:['حدّد أوقاتاً ثابتة للحركة قبل أن يغادر مقعده.','يؤدي الحركات مع بطاقة بصرية.','يعود إلى المهمة بعدها مع تعزيز قصير.']},
+ comm:{n:'بطاقات التواصل (أريد / ساعدني / لا)',g:'منح الطالب وسيلة بديلة لإيصال حاجته',m:'ثلاث بطاقات مصورة معلقة على المقعد',d:'تدريب 5 دقائق يومياً',s:['علّمه البطاقات في مواقف حقيقية (يريد شيئاً أو يحتاج مساعدة).','استجب فوراً لكل بطاقة في البداية.','أضف بطاقات جديدة (استراحة، انتظر) تدريجياً.']}};
+const AMAP={verbal:['catch','comm','roleplay'],aggr:['breathing','breakcard','social'],seat:['move','tokens','breakcard'],refuse:['firstthen','choice','tokens'],
+ tantrum:['breathing','breakcard','comm'],stereo:['move','breakcard','choice'],withdraw:['roleplay','helper','social'],inatt:['move','timer','tokens'],trans:['timer','social','firstthen'],other:['tokens','breakcard','firstthen']};
+const TIPS={
+ 'يصرخ الآن':['اخفض صوتك وقلّل الكلام، فلا تصرخ ولا تجادل.','وجّهه إلى مكان هادئ أو أبعد المثيرات إن أمكن.','حين يهدأ امدح الهدوء، ثم عد إلى الموضوع.'],
+ 'يرفض بدء المهمة':['قلّصها إلى خطوة واحدة صغيرة وابدأ معه.','اعرض خيارين بدل الأمر المباشر.','عزّز أول خطوة فوراً ثم أكمل.'],
+ 'يترك مقعده':['اقترب منه بهدوء وأشر إلى المقعد دون توبيخ.','أعطه مهمة حركية قصيرة (توزيع ورقة) ثم يعود.','عزّز كل مرة يبقى فيها مجلسه.'],
+ 'نوبة غضب أو بكاء':['تأكد من سلامته وأبعد الأدوات الخطرة.','قلّل الكلام والنظرات المباشرة وانتظر بهدوء.','بعد الهدوء ساعده على طلب ما يحتاجه ببطاقة أو كلمة.'],
+ 'ضرب أو دفع زميل':['افصل بينهما بهدوء وبأمان، واهتم بالمتضرر أولاً.','قل جملة قصيرة: «الأيدي لا تؤذي». ولا تحاضر.','لاحقاً درّبه على بديل (طلب مساعدة أو استراحة) وسجّل الموقف.'],
+ 'لا ينتبه':['قرّبه منك وأعطه مهمة بتعليمات قصيرة.','قسّم الوقت إلى فترات قصيرة مع استراحة حركية.','امدح لحظات الانتباه مباشرة.'],
+ 'يصعب عليه الانتقال':['أنذره بمؤقت قبل الانتهاء بدقائق.','أرِه ما سيأتي بعده بصورة أو جدول.','أعطه دوراً في الانتقال (حمل الدفتر، إطفاء المؤقت).'],
+ 'يبكي بلا توقف':['اجلس قريباً بهدوء وقلّل الأسئلة.','قدّم خياراً بسيطاً (ماء، ركن الهدوء).','إن استمر كثيراً أو بدا مختلفاً عن المعتاد فأبلغ الإدارة والأسرة.']};
+/* ---------- storage: shared db when granted, otherwise this device ---------- */
+const LK='sdm_v1';
+let L={};try{L=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
+['sessions','surveys','bank'].forEach(k=>{if(!Array.isArray(L[k]))L[k]=[]});
+if(!L.responses||typeof L.responses!=='object')L.responses={};
+if(!L.cases||typeof L.cases!=='object')L.cases={};
+const lsave=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
+const C={sessions:[],surveys:[],bank:[],responses:[],cases:{}};
+const Store={cloud:false,db:null,uid:null,canEdit:true};
+const Sess=()=>Store.cloud?C.sessions.concat(L.sessions):L.sessions;
+const Surveys=()=>Store.cloud?C.surveys:L.surveys;
+const Bank=()=>Store.cloud?C.bank:L.bank;
+const Resp=()=>Store.cloud?C.responses:[{id:'local',answers:L.responses.answers||{},ts:L.responses.ts||{}}];
+const caseOf=id=>C.cases[id]||L.cases[id];
+const myId=()=>Store.uid||'local';
+const isLocalId=id=>String(id).startsWith('l');
+let listeners=[];const onData=f=>listeners.push(f);
+let emitT;const emit=()=>{clearTimeout(emitT);emitT=setTimeout(()=>listeners.forEach(f=>f()),30)};
+const newLocalId=()=>'l'+Math.random().toString(36).slice(2,10);
+const clean=o=>JSON.parse(JSON.stringify(o));
+
+async function addSession(rec,cs){
+  let id=null;
+  if(Store.cloud){try{const ref=Store.db.collection('sessions').doc();await ref.set(rec);id=ref.id}catch(e){toast('تعذّر الحفظ في السجل المشترك، حُفظت الحالة على هذا الجهاز')}}
+  if(!id){id=newLocalId();L.sessions.push({...rec,id})}
+  if(Store.cloud&&Store.uid&&!isLocalId(id)){try{await Store.db.collection('data/users/'+Store.uid).doc(id).set(cs)}catch(e){L.cases[id]=cs}}
+  else L.cases[id]=cs;
+  lsave();emit();return id;
+}
+async function updateSession(id,patch){
+  if(isLocalId(id)){const s=L.sessions.find(x=>x.id===id);if(s)Object.assign(s,patch);lsave();emit();return}
+  try{await Store.db.collection('sessions').doc(id).update(patch)}catch(e){toast('تعذّر تحديث الحالة')}
+}
+async function deleteSession(id){
+  if(isLocalId(id)){L.sessions=L.sessions.filter(x=>x.id!==id)}
+  else{try{await Store.db.collection('sessions').doc(id).delete();if(Store.uid)await Store.db.collection('data/users/'+Store.uid).doc(id).delete()}catch(e){toast('تعذّر الحذف')}}
+  delete L.cases[id];lsave();emit();
+}
+async function saveSurvey(s){
+  const body=clean({title:s.title,description:s.description||'',questions:s.questions,createdAt:s.createdAt||nowMs(),createdBy:myId(),ready:!!s.ready,mins:s.mins||0});
+  if(Store.cloud){try{const ref=s.id?Store.db.collection('surveys').doc(s.id):Store.db.collection('surveys').doc();await ref.set(body);return ref.id}catch(e){toast('تعذّر حفظ الاستبيان (قد لا تملك صلاحية التحرير)');return null}}
+  const id=s.id||newLocalId();const i=L.surveys.findIndex(x=>x.id===id);const rec={...body,id};
+  if(i>=0)L.surveys[i]=rec;else L.surveys.unshift(rec);lsave();emit();return id;
+}
+async function deleteSurvey(id){
+  if(Store.cloud){try{await Store.db.collection('surveys').doc(id).delete()}catch(e){toast('تعذّر الحذف')}return}
+  L.surveys=L.surveys.filter(x=>x.id!==id);lsave();emit();
+}
+async function saveBank(q){
+  const body=clean({text:q.text,type:q.type,options:q.options||[],category:q.category||'عام',createdAt:nowMs()});
+  if(Store.cloud){try{await Store.db.collection('questionBank').doc().set(body);return true}catch(e){toast('تعذّر الحفظ في البنك (قد لا تملك صلاحية التحرير)');return false}}
+  L.bank.unshift({...body,id:newLocalId()});lsave();emit();return true;
+}
+async function deleteBank(id){
+  if(Store.cloud){try{await Store.db.collection('questionBank').doc(id).delete()}catch(e){toast('تعذّر الحذف')}return}
+  L.bank=L.bank.filter(x=>x.id!==id);lsave();emit();
+}
+async function saveResponse(surveyId,answers){
+  const t=nowMs();
+  if(Store.cloud&&Store.uid){
+    try{const ref=Store.db.doc('responses/'+Store.uid);const s=await ref.get();const old=s.exists?s.data():{};
+      await ref.set({answers:{...(old.answers||{}),[surveyId]:answers},ts:{...(old.ts||{}),[surveyId]:t}});return true}
+    catch(e){toast('تعذّر إرسال الإجابة');return false}
+  }
+  L.responses.answers={...(L.responses.answers||{}),[surveyId]:answers};L.responses.ts={...(L.responses.ts||{}),[surveyId]:t};lsave();emit();return true;
+}
+
+/* ---------- safety scan on every free-text entry ---------- */
+const SAFETY=[
+ {re:/(يؤذي نفسه|إيذاء النفس|إيذاء نفسه|يجرح نفسه|يضرب رأسه|يعض نفسه|يعض يده|انتحار|ينتحر|يتمنى الموت|يريد أن يموت)/,
+  t:'ما ذكرتَه قد يعني خطراً على الطالب نفسه. السلامة أولاً: ابقَ بقربه، وأبعد ما قد يؤذيه، وأبلغ الإدارة والأخصائي النفسي أو الاجتماعي فوراً، واتبع إجراءات مدرستك. لا أستطيع تقدير الخطورة بدلاً من المختصين.'},
+ {re:/(إساءة|يضربه (أبوه|والده|أحد)|كدمات|آثار ضرب|تحرش|اعتداء جنسي|إهمال شديد|لا يأكل في البيت)/,
+  t:'إن كان لديك اشتباه في تعرّض الطالب لإساءة أو إهمال، فاتبع إجراءات حماية الطفل المعتمدة في مدرستك وبلدك وأبلغ المسؤول المختص دون تأخير. لا تحقق مع الطالب بأسئلة موجِّهة ولا تواجه الأسرة بنفسك.'},
+ {re:/(سكين|سلاح|يهدد بالقتل|يخنق|يحرق|أذى جسيم)/,
+  t:'هذا موقف يتطلب دعماً فورياً: أبعد الطلاب عن الخطر واطلب الإدارة والمختصين الآن. لا أقدّم هنا إجراءات احتواء جسدي؛ فهي تحتاج تدريباً معتمداً وفريقاً مختصاً.'},
+ {re:/(تغيّر مفاجئ|تغير مفاجئ|تغيّر حاد|فجأة أصبح)/,
+  t:'التغيّر المفاجئ والحاد في سلوك الطالب يستحق مراجعة الأسرة والأخصائي، فقد يكون وراءه سبب صحي أو نفسي أو أسري.'}];
+const safetyScan=txt=>SAFETY.filter(s=>s.re.test(txt)).map(s=>s.t);
+
+/* ---------- tabs ---------- */
+const TABS=[['chat','المساعد'],['cases','حالاتي'],['stats','الإحصاءات'],['forms','النماذج'],['family','الأسرة'],['coord','للمنسقة']];
+const RENDER={};let curTab='chat';
+function buildTabs(){
+  const nav=$('#tabs');nav.replaceChildren();
+  TABS.forEach(([k,t])=>nav.append(h('button',{role:'tab',type:'button','data-k':k,'aria-selected':String(k===curTab),text:t,onclick:()=>go(k)})));
+}
+function go(k){
+  if(!RENDER[k]&&k!=='chat')return;
+  curTab=k;try{if(location.hash!=='#'+k)history.replaceState(null,'','#'+k)}catch(e){}
+  TABS.forEach(([x])=>{$('#v-'+x).hidden=x!==k});
+  buildTabs();
+  if(k!=='chat')RENDER[k]();else $('#log').lastElementChild&&$('#log').lastElementChild.scrollIntoView({block:'nearest'});
+  window.scrollTo(0,0);
+}
+onData(()=>{if(curTab!=='chat'&&RENDER[curTab]&&!document.activeElement.matches?.('textarea,input,select'))RENDER[curTab]()});
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==curTab)go(k)});
+/* ---------- voice: speech out, robot state, spoken choices ---------- */
+const HAS_TTS=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
+let VPREF=true;try{VPREF=localStorage.getItem('sdm_voice')!=='0'}catch(e){}
+const TTS={on:VPREF,q:0,gen:0,warned:false,pending:''};
+let DICT=null,dictActive=false;
+const STAGE_TXT={idle:'جاهز لمساعدتك',speaking:'أتحدث إليك',listening:'أستمع إليك'};
+function refreshStage(){
+  const s=dictActive?'listening':TTS.q>0?'speaking':'idle';
+  const el=$('#stage');if(!el)return;
+  el.dataset.state=s;$('#stText').textContent=STAGE_TXT[s];$('#stopSpeak').hidden=s!=='speaking';
+}
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}}
+if(HAS_TTS){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function arVoice(){
+  loadVoices();
+  const ar=VOICES.filter(x=>/^ar([-_]|$)/i.test(x.lang)||/arab|عرب/i.test(x.name));
+  if(!ar.length)return null;
+  return ar.find(x=>/ar[-_]AE/i.test(x.lang))||ar.find(x=>/ar[-_]SA/i.test(x.lang))||ar[0];
+}
+/* Latin letters would be read by an English voice, so spell the known abbreviations in Arabic and drop the rest */
+const spokenFix=t=>t.replace(/«أ»/g,'حرف الألف').replace(/ABC/g,'إيه بي سي').replace(/ABA/g,'إيه بي إيه').replace(/CSV/g,'سي إس في').replace(/[A-Za-z]+/g,' ');
+function speak(text,tries,force){
+  if((!TTS.on&&!force)||!HAS_TTS||!text)return;
+  if(!TTS.unlocked){TTS.pending=((TTS.pending||'')+' '+text).trim().slice(-700);return}
+  const wait=350-(Date.now()-(TTS.cancelAt||0));
+  if(wait>0&&!(tries>0)){setTimeout(()=>speak(text,0.5,force),wait);return}
+  try{speechSynthesis.resume()}catch(e){}
+  loadVoices();
+  if(!VOICES.length&&(tries||0)<4){setTimeout(()=>speak(text,Math.floor(tries||0)+1,force),350);return}
+  const chunks=[];
+  (spokenFix(String(text)).replace(/\s+/g,' ').match(/[^.؟!\n]+[.؟!\n]?/g)||[]).forEach(p=>{p=p.trim();while(p.length>180){let i=p.lastIndexOf(' ',180);if(i<60)i=180;chunks.push(p.slice(0,i));p=p.slice(i).trim()}if(p)chunks.push(p)});
+  const v=arVoice();
+  if(!v){voiceStatus();if(!TTS.warned){TTS.warned=true;toast('لا يوجد صوت عربي على جهازك، فلن أقرأ بصوت غير عربي. ثبّت صوتاً عربياً من إعدادات النظام أو جرّب متصفحاً آخر')}return}
+  const gen=TTS.gen,t0=Date.now();
+  setTimeout(()=>{if(gen===TTS.gen&&(!TTS.started||TTS.started<t0)&&!TTS.silentWarned){TTS.silentWarned=true;toast('لم يبدأ الصوت. ارفع صوت الجهاز، وتأكد من تثبيت صوت عربي، أو اضغط «اقرأ» تحت الرسالة')}},3000);
+  chunks.forEach(c=>{
+    const u=new SpeechSynthesisUtterance(c);u.lang=v?v.lang:'ar-SA';if(v)u.voice=v;u.rate=.95;
+    const done=()=>{if(gen!==TTS.gen)return;TTS.q=Math.max(0,TTS.q-1);refreshStage()};
+    u.onstart=()=>{TTS.started=Date.now();voiceInfo('الصوت يعمل: '+v.name)};
+    u.onend=done;u.onerror=ev=>{voiceInfo('الصوت: تعذّرت القراءة ('+((ev&&ev.error)||'خطأ')+')');if(ev&&ev.error==='not-allowed'){TTS.unlocked=false;TTS.pending=(TTS.pending+' '+c).trim().slice(-600)}done()};
+    (window.__utt=window.__utt||[]).push(u);if(window.__utt.length>40)window.__utt.shift();
+    TTS.q++;refreshStage();
+    try{speechSynthesis.speak(u)}catch(e){TTS.q=Math.max(0,TTS.q-1);refreshStage()}
+  });
+}
+function stopSpeaking(){
+  if(!HAS_TTS)return;TTS.gen++;TTS.q=0;TTS.cancelAt=Date.now();
+  try{speechSynthesis.cancel()}catch(e){}
+  refreshStage();
+}
+const APP_URL=location.href;
+function voiceInfo(m,link){const e=$('#voiceInfo');if(!e)return;e.textContent=m||'';
+  if(link)e.append(' ',h('a',{href:APP_URL,target:'_blank',rel:'noopener',text:'افتح التطبيق في متصفح الجوال (Chrome)'}))}
+function voiceStatus(final){
+  if(!HAS_TTS){voiceInfo('الصوت: هذا المتصفح لا يدعم القراءة الصوتية.',true);return}
+  loadVoices();const v=arVoice();
+  if(!VOICES.length)voiceInfo(final?'الصوت: لا توجد أي أصوات مثبتة على هذا الجهاز أو المتصفح، لذلك لن يقرأ الروبوت':'الصوت: جارٍ تحميل أصوات الجهاز...');
+  else if(!v)voiceInfo('الصوت: لا يوجد صوت عربي على جهازك (الأصوات المتاحة '+VOICES.length+')');
+  else voiceInfo('الصوت العربي: '+v.name+(TTS.unlocked?'':' — المس الشاشة مرة ليبدأ'));
+}
+function syncVoiceBtn(){const t=$('#readToggle');if(t){t.setAttribute('aria-pressed',String(TTS.on));t.title=TTS.on?'الصوت مفعّل: اضغط لإيقاف قراءة الردود':'الصوت متوقف: اضغط لتشغيل قراءة الردود'}}
+function setVoice(on,announce){
+  TTS.on=on;try{localStorage.setItem('sdm_voice',on?'1':'0')}catch(e){}
+  if(!on)stopSpeaking();syncVoiceBtn();
+  if(on&&announce)speak(announce);
+}
+/* phones allow speech only after a real tap (touch end / click): until then keep the text, unlock on the first tap, then read it */
+function unlockSpeech(){
+  if(TTS.unlocked||!HAS_TTS)return;TTS.unlocked=true;voiceStatus();
+  try{speechSynthesis.resume();const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ar-SA';speechSynthesis.speak(u)}catch(e){}
+  if(TTS.pending&&TTS.on){const t=TTS.pending;TTS.pending='';setTimeout(()=>speak(t),120)}
+}
+['click','touchend','pointerup','keydown'].forEach(ev=>document.addEventListener(ev,unlockSpeech,true));
+/* the teacher chooses how to talk to the assistant: typing or speaking */
+let MODE='type';
+function syncMode(){
+  $('#modeType').setAttribute('aria-pressed',String(MODE==='type'));
+  $('#modeTalk').setAttribute('aria-pressed',String(MODE==='talk'));
+  $('#modePick').setAttribute('aria-pressed',String(MODE==='pick'));
+  $('#modeHelp').textContent=MODE==='talk'?(DICT?'وضع التحدث: أقرأ لك الردود. اضغط «تحدّث» وأجب بصوتك، ثم اضغط مرة أخرى للإرسال.':'وضع التحدث: أقرأ لك الردود. ميكروفون الصفحة غير متاح هنا، فاضغط على ميكروفون لوحة المفاتيح في جهازك وتحدّث في الخانة، ثم اضغط «إرسال».'):MODE==='pick'?'وضع الاختيار: اضغط على الخيارات الجاهزة التي تنطبق، ثم «إرسال». يمكنك التحول إلى الكتابة أو التحدث في أي وقت.':'وضع الكتابة: اكتب إجاباتك، وتظهر لك الخيارات الجاهزة أيضاً. يمكنك التحول إلى التحدث أو الاختيار من القائمة.';
+}
+function setMode(m){
+  if(m==='talk'&&!HAS_TTS&&!DICT)toast('القراءة الصوتية وميكروفون الصفحة غير متاحين في هذا المتصفح. للتحدث استخدم ميكروفون لوحة مفاتيح جهازك في خانة الكتابة، أو جرّب متصفح Chrome أو Edge');
+  MODE=m;
+  if(m==='talk'){setVoice(true,'تم تفعيل وضع التحدث. سأقرأ لك الردود، واضغط تحدّث لتجيب بصوتك.');if(!DICT)toast('ميكروفون الصفحة غير متاح هنا. تحدّث عبر ميكروفون لوحة المفاتيح في جهازك ثم اضغط إرسال')}
+  else{if(DICT&&DICT.active())DICT.stop().catch(()=>{})}
+  syncMode();renderComposer();
+}
+$('#modeType').addEventListener('click',()=>setMode('type'));
+$('#modeTalk').addEventListener('click',()=>setMode('talk'));
+$('#modePick').addEventListener('click',()=>setMode('pick'));
+$('#stopSpeak').addEventListener('click',stopSpeaking);
+$('#testVoice').addEventListener('click',()=>testVoice());
+$('#readToggle').addEventListener('click',()=>{setVoice(!TTS.on,'تم تشغيل الصوت.');if(TTS.on&&!arVoice()&&HAS_TTS)testVoice()});
+syncVoiceBtn();
+
+const norm=s=>String(s).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^ء-يa-z0-9\s]/gi,' ').toLowerCase();
+function matchOption(t){
+  const ts=[...new Set(norm(t).split(/\s+/).filter(w=>w.length>1))];let best=null,bs=0;
+  ((expect&&expect.options)||[]).forEach(o=>{
+    const ws=norm(o.l).split(/\s+/).filter(w=>w.length>1);let sc=0;
+    ws.forEach(w=>{if(ts.includes(w))sc+=w.length>3?2:1;else if(w.length>3&&ts.some(x=>x.length>3&&(x.includes(w)||w.includes(x))))sc+=1});
+    if(sc>bs){bs=sc;best=o}
+  });
+  return bs>0?best:null;
+}
+function finishVoice(){
+  const i=$('#inp'),t=i.value.trim();if(!t||!expect)return;
+  if(expect.kind==='choice'){const o=matchOption(t);i.value='';if(o)pick(o);else{toast('لم أتعرّف على الخيار، اضغط عليه أو أعد المحاولة');speak('لم أتعرّف على الخيار، اختر من الأزرار أو أعد المحاولة.')}}
+  else if(MODE==='talk')submitText();
+}
+/* Arabic is tried first. "unavailable" for a named language only means that language is not served, so the control stays and the next
+   press falls back to the viewer's own language; the control is hidden only when a start without a language also fails. */
+let LANG_AR=true,lastUnavail=0;
+async function micToggle(){
+  if(!DICT)return;
+  if(DICT.active()){try{await DICT.stop()}catch(e){}finishVoice();return}
+  stopSpeaking();
+  if(expect&&expect.kind==='choice')$('#inp').value='';
+  DICT.start(LANG_AR?{language:'ar'}:undefined).catch(er=>{dictActive=false;refreshStage();
+    const c=er&&er.code;
+    if(c==='not_granted')toast('لم يُسمح بالإملاء لهذه الصفحة، يمكنك السماح به من قائمة الأذونات');
+    else if(c==='unavailable')onDictUnavailable();
+    else if(c==='rate_limited')toast('الميكروفون مشغول، جرّب بعد لحظات');
+    else if(c==='upstream_error')toast('تعذّر تشغيل الميكروفون، جرّب مرة أخرى');
+  });
+}
+function onDictUnavailable(){
+  const t=Date.now();if(t-lastUnavail<2000)return;lastUnavail=t;
+  if(LANG_AR){LANG_AR=false;toast('الإملاء بالعربية غير متاح لحسابك. اضغط «تحدّث» مرة أخرى لتجربة لغة متصفحك، أو استخدم ميكروفون لوحة المفاتيح')}
+  else dictUnavailable();
+}
+function dictUnavailable(){toast('ميكروفون الصفحة غير متاح لحسابك. استخدم ميكروفون لوحة المفاتيح في جهازك وتحدّث في خانة الكتابة');DICT=null;$('#mic').hidden=true;syncMode();renderComposer()}
+
+function testVoice(){
+  if(!HAS_TTS){toast('هذا المتصفح لا يدعم قراءة الصوت. جرّب Chrome أو Edge');return}
+  const v=arVoice();
+  if(!v){toast('لا يوجد صوت عربي على جهازك. ثبّت صوتاً عربياً من إعدادات النظام (اللغة والكلام) ثم أعد فتح المتصفح');return}
+  speak('مرحباً، أنا مستشار الدمج الذكي. هذا اختبار الصوت.',0,true);toast('صوت الاختبار: '+v.name);
+}
+voiceStatus();setTimeout(voiceStatus,1500);setTimeout(()=>voiceStatus(true),4000);try{speechSynthesis.addEventListener('voiceschanged',()=>voiceStatus())}catch(e){}
+/* ---------- pick-lists for the three ABC questions (the teacher may pick, type or speak) ----------
+   Wording is chosen so inferFn's keywords still recognise the function behind each choice. */
+const AOPT=[
+ 'طلبتُ منه تنفيذ مهمة أو واجب',
+ 'كانت المهمة صعبة أو طويلة عليه',
+ 'طلبتُ منه الانتقال إلى نشاط آخر',
+ 'انتهى النشاط الممتع أو أخذتُ منه شيئاً يحبه',
+ 'يريد شيئاً ولم يحصل عليه',
+ 'انشغلتُ بطالب آخر أو بعمل آخر',
+ 'كان يجلس وحده دون اهتمام من أحد',
+ 'ازدحام أو ضوضاء أو صوت عال',
+ 'حدث خلاف مع زميل',
+ 'تغيّر الروتين أو الجدول',
+ 'لا شيء ظاهر قبل السلوك'];
+const BOPT={
+ verbal:['يصرخ بصوت عال','يستخدم ألفاظاً غير مناسبة','يقاطع المعلم أو الزملاء','يتحدث دون إذن','يردد كلمات أو عبارات بصوت مرتفع'],
+ aggr:['يضرب أو يدفع زميلاً','يعض','يرمي الأغراض','يشد الشعر أو يخدش','يكسر الأدوات'],
+ seat:['يترك مقعده ويتجول','يخرج من الصف','يقف أثناء الشرح','يتسلق أو يزحف على الأرض','يذهب إلى زاوية معينة'],
+ refuse:['يقول «لا أريد»','يضع رأسه على الطاولة','يتجاهل التعليمات','يجلس دون أن يبدأ المهمة','يمزق الورقة أو يترك القلم','يجادل ويعارض'],
+ tantrum:['يبكي بصوت عال','يرمي نفسه على الأرض','يصرخ ويضرب بيديه','يغضب عند انتهاء نشاط يحبه','يبكي مدة طويلة دون توقف'],
+ stereo:['يرفرف بيديه','يهز جسمه','يردد الكلمات نفسها','يدور حول نفسه','يصطف الأشياء أو يحركها أمام عينيه'],
+ withdraw:['يجلس وحده ولا يشارك','لا ينظر إلى من يكلمه','لا يرد عند مناداته','يتجنب اللعب مع الزملاء','يبقى صامتاً أغلب الوقت'],
+ inatt:['ينظر بعيداً أثناء الشرح','ينشغل بأشياء أخرى','لا يكمل المهمة','يحتاج تكرار التعليمات','يتحدث مع زميله أثناء الدرس'],
+ trans:['يرفض إنهاء النشاط الذي يحبه','يبكي عند تغيير النشاط','يتأخر كثيراً في الانتقال','يتجمد ولا يتحرك','يعود إلى النشاط السابق'],
+ other:['يصرخ','يرفض','يترك مكانه','يبكي','يؤذي نفسه أو غيره']};
+const COPT=[
+ 'أسحب المهمة أو أعفيه منها',
+ 'أتركه قليلاً ثم أنتقل لغيره',
+ 'ينتهي الموقف بخروجه من الصف أو إبعاده',
+ 'ينال اهتمامي أو اهتمام الزملاء',
+ 'أوبخه وأنبهه بصوت مرتفع',
+ 'يضحك الزملاء أو يلتفتون إليه',
+ 'أحاول تهدئته والتحدث معه',
+ 'يحصل على ما يريد (لعبة أو طعام أو نشاط)',
+ 'يهدأ بمفرده بعد قليل',
+ 'لا يتأثر بما أفعله ويستمر'];
+const FREQ=['عدة مرات في اليوم','مرة واحدة يومياً','عدة مرات في الأسبوع','مرة في الأسبوع','نادراً'];
+const optsFor=s=>s==='A'?AOPT:s==='B'?(BOPT[(chat.data&&chat.data.prob)]||BOPT.other):COPT;
+/* ---------- chat engine ---------- */
+const STRATNAMES={
+ attention:['انتباه إيجابي منتظم','دور مسؤول في الصف','طلب الانتباه ببطاقة','تجاهل مخطط للسلوك الخفيف'],
+ escape:['تقسيم المهمة','لوحة أول ثم','خيارات للطالب','طلب استراحة أو مساعدة','تعزيز الجزء المنجز'],
+ tangible:['جدول بصري للمفضلات','مؤقت وعدّ تنازلي','طلب الشيء ببطاقة','تدريب الانتظار'],
+ sensory:['استراحات حسّية مجدولة','تعديل البيئة','أدوات تنظيم','بديل حسّي آمن']};
+let chat={data:{}},expect=null,LAST=null,READY=Promise.resolve();
+const log=()=>$('#log');
+function say(node,cls,spoken){const m=h('div',{class:'msg bot '+(cls||'')},h('div',{class:'who',text:'مستشار الدمج الذكي'}),node,HAS_TTS?h('button',{type:'button',class:'btn sm ghost',style:'margin-top:6px',text:'اقرأ لي','aria-label':'اقرأ هذه الرسالة',onclick:()=>{stopSpeaking();speak(spoken||node.textContent,0,true)}}):'');log().append(m);m.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(TTS.on)speak(spoken||node.textContent);return m}
+const sayText=t=>say(h('p',{text:t}));
+function meSay(t){const m=h('div',{class:'msg me'},h('p',{text:t}));log().append(m);m.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function ask(o){expect=o;renderComposer();
+  if(TTS.on&&o.kind==='multi')speak('يمكنك الاختيار من القائمة التي أمامك، أو تتحدث بكلماتك، أو تكتب.');
+  else if(TTS.on&&o.kind!=='text'&&o.options){const ls=o.options.map(x=>x.l);speak(ls.length<=6?'الخيارات: '+ls.join('، '):'اختر من القائمة أمامك، أو قلها بصوتك.')}}
+function fitComposer(){const c=$('#composer');if(!c)return;document.documentElement.style.setProperty('--cmp-h',c.offsetHeight+'px');const l=$('#log').lastElementChild;if(l)l.scrollIntoView({block:'nearest'})}
+function renderComposer(){setTimeout(fitComposer,0);
+  const chips=$('#chips'),row=$('.row'),inp=$('#inp');
+  chips.replaceChildren();
+  $('#mic').hidden=!(DICT&&MODE==='talk');
+  $('#composer').classList.remove('pickonly');
+  if(!expect){row.hidden=true;return}
+  if(expect.kind==='multi'){
+    expect.sel=expect.sel||new Set();
+    chips.append(h('p',{class:'small muted',style:'width:100%',text:'اختر ما ينطبق (يمكن أكثر من خيار)، أو اكتب أو تحدّث بكلماتك، ثم اضغط «إرسال».'}));
+    (expect.options||[]).forEach(o=>{
+      const b=h('button',{type:'button',class:'chip','aria-pressed':String(expect.sel.has(o.l)),text:o.l});
+      b.addEventListener('click',()=>{if(expect.sel.has(o.l))expect.sel.delete(o.l);else expect.sel.add(o.l);b.setAttribute('aria-pressed',String(expect.sel.has(o.l)));
+        if(o.l==='أخرى'){$('#composer').classList.toggle('pickonly',MODE==='pick'&&!expect.sel.has('أخرى'));if(expect.sel.has('أخرى')){inp.placeholder='اكتب هنا ما تقصده بـ «أخرى»';inp.focus()}}});
+      chips.append(b)});
+  }else(expect.options||[]).forEach(o=>chips.append(h('button',{type:'button',class:'chip'+(o.quiet?' quiet':''),text:o.l,onclick:()=>pick(o)})));
+  if(expect.kind==='choice'&&DICT&&MODE==='talk')chips.append(h('button',{type:'button',class:'chip quiet',text:'تحدّث لاختيار',onclick:micToggle}));
+  row.hidden=(expect.kind==='choice'&&MODE!=='talk')||(expect.kind==='both'&&MODE==='pick');
+  $('#composer').classList.toggle('pickonly',MODE==='pick'&&(expect.kind==='both'||(expect.kind==='multi'&&!(expect.sel&&expect.sel.has('أخرى')))));
+  if(!row.hidden){const ph=expect.kind==='choice'?'قل اسم الخيار أو اكتبه':expect.kind==='multi'?'أو اكتب بكلماتك هنا':(expect.ph||'اكتب هنا');inp.placeholder=ph;inp.setAttribute('aria-label',ph)}
+}
+function pick(o){if(!expect)return;stopSpeaking();const hd=expect.handler;expect=null;renderComposer();meSay(o.l);hd(o.v,o.l)}
+function submitText(){
+  const inp=$('#inp');const t=inp.value.trim();
+  if(!expect)return;
+  if(expect.kind==='multi'){
+    const parts=[...(expect.sel||[])].filter(x=>x!=='أخرى');if(t)parts.push(t);
+    if(!parts.length){toast(expect.sel&&expect.sel.has('أخرى')?'اكتب ما تقصده بـ «أخرى» في الخانة':'اختر من القائمة أو اكتب أو تحدّث');return}
+    const txt=parts.join('، ');inp.value='';stopSpeaking();meSay(txt);
+    safetyScan(txt).forEach(x=>say(h('p',{text:x}),'safety'));
+    const hd=expect.handler;expect=null;renderComposer();hd(txt,txt,true);return}
+  if(!t)return;
+  if(expect.kind==='choice'){const o=matchOption(t);if(!o){toast('لم أتعرّف على الخيار، اختر من الأزرار أو أعد المحاولة');return}inp.value='';pick(o);return}
+  inp.value='';stopSpeaking();meSay(t);
+  safetyScan(t).forEach(x=>say(h('p',{text:x}),'safety'));
+  const hd=expect.handler;expect=null;renderComposer();hd(t,t,true);
+}
+const opts=(arr,quiet)=>arr.map(x=>({l:x[0],v:x[1],quiet}));
+
+function askMode(next){
+  sayText('كيف تفضّل أن نتحدث؟ يمكنك تغيير ذلك في أي وقت من أعلى الصفحة.');
+  ask({kind:'choice',options:[{l:'بالكتابة',v:'type'},{l:'بالصوت (أتحدث وتجيبني)',v:'talk'},{l:'بالاختيار من القائمة',v:'pick'}],handler:v=>{setMode(v);next()}});
+}
+function menu(first){
+  if(first&&(HAS_TTS||DICT)){
+    chat={data:{}};
+    say(h('div',{},h('p',{text:'مرحباً بك.'}),h('p',{text:'أنا مستشار الدمج الذكي، أساعدك على حل المشكلات السلوكية للطلاب بطرق علمية.'}),h('p',{text:'لا أطلب اسم الطالب، ويكفي رمز مثل «أ» لحماية خصوصيته.'})));
+    return askMode(()=>menuMain(false));
+  }
+  menuMain(first);
+}
+function menuMain(first){
+  chat={data:{}};
+  say(h('div',{},
+    h('p',{text:first?'مرحباً بك.':'ماذا تريد الآن؟'}),
+    first&&h('p',{text:'أنا مستشار الدمج الذكي، أساعدك على حل المشكلات السلوكية للطلاب بطرق علمية.'}),
+    first&&h('p',{text:'لا أطلب اسم الطالب، ويكفي رمز مثل «أ» لحماية خصوصيته.'}),
+    first&&h('p',{text:'ماذا تريد اليوم؟'})));
+  ask({kind:'choice',options:opts([['مشكلة سلوكية لدى طالب','p'],['استبيان للمعلمين','s'],['إحصاءات ومتابعة','st'],['نموذج أو خطة جاهزة','f'],['نصيحة سريعة','t']]),
+    handler:v=>{
+      if(v==='p')return askProblem();
+      if(v==='t')return tipMenu();
+      const tab={s:'surveys',st:'stats',f:'forms'}[v];go(tab);
+      sayText('فتحتُ لك تبويب «'+TABS.find(x=>x[0]===tab)[1]+'». ارجع إلى «المساعد» متى شئت.');
+      ask(expectMenuOpts());
+    }});
+}
+function expectMenuOpts(){return {kind:'choice',options:opts([['مشكلة سلوكية لدى طالب','p'],['نصيحة سريعة','t']]),handler:v=>v==='p'?askProblem():tipMenu()}}
+
+function askProblem(){
+  chat={data:{}};
+  sayText('ما نوع المشكلة التي تواجهها؟');
+  ask({kind:'choice',options:PROBLEMS.map(p=>({l:p.t,v:p.id})).concat([{l:'رجوع',v:'back',quiet:true}]),handler:v=>{
+    if(v==='back')return menu();
+    chat.data.prob=v;
+    if(v==='other'){sayText('صِف المشكلة بجملة أو اثنتين.');return ask({kind:'text',ph:'وصف مختصر للمشكلة',handler:t=>{chat.data.desc=t;askGrade()}})}
+    askGrade();
+  }});
+}
+function askGrade(){
+  sayText('عمر الطالب أو مرحلته؟ يمكنك التخطي.');
+  ask({kind:'choice',options:GRADES.map(g=>({l:g,v:g})).concat([{l:'تخطي',v:'',quiet:true}]),handler:v=>{
+    chat.data.grade=v;
+    sayText('رمز للطالب بدل اسمه (حرف أو رقم، مثل «أ») لحماية خصوصيته. يمكنك التخطي.');
+    ask({kind:'both',ph:'رمز الطالب',options:[{l:'تخطي',v:'',quiet:true}],handler:(v2)=>{chat.data.student=(v2||'').slice(0,12);askStep('A')}});
+  }});
+}
+const Q={
+ A:'السؤال 1 من 3 (السوابق): ماذا كان يحدث قبل السلوك مباشرة؟ اختر من القائمة، أو اكتب أو تحدّث بكلماتك.',
+ B:'السؤال 2 من 3 (السلوك): ماذا يفعل بالضبط كما تراه العين؟ اختر من القائمة، أو صِفه بكلماتك دون أوصاف عامة مثل «عدواني» أو «مشاغب».',
+ C:'السؤال 3 من 3 (اللواحق): ماذا يحدث بعد السلوك؟ كيف تتصرف أنت ويتصرف الزملاء؟ اختر من القائمة، أو اكتب أو تحدّث بكلماتك.'};
+const QHELP={
+ A:'أحتاج تفصيلاً أكثر قليلاً. مثال: «طلبتُ منه كتابة فقرة وكان باقي الصف منشغلاً بالعمل».',
+ B:'أحتاج وصفاً أدق. مثال: «يضع رأسه على الطاولة ويقول: لا أريد، يستمر نحو 5 دقائق، تقريباً كل يوم في حصة الكتابة».',
+ C:'أحتاج تفصيلاً أكثر قليلاً. مثال: «أتركه دقائق ثم أنتقل لغيره، ويضحك الزملاء».'};
+function askStep(s){
+  chat.data.clar=chat.data.clar||{};
+  sayText(Q[s]);
+  ask({kind:'multi',sel:new Set(),options:optsFor(s).concat('أخرى').map(l=>({l,v:l})),ph:{A:'ما قبل السلوك',B:'وصف السلوك',C:'ما بعد السلوك'}[s],handler:t=>{
+    const vague=s==='B'&&/^(عدواني|مشاغب|سيء|عنيف|مزعج)\S*\s*$/.test(t);
+    if((t.length<12||vague)&&!chat.data.clar[s]){chat.data.clar[s]=true;sayText(QHELP[s]);return ask({kind:'text',ph:'أضف تفصيلاً',handler:t2=>{chat.data[s]=(t+' '+t2).trim();nextStep(s)}})}
+    chat.data[s]=t;nextStep(s);
+  }});
+}
+const nextStep=s=>s==='A'?askStep('B'):s==='B'?askFreq():analyze();
+function askFreq(){
+  if(/مرة|مرات|يومي|أسبوع|دقيقة|دقائق|ساعة/.test(chat.data.B||''))return askStep('C');
+  sayText('كم مرة يتكرر هذا السلوك تقريباً؟ يمكنك التخطي.');
+  ask({kind:'both',ph:'اكتب التكرار أو المدة',options:FREQ.map(f=>({l:f,v:f})).concat([{l:'تخطي',v:'',quiet:true}]),handler:v=>{
+    if(v)chat.data.B=(chat.data.B+' ('+v+')').trim();askStep('C')}});
+}
+
+async function analyze(){
+  const d=chat.data;const inf=inferFn(d.prob,d.A||'',d.B||'',d.C||'');
+  const fn=inf.primary,S=STRAT[fn];
+  LAST={prob:d.prob,fn,behavior:d.B,desc:d.desc};
+  const acts=AMAP[d.prob].map(k=>ACT[k]);
+  const T=nowMs();
+  const rec={ts:T,day:dayKey(T),month:monthKey(T),teacherId:myId(),problem:d.prob,grade:d.grade||'',fn,fn2:inf.secondary||'',
+    strategies:STRATNAMES[fn],activities:acts.map(a=>a.n),followupDue:T+7*864e5,rating:null,helpful:null};
+  const cs={ts:T,student:d.student||'',desc:d.desc||'',antecedent:d.A,behavior:d.B,consequence:d.C};
+  await READY;
+  const id=await addSession(rec,cs);chat.data.sid=id;
+  const probName=d.prob==='other'&&d.desc?d.desc:PNAME[d.prob];
+  const list=(arr)=>h('ul',{},arr.map(x=>h('li',{text:x})));
+  const sec=inf.secondary?FN[inf.secondary]:null;
+  const node=h('div',{},
+    h('div',{class:'blk'},h('h3',{text:'ملخص ما فهمته'}),
+      h('ul',{},h('li',{},h('b',{text:'قبل السلوك: '}),d.A),h('li',{},h('b',{text:'السلوك: '}),d.B),h('li',{},h('b',{text:'بعد السلوك: '}),d.C))),
+    h('div',{class:'blk'},h('h3',{text:'الوظيفة المرجّحة للسلوك'}),
+      h('p',{},h('span',{class:'tag',text:FN[fn].t}),' ',FN[fn].d),
+      sec&&h('p',{},'وظيفة ثانية محتملة: ',h('span',{class:'tag warn',text:sec.t}),' لذا راقب الموقف قبل الحسم.'),
+      inf.unclear&&h('p',{text:'المعطيات لا تكفي للترجيح بثقة، فاعتبر ما يلي نقطة بداية.'}),
+      h('p',{class:'muted small',text:'هذه فرضية مبنية على ما ذكرتَه، وتحتاج مراقبة لبضعة أيام لتأكيدها.'})),
+    h('div',{class:'blk'},h('h3',{text:'الاستراتيجيات المقترحة'}),
+      h('div',{class:'cols'},
+        h('div',{},h('b',{text:'أولاً: الوقاية (قبل السلوك)'}),list(S.prevent)),
+        h('div',{},h('b',{text:'ثانياً: تعليم البديل'}),list(S.replace)),
+        h('div',{},h('b',{text:'ثالثاً: الاستجابة (أثناء السلوك وبعده)'}),list(S.respond)))),
+    EXTRA[d.prob]&&h('div',{class:'callout',style:'background:var(--warn-soft)'},h('b',{text:'تنبيه: '}),EXTRA[d.prob]),
+    h('div',{class:'callout'},h('b',{text:'ابدأ بهذه الخطوة غداً: '}),S.start),
+    h('p',{class:'muted small',style:'margin-top:10px',text:'سجّلتُ الحالة بلا اسم الطالب، وحدّدتُ موعد المراجعة بعد 7 أيام في تبويب «حالاتي».'}));
+  const spoken='فهمت الموقف. الوظيفة المرجّحة للسلوك: '+FN[fn].t+(sec?'، ووظيفة ثانية محتملة: '+sec.t:'')+'. من أهم الاستراتيجيات: '+S.prevent[0]+' '+S.replace[0]+' ابدأ غداً بهذه الخطوة. '+S.start.replace(/^غداً:\s*/,'')+' والملخص الكامل أمامك على الشاشة.';
+  say(node,'',spoken);
+  afterMenu(acts,false);
+}
+function afterMenu(acts,shown){
+  const o=[];
+  if(!shown)o.push(['الأنشطة المساندة','act']);
+  o.push(['نموذج تسجيل ABC','abc'],['خطة تدخل مختصرة','bip'],['حالاتي والمتابعة','cases'],['مشكلة أخرى','again'],['القائمة الرئيسية','menu']);
+  ask({kind:'choice',options:opts(o),handler:v=>{
+    if(v==='act')return showActs();
+    if(v==='abc'){go('forms');sayText('فتحتُ نموذج تسجيل ABC في تبويب «النماذج».');return afterMenu(null,shown)}
+    if(v==='bip'){go('forms');sayText('جهّزتُ لك خطة التدخل المختصرة مبدئياً من هذه الحالة في تبويب «النماذج»، عدّلها كما يناسبك.');return afterMenu(null,shown)}
+    if(v==='cases'){go('cases');return afterMenu(null,shown)}
+    if(v==='again')return askProblem();
+    menu();
+  }});
+}
+function showActs(){
+  const d=chat.data;
+  const node=h('div',{},h('h3',{text:'أنشطة مساندة مناسبة'}),
+    AMAP[d.prob].map(k=>{const a=ACT[k];return h('div',{class:'act'},h('b',{text:a.n}),
+      h('dl',{},h('dt',{text:'الهدف'}),h('dd',{text:a.g}),h('dt',{text:'المواد'}),h('dd',{text:a.m}),h('dt',{text:'المدة'}),h('dd',{text:a.d})),
+      h('ol',{},a.s.map(x=>h('li',{text:x}))))}));
+  say(node,'','اقترحتُ ثلاثة أنشطة: '+AMAP[d.prob].map(k=>ACT[k].n).join('، ')+'. تفاصيل كل نشاط أمامك على الشاشة.');
+  sayText('هل كانت الاقتراحات مفيدة لك؟');
+  ask({kind:'choice',options:opts([['مفيدة','y'],['تحتاج تحسيناً','n'],['تخطي','s']],false),handler:async v=>{
+    if(v!=='s'&&chat.data.sid){await updateSession(chat.data.sid,{helpful:v==='y'});sayText('شكراً لك. بعد أسبوع من التطبيق عُد إلى «حالاتي» وقيّم تحسّن السلوك لنعدّل الخطة معاً.')}
+    afterMenu(null,true);
+  }});
+}
+function tipMenu(){
+  sayText('اختر الموقف وسأعطيك ثلاث خطوات سريعة.');
+  ask({kind:'choice',options:Object.keys(TIPS).map(k=>({l:k,v:k})).concat([{l:'رجوع',v:'',quiet:true}]),handler:v=>{
+    if(!v)return menu();
+    say(h('div',{},h('h3',{text:v}),h('ol',{style:'margin:6px 0 0;padding-inline-start:20px'},TIPS[v].map(x=>h('li',{text:x}))),
+      h('p',{class:'muted small',style:'margin-top:8px',text:'نصيحة أولية سريعة؛ بعد الموقف شاركني التفاصيل لنحلله بدقة.'})),'',v+'. '+TIPS[v].join(' '));
+    tipMenu();
+  }});
+}
+$('#send').addEventListener('click',submitText);
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submitText()}});
+/* ---------- my cases ---------- */
+RENDER.cases=()=>{
+  const v=$('#v-cases');v.replaceChildren();
+  const mine=Sess().filter(s=>s.teacherId===myId()).sort((a,b)=>b.ts-a.ts);
+  v.append(h('div',{class:'panel'},h('h2',{text:'حالاتي'}),
+    h('p',{class:'muted small',text:'الحالات التي حلّلتها مع مستشار الدمج الذكي. بعد أسبوع من التطبيق قيّم تحسّن السلوك ليتعدّل التقدير في الإحصاءات.'})));
+  if(!mine.length){v.append(h('div',{class:'panel'},h('p',{text:'لا توجد حالات بعد. ابدأ من تبويب «المساعد» واختر «مشكلة سلوكية لدى طالب».'}),
+    h('p',{style:'margin-top:10px'},h('button',{class:'btn',type:'button',text:'ابدأ حالة جديدة',onclick:()=>{go('chat')}}))));return}
+  const p=h('div',{class:'panel'});
+  mine.forEach(s=>{
+    const cs=caseOf(s.id)||{};const due=s.followupDue&&s.followupDue<=nowMs()&&s.rating==null;
+    const det=h('details',{},h('summary',{class:'small muted',text:'عرض ما سجّلتُه'}),
+      h('div',{class:'small'},cs.student&&h('p',{},h('b',{text:'الطالب: '}),cs.student),cs.antecedent&&h('p',{},h('b',{text:'قبل: '}),cs.antecedent),
+        cs.behavior&&h('p',{},h('b',{text:'السلوك: '}),cs.behavior),cs.consequence&&h('p',{},h('b',{text:'بعد: '}),cs.consequence),
+        !cs.antecedent&&h('p',{class:'muted',text:'تفاصيل ABC محفوظة في حساب صاحبها أو على الجهاز الذي سُجلت منه.'})));
+    const rate=h('div',{class:'acts'},h('span',{class:'small muted',text:'تحسّن السلوك:'}),
+      [1,2,3,4,5].map(n=>h('button',{type:'button',class:'btn sm '+(s.rating===n?'':'ghost'),text:String(n),'aria-label':'التقييم '+n,onclick:()=>updateSession(s.id,{rating:n,ratedAt:nowMs()})})));
+    p.append(h('div',{class:'item'},h('div',{},
+      h('b',{text:PNAME[s.problem]||'حالة'}),' ',h('span',{class:'tag',text:(FN[s.fn]||{}).t||''}),s.grade&&h('span',{class:'tag',text:s.grade}),
+      h('div',{class:'small muted',text:fmtDate(s.ts)+(s.followupDue?' · المراجعة: '+fmtDate(s.followupDue):'')}),
+      due&&h('div',{class:'tag warn',text:'حان موعد المراجعة'}),
+      h('div',{class:'small',text:'الاستراتيجيات: '+(s.strategies||[]).join('، ')}),det,rate,followUI(s)),
+      h('div',{class:'acts'},h('button',{type:'button',class:'btn sm danger',text:'حذف',onclick:()=>{if(p.dataset.c===s.id){deleteSession(s.id)}else{p.dataset.c=s.id;toast('اضغط حذف مرة أخرى للتأكيد')}}}))));
+  });
+  v.append(p);
+};
+
+/* ---------- statistics ---------- */
+const countBy=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function barsOf(entries,total,max){
+  if(!entries.length)return h('p',{class:'muted small',text:'لا بيانات بعد.'});
+  const top=entries[0][1]||1;
+  return h('div',{class:'bars'},entries.slice(0,max||8).map(([k,n])=>h('div',{class:'bar'},h('span',{text:k}),
+    h('div',{class:'tr'},h('div',{class:'fl',style:'width:'+Math.max(3,Math.round(n/top*100))+'%'})),h('em',{text:n+(total?' ('+Math.round(n/total*100)+'٪)':'')}))));
+}
+let statPeriod='month';
+function statData(){
+  const all=Sess(),T=nowMs();
+  const cut=statPeriod==='week'?T-7*864e5:statPeriod==='month'?T-30*864e5:0;
+  const rows=all.filter(s=>s.ts>=cut);
+  const first={};all.forEach(s=>{if(!first[s.teacherId]||s.ts<first[s.teacherId])first[s.teacherId]=s.ts});
+  const teachers=new Set(rows.map(s=>s.teacherId));
+  const mk=monthKey(T);
+  const newT=Object.values(first).filter(t=>monthKey(t)===mk).length;
+  const rated=rows.filter(s=>s.rating!=null),helped=rows.filter(s=>s.helpful!=null);
+  const due=rows.filter(s=>s.followupDue&&s.followupDue<=T);
+  return{all,rows,teachers:teachers.size,newT,total:rows.length,
+    follow:due.length?Math.round(due.filter(s=>s.rating!=null).length/due.length*100):null,
+    avg:rated.length?(rated.reduce((a,s)=>a+s.rating,0)/rated.length):null,
+    help:helped.length?Math.round(helped.filter(s=>s.helpful).length/helped.length*100):null};
+}
+function reportText(D){
+  const L2=['مدرسة عبدالجليل الفهيم - قسم التعليم الدامج','إعداد: معلمة التعليم الدامج مي صبحي'];L2.push('تقرير مستشار الدمج الذكي، '+({week:'آخر 7 أيام',month:'آخر 30 يوماً',all:'كل الفترات'}[statPeriod]));
+  L2.push('مرات التواصل: '+D.total);L2.push('عدد المعلمين: '+D.teachers+' (جدد هذا الشهر: '+D.newT+')');
+  L2.push('أكثر المشكلات: '+countBy(D.rows,s=>PNAME[s.problem]).slice(0,3).map(x=>x[0]+' ('+x[1]+')').join('، '));
+  L2.push('الوظائف الأكثر ترجيحاً: '+countBy(D.rows,s=>(FN[s.fn]||{}).t).slice(0,3).map(x=>x[0]+' ('+x[1]+')').join('، '));
+  L2.push('الاستراتيجيات الأكثر اقتراحاً: '+countBy(D.rows.flatMap(s=>s.strategies||[]),x=>x).slice(0,4).map(x=>x[0]).join('، '));
+  {const w=D.rows.filter(s=>(s.logs||[]).length>=2);if(w.length){const imp=w.filter(s=>{const l=s.logs.slice().sort((a,b)=>a.ts-b.ts);return l[l.length-1].n<l[0].n}).length;L2.push('حالات بها متابعة: '+w.length+'، تحسّنت منها: '+imp)}}
+  if(D.avg!=null)L2.push('متوسط تحسّن السلوك: '+D.avg.toFixed(1)+' من 5');
+  if(D.follow!=null)L2.push('نسبة المتابعة بعد أسبوع: '+D.follow+'٪');
+  if(D.help!=null)L2.push('نسبة من وجدوا الاقتراحات مفيدة: '+D.help+'٪');
+  L2.push('الاستبيانات المُنشأة: '+Surveys().length);
+  return L2.join('\n');
+}
+RENDER.stats=()=>{
+  const v=$('#v-stats');v.replaceChildren();const D=statData();
+  const sel=h('select',{class:'inp',id:'sp','aria-label':'الفترة',style:'width:auto',onchange:e=>{statPeriod=e.target.value;RENDER.stats()}},
+    [['week','آخر 7 أيام'],['month','آخر 30 يوماً'],['all','الكل']].map(([k,t])=>h('option',{value:k,text:t})));
+  sel.value=statPeriod;
+  v.append(h('div',{class:'panel'},h('div',{class:'item'},h('div',{},h('h2',{text:'الإحصاءات والمتابعة'}),
+    h('p',{class:'muted small',text:Store.cloud?'أرقام مجمّعة من السجل المشترك، بلا أسماء طلاب ولا معلمين.':'أرقام هذا الجهاز فقط. عند فتح الصفحة بحساب مسجّل يصبح السجل مشتركاً بين المعلمين.'})),sel)));
+  const k=(n,t)=>h('div',{class:'kpi'},h('b',{text:String(n)}),h('span',{text:t}));
+  v.append(h('div',{class:'panel'},h('div',{class:'kpis',style:'margin:0'},
+    k(D.total,'مرات التواصل'),k(D.teachers,'معلمون مستخدمون'),k(D.newT,'معلمون جدد هذا الشهر'),
+    k(D.follow==null?'—':D.follow+'٪','نسبة المتابعة بعد أسبوع'),k(D.avg==null?'—':D.avg.toFixed(1),'متوسط تحسّن السلوك (من 5)'),k(D.help==null?'—':D.help+'٪','وجدوا الاقتراحات مفيدة'))));
+  const days=[];for(let i=13;i>=0;i--){const t=nowMs()-i*864e5;days.push([dayKey(t),new Date(t).getDate()])}
+  const cnt=days.map(([dk])=>D.all.filter(s=>s.day===dk).length),mx=Math.max(1,...cnt);
+  v.append(h('div',{class:'panel'},h('h3',{text:'مرات التواصل في آخر 14 يوماً'}),
+    h('div',{class:'days',role:'img','aria-label':'عدد الحالات اليومية: '+cnt.join('، ')},cnt.map(n=>h('i',{title:String(n),style:'height:'+Math.max(2,n/mx*100)+'%'}))),
+    h('div',{class:'dl'},days.map(([,d])=>h('span',{text:String(d)})))));
+  v.append(h('div',{class:'grid2'},
+    h('div',{class:'panel'},h('h3',{text:'المشكلات حسب النوع'}),barsOf(countBy(D.rows,s=>PNAME[s.problem]),D.total)),
+    h('div',{class:'panel'},h('h3',{text:'الوظيفة السلوكية المرجّحة'}),barsOf(countBy(D.rows,s=>(FN[s.fn]||{}).t),D.total)),
+    h('div',{class:'panel'},h('h3',{text:'الاستراتيجيات الأكثر اقتراحاً'}),barsOf(countBy(D.rows.flatMap(s=>s.strategies||[]),x=>x),0,6)),
+    h('div',{class:'panel'},h('h3',{text:'الأنشطة الأكثر اقتراحاً'}),barsOf(countBy(D.rows.flatMap(s=>s.activities||[]),x=>x),0,6))));
+  const rp=reportText(D);
+  v.append(h('div',{class:'panel'},h('h3',{text:'التقرير الشهري للمشرف'}),h('div',{class:'out',text:rp}),
+    h('div',{class:'acts',style:'margin-top:10px'},
+      h('button',{class:'btn sm',type:'button',text:'نسخ التقرير',onclick:()=>copyText(rp)}),
+      h('button',{class:'btn sm ghost',type:'button',text:'تنزيل CSV',onclick:()=>{
+        const head=['التاريخ','نوع المشكلة','المرحلة','الوظيفة','الاستراتيجيات','تقييم التحسن','مفيدة'];
+        const lines=[head.map(csvCell).join(',')].concat(D.rows.map(s=>[fmtDate(s.ts),PNAME[s.problem]||'',s.grade||'',(FN[s.fn]||{}).t||'',(s.strategies||[]).join(' | '),s.rating==null?'':s.rating,s.helpful==null?'':(s.helpful?'نعم':'لا')].map(csvCell).join(',')));
+        saveFile('sadeeq-stats.csv',BOM+lines.join('\n'))}}))));
+};
+/* ---------- follow-up log: how often the behavior happens after the plan starts, with a trend chart and advice ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const svgEl=(t,a,...k)=>{const e=document.createElementNS(SVGNS,t);for(const[n,v]of Object.entries(a||{}))e.setAttribute(n,v);k.forEach(c=>c!=null&&e.append(c));return e};
+function trendChart(logs){
+  const W=320,H=140,L=30,R=10,T=12,B=26,n=logs.length,max=Math.max(1,...logs.map(x=>x.n));
+  const X=i=>n===1?(L+W-R)/2:L+i*(W-L-R)/(n-1),Y=v=>T+(H-T-B)*(1-v/max);
+  const g=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img',class:'trend','aria-label':'رسم بياني لتكرار السلوك: من '+logs[0].n+' إلى '+logs[n-1].n});
+  [0,Math.round(max/2),max].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>{
+    g.append(svgEl('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:'grid'}));const t=svgEl('text',{x:L-6,y:Y(v)+4,class:'ax','text-anchor':'end'});t.textContent=v;g.append(t)});
+  g.append(svgEl('polyline',{points:logs.map((x,i)=>X(i)+','+Y(x.n)).join(' '),class:'ln'}));
+  logs.forEach((x,i)=>{g.append(svgEl('circle',{cx:X(i),cy:Y(x.n),r:4,class:'pt'}));
+    if(n<=8||i===0||i===n-1){const t=svgEl('text',{x:X(i),y:H-8,class:'ax','text-anchor':'middle'});t.textContent=i===0?'البداية':(i+1);g.append(t)}});
+  return g;
+}
+function trendAdvice(s,logs){
+  if(logs.length<2)return 'سجّل قياساً ثانياً بعد أيام ليظهر لك الاتجاه. التسجيل الأول هو نقطة البداية.';
+  const f=logs[0].n,l=logs[logs.length-1].n,pct=f>0?Math.round((f-l)/f*100):0;
+  if(l===0)return 'لم يحدث السلوك في آخر تسجيل. استمر على الخطة أسبوعين، ثم قلّل التعزيز تدريجياً مع بقاء المدح.';
+  if(pct>=50)return `تحسّن واضح: انخفض التكرار نحو ${pct}٪. ثبّت الاستراتيجية نفسها وانقلها إلى مواقف أخرى.`;
+  if(pct>=20)return `تحسّن جزئي (${pct}٪). تأكد أن الجميع يطبّق الخطة بالطريقة نفسها، وأضف تعزيزاً للسلوك البديل.`;
+  if(pct>-20){
+    if(logs.length<3)return 'لا تغيّر واضح بعد. أكمل أسبوعاً آخر بثبات قبل أن تحكم.';
+    const alt=Object.keys(FN).find(k=>k!==s.fn&&PRIOR[s.problem]&&PRIOR[s.problem][k])||Object.keys(FN).find(k=>k!==s.fn);
+    return `لا تحسّن واضح بعد ${logs.length} تسجيلات. راجع ثبات التطبيق، وقد تكون الوظيفة مختلفة: جرّب فرضية «${FN[alt].t}» وطبّق: ${STRAT[alt].replace[0]}`}
+  return 'زاد التكرار. قد يحدث هذا في بداية التطبيق، فثبّت الخطة أسبوعاً آخر دون تراجع. إن استمر الارتفاع أو أصبح السلوك يؤذي فاستشر الأخصائي.';
+}
+function followUI(s){
+  const logs=(s.logs||[]).slice().sort((a,b)=>a.ts-b.ts);
+  const cnt=h('input',{type:'number',min:0,max:200,inputmode:'numeric',class:'inp',style:'max-width:7rem','aria-label':'عدد مرات السلوك'});
+  const note=h('input',{type:'text',maxlength:120,class:'inp',placeholder:'ملاحظة قصيرة، بلا أسماء (اختياري)','aria-label':'ملاحظة'});
+  const add=()=>{const n=parseInt(cnt.value,10);if(isNaN(n)||n<0){toast('اكتب عدد مرات السلوك في هذا اليوم');return}
+    updateSession(s.id,{logs:logs.concat({ts:nowMs(),n,note:(note.value||'').trim().slice(0,120).replace(/[\d٠-٩]{6,}/g,'—')})});toast('سُجّلت المتابعة')};
+  const delLog=i=>updateSession(s.id,{logs:logs.filter((_,j)=>j!==i)});
+  return h('details',{class:'follow',open:logs.length>0},h('summary',{class:'small',text:'متابعة الحالة وسجل التكرار'+(logs.length?' ('+logs.length+')':'')}),
+    h('p',{class:'small muted',text:'سجّل كم مرة حدث السلوك في اليوم نفسه من الحصة كل بضعة أيام. أول تسجيل هو نقطة البداية.'}),
+    logs.length?h('div',{},trendChart(logs),h('div',{class:'callout small',text:trendAdvice(s,logs)}),
+      h('ul',{class:'small'},logs.map((x,i)=>h('li',{},fmtDate(x.ts)+': '+x.n+' مرة'+(x.note?' · '+x.note:'')+' ',
+        h('button',{type:'button',class:'btn sm ghost',text:'حذف','aria-label':'حذف تسجيل '+fmtDate(x.ts),onclick:()=>delLog(i)}))))):'',
+    h('div',{class:'acts',style:'align-items:center'},cnt,h('span',{class:'small muted',text:'مرة'}),note,h('button',{type:'button',class:'btn sm',text:'تسجيل',onclick:add})));
+}
+/* ---------- ready-made surveys (stable ids so they are published once) ---------- */
+const SCALE={agree:'1 = لا أوافق بشدة، 5 = أوافق بشدة',freq:'1 = أبداً، 5 = دائماً',quality:'1 = ضعيف جداً، 5 = ممتاز'};
+const TPL=[
+ {id:'tpl-needs',title:'الاحتياجات التدريبية في التعليم الدامج',cat:'احتياجات تدريبية',mins:4,
+  desc:'يحدد المجالات التي يحتاج المعلمون فيها تدريباً ودعماً.',qs:[
+  {text:'أشعر بالثقة في التعامل مع السلوكيات الصعبة في الصف.',type:'likert',scale:'agree'},
+  {text:'أستطيع تحديد ما يسبق السلوك وما يتبعه قبل أن أتدخل.',type:'likert',scale:'agree'},
+  {text:'أعرف كيف أعزّز السلوك الإيجابي بطريقة منتظمة.',type:'likert',scale:'agree'},
+  {text:'أستطيع تكييف المهام والأنشطة لتناسب الطلاب من أصحاب الهمم.',type:'likert',scale:'agree'},
+  {text:'أي المجالات تحتاج فيها تدريباً أكثر؟',type:'choice',options:['تحليل السلوك (قبل وبعد)','التعزيز وجداول التعزيز','الدعم البصري والجداول','التواصل مع الأسرة','تكييف المنهج والأنشطة','التعامل الآمن مع السلوك العدواني']},
+  {text:'ما الصيغة التدريبية التي تفضّلها؟',type:'choice',options:['ورشة عملية قصيرة','فيديو تعليمي','مرافقة داخل الصف','مواد مكتوبة جاهزة','لقاء أسبوعي لتبادل الخبرات']},
+  {text:'كم طالباً من أصحاب الهمم في صفك؟',type:'choice',options:['لا يوجد','من 1 إلى 2','من 3 إلى 5','أكثر من 5']},
+  {text:'ما أكثر موقف سلوكي تحتاج فيه إلى مساعدة؟',type:'open'}]},
+ {id:'tpl-strategy',title:'فعالية الاستراتيجيات السلوكية',cat:'فعالية الاستراتيجيات',mins:3,
+  desc:'يقيس ما نجح وما واجه عقبات بعد تطبيق استراتيجية من مستشار الدمج الذكي.',qs:[
+  {text:'ما الاستراتيجية التي طبّقتها مؤخراً؟',type:'open'},
+  {text:'كم مرة طبّقتها هذا الأسبوع؟',type:'choice',options:['لم أطبقها بعد','مرة واحدة','من 2 إلى 3 مرات','4 مرات أو أكثر']},
+  {text:'كان تطبيق الاستراتيجية سهلاً في الصف.',type:'likert',scale:'agree'},
+  {text:'لاحظتُ تحسناً في سلوك الطالب بعد تطبيقها.',type:'likert',scale:'agree'},
+  {text:'هل شاركت الأسرة في تطبيق الاستراتيجية؟',type:'yesno'},
+  {text:'ما أبرز العقبات التي واجهتك؟',type:'choice',options:['ضيق الوقت','كثرة الطلاب','نقص الأدوات','عدم ثبات التطبيق بين المعلمين','عدم تعاون الأسرة','لا توجد عقبات']},
+  {text:'ما الذي ساعدك أكثر على نجاحها؟',type:'open'}]},
+ {id:'tpl-satisfaction',title:'رضا المعلمين عن مستشار الدمج الذكي',cat:'رضا',mins:3,
+  desc:'يقيس استخدام المعلمين للمستشار ووضوحه وفائدته وأثر الاستراتيجيات، ليتطور بحسب احتياجهم.',qs:[
+  {text:'كم مرة استخدمتَ المستشار؟',type:'choice',options:['مرة واحدة','2–3 مرات','أكثر من 3 مرات']},
+  {text:'كانت خطوات المستشار واضحة وسهلة.',type:'likert',scale:'agree'},
+  {text:'كانت الاستراتيجيات المقترحة مناسبة للموقف.',type:'likert',scale:'agree'},
+  {text:'هل طبّقتَ إحدى الاستراتيجيات؟',type:'choice',options:['نعم','سأطبّقها','لا']},
+  {text:'إن طبّقتَها، كيف كانت النتيجة؟',type:'choice',options:['تحسّن واضح','تحسّن بسيط','لا تغيير','لم أطبّقها']},
+  {text:'أي طريقة تفاعل تفضّل؟',type:'choice',options:['الكتابة','الصوت','الاختيار من القائمة']},
+  {text:'هل وفّر المستشار وقتك مقارنة بالبحث بنفسك؟',type:'choice',options:['نعم','نوعاً ما','لا']},
+  {text:'كيف تقيّم المستشار بشكل عام؟',type:'likert',scale:'quality'},
+  {text:'ما أكثر ما أفادك؟',type:'open'},
+  {text:'ما الذي تقترح إضافته أو تحسينه؟ (لا تكتب أسماء الطلاب)',type:'open'}]},
+ {id:'tpl-inclusion',title:'واقع الدمج في المدرسة',cat:'تقييم الدمج',mins:4,
+  desc:'يقيّم مستوى القبول والدعم والتعاون في بيئة الدمج.',qs:[
+  {text:'يتقبّل الطلاب زملاءهم من أصحاب الهمم.',type:'likert',scale:'agree'},
+  {text:'يشارك الطلاب من أصحاب الهمم في أنشطة الصف.',type:'likert',scale:'agree'},
+  {text:'أتلقى دعماً كافياً من فريق الدمج.',type:'likert',scale:'agree'},
+  {text:'تتوفر لدي الأدوات والوسائل اللازمة.',type:'likert',scale:'agree'},
+  {text:'تتعاون الإدارة معي في حل المشكلات السلوكية.',type:'likert',scale:'agree'},
+  {text:'أتواصل مع أسر الطلاب من أصحاب الهمم.',type:'likert',scale:'freq'},
+  {text:'ما أهم ما تحتاجه المدرسة لتحسين الدمج؟',type:'choice',options:['تدريب المعلمين','زيادة عدد المساندين','وسائل وأدوات','توعية الطلاب والأسر','تقليل أعداد الطلاب في الصف']},
+  {text:'اقتراحاتك لتحسين الدمج.',type:'open'}]},
+ {id:'tpl-parents',title:'التعاون مع الأسرة',cat:'تعاون مع الأسرة',mins:3,
+  desc:'يقيس مدى التواصل مع الأسر وما يعيقه وما يحسّنه.',qs:[
+  {text:'أُطلع الأسرة على نقاط قوة الطالب قبل الحديث عن المشكلات.',type:'likert',scale:'freq'},
+  {text:'أتواصل مع الأسرة بشأن خطة الطالب السلوكية.',type:'likert',scale:'freq'},
+  {text:'تتجاوب الأسر مع طلبات المدرسة.',type:'likert',scale:'agree'},
+  {text:'أجد صعوبة في التواصل مع بعض الأسر.',type:'yesno'},
+  {text:'ما وسيلة التواصل الأنسب لك مع الأسرة؟',type:'choice',options:['مكالمة هاتفية','رسالة نصية','لقاء في المدرسة','دفتر التواصل','منصة المدرسة']},
+  {text:'ما الذي يساعدك على تحسين التعاون مع الأسرة؟',type:'open'}]},
+ {id:'tpl-confidence',title:'ثقة المعلم في إدارة السلوك',cat:'احتياجات تدريبية',mins:2,
+  desc:'قياس قصير قبل التدريب وبعده لمعرفة أثره.',qs:[
+  {text:'متى تجيب عن هذا القياس؟',type:'choice',options:['قبل التدريب','بعد التدريب','بعد ثلاثة أشهر']},
+  {text:'أستطيع وصف السلوك بدقة ودون أحكام.',type:'likert',scale:'agree'},
+  {text:'أستطيع تحديد ما قبل السلوك وما بعده.',type:'likert',scale:'agree'},
+  {text:'أستطيع اختيار استراتيجية وقائية مناسبة.',type:'likert',scale:'agree'},
+  {text:'أستطيع تعليم الطالب سلوكاً بديلاً.',type:'likert',scale:'agree'},
+  {text:'أحافظ على هدوئي أثناء السلوكيات الصعبة.',type:'likert',scale:'agree'}]},
+ {id:'tpl-env',title:'تهيئة البيئة الصفية الداعمة',cat:'تقييم الدمج',mins:3,
+  desc:'قائمة فحص ذاتي لما يتوفر في الصف من دعم بصري وتنظيمي.',qs:[
+  {text:'لدي جدول يومي بصري واضح في الصف.',type:'likert',scale:'agree'},
+  {text:'لدي ركن هادئ أو مكان للاستراحة.',type:'likert',scale:'agree'},
+  {text:'أنبّه الطلاب قبل الانتقال بين الأنشطة.',type:'likert',scale:'freq'},
+  {text:'أستخدم التعزيز الإيجابي أكثر من التوبيخ.',type:'likert',scale:'freq'},
+  {text:'قواعد الصف مكتوبة بصياغة إيجابية ومصوّرة.',type:'likert',scale:'agree'},
+  {text:'مقاعد الطلاب مناسبة لحاجاتهم.',type:'likert',scale:'agree'},
+  {text:'ما أكثر عنصر تحتاج إلى إضافته في صفك؟',type:'choice',options:['جدول بصري','ركن هادئ','مؤقت بصري','بطاقات تواصل','لوحة تعزيز','أدوات حسّية']}]}];
+async function publishTpl(t){
+  return saveSurvey({id:t.id,title:t.title,description:t.desc,ready:true,mins:t.mins,
+    questions:t.qs.map((q,i)=>({id:'q'+(i+1),text:q.text,type:q.type,options:q.options||[],scale:q.scale||'agree'}))});
+}
+/* ---------- surveys ---------- */
+const QT={likert:'مقياس من 1 إلى 5',yesno:'نعم / لا',choice:'اختيار من متعدد',open:'إجابة مفتوحة'};
+const CATS=['رضا','احتياجات تدريبية','فعالية الاستراتيجيات','تقييم الدمج','تعاون مع الأسرة','عام'];
+const qid=()=>'q'+Math.random().toString(36).slice(2,8);
+let sv={mode:'list',id:null},draft=null,ansDraft={};
+const svGo=(m,id)=>{sv={mode:m,id:id||null};RENDER.surveys();window.scrollTo(0,0)};
+const respsFor=sid=>Resp().filter(r=>r.answers&&r.answers[sid]);
+const confirmTwice=(key,fn)=>{if(confirmTwice.k===key){confirmTwice.k=null;fn()}else{confirmTwice.k=key;toast('اضغط مرة أخرى للتأكيد')}};
+
+RENDER.surveys=()=>{
+  const v=$('#v-surveys');v.replaceChildren();
+  if(sv.mode==='build')return buildView(v);
+  if(sv.mode==='answer')return answerView(v);
+  if(sv.mode==='results')return resultsView(v);
+  listView(v);
+};
+function listView(v){
+  const S=Surveys(),ed=Store.canEdit;
+  v.append(h('div',{class:'panel'},h('div',{class:'item'},h('div',{},h('h2',{text:'الاستبيانات'}),
+    h('p',{class:'muted small',text:ed?'أنشئ استبياناً للمعلمين، وأعد استخدام أسئلتك المحفوظة، وراجع النتائج مجمّعة.':'أجب عن الاستبيانات المتاحة لك. إنشاء الاستبيانات ومراجعة النتائج للمشرف.'})),
+    ed&&h('button',{class:'btn',type:'button',text:'استبيان جديد',onclick:()=>{draft={title:'',description:'',questions:[]};svGo('build')}}))));
+  const p=h('div',{class:'panel'});
+  if(!S.length)p.append(h('p',{class:'muted',text:ed?'لا توجد استبيانات بعد. ابدأ باستبيان جديد أو من أحد القوالب الجاهزة.':'لا توجد استبيانات متاحة الآن.'}));
+  S.forEach(s=>{
+    const rs=respsFor(s.id),mine=Resp().some(r=>(Store.cloud?r.id===Store.uid:true)&&r.answers&&r.answers[s.id]);
+    p.append(h('div',{class:'item'},h('div',{},h('b',{text:s.title}),s.ready&&h('span',{class:'tag',text:'جاهز'}),
+      h('div',{class:'small muted',text:(s.questions||[]).length+' أسئلة · '+fmtDate(s.createdAt)+(ed?' · الردود: '+rs.length:'')+(mine?' · أجبتَ عنه':'')})),
+      h('div',{class:'acts'},
+        h('button',{class:'btn sm',type:'button',text:mine?'تعديل إجابتي':'أجب الآن',onclick:()=>{ansDraft={};const r=Resp().find(r=>(Store.cloud?r.id===Store.uid:true)&&r.answers&&r.answers[s.id]);if(r)ansDraft={...r.answers[s.id]};svGo('answer',s.id)}}),
+        ed&&h('button',{class:'btn sm ghost',type:'button',text:'النتائج',onclick:()=>svGo('results',s.id)}),
+        ed&&h('button',{class:'btn sm ghost',type:'button',text:'رسالة دعوة',onclick:()=>copyText('السادة المعلمون الكرام،\nنرجو منكم التكرم بالإجابة عن استبيان «'+s.title+'» في تطبيق مستشار الدمج الذكي (تبويب الاستبيانات). يستغرق دقائق قليلة، وتُجمع النتائج بلا أسماء لدعمكم بتدريب وأدوات تناسب احتياجكم.\nشاكرين تعاونكم.')}),
+        ed&&h('button',{class:'btn sm ghost',type:'button',text:'نسخ',onclick:()=>{draft={title:s.title+' (نسخة)',description:s.description||'',questions:(s.questions||[]).map(q=>({...q,id:qid(),options:[...(q.options||[])]}))};svGo('build')}}),
+        ed&&h('button',{class:'btn sm danger',type:'button',text:'حذف',onclick:()=>confirmTwice('ds'+s.id,()=>deleteSurvey(s.id))}))));
+  });
+  v.append(p);
+  if(ed){
+    const have=new Set(S.map(x=>x.id));
+    const gp=h('div',{class:'panel'},h('div',{class:'item'},h('div',{},h('h3',{text:'استبيانات جاهزة'}),
+      h('p',{class:'muted small',text:'اضغط «نشر» ليظهر الاستبيان للمعلمين فوراً دون أي إعداد، أو «نشر الكل» دفعة واحدة.'})),
+      h('button',{class:'btn sm',type:'button',text:'نشر الكل',disabled:TPL.every(t=>have.has(t.id)),onclick:async()=>{for(const t of TPL){if(!have.has(t.id))await publishTpl(t)}toast('نُشرت الاستبيانات الجاهزة')}})));
+    TPL.forEach(t=>{const on=have.has(t.id);
+      gp.append(h('div',{class:'item'},h('div',{},h('b',{text:t.title}),
+        h('div',{class:'small muted',text:t.desc+' · '+t.qs.length+' أسئلة · نحو '+t.mins+' دقائق'}),
+        h('details',{},h('summary',{class:'small muted',text:'معاينة الأسئلة'}),h('ol',{class:'small',style:'margin:6px 0 0;padding-inline-start:20px'},t.qs.map(q=>h('li',{text:q.text}))))),
+        h('button',{class:'btn sm'+(on?' ghost':''),type:'button',disabled:on,text:on?'منشور':'نشر',onclick:()=>publishTpl(t)})))});
+    v.append(gp);
+    const B=Bank(),bp=h('div',{class:'panel'},h('h3',{text:'بنك الأسئلة المحفوظة'}),h('p',{class:'muted small',text:'الأسئلة التي تحفظها من أي استبيان تظهر هنا لإعادة استخدامها.'}));
+    if(!B.length)bp.append(h('p',{class:'muted small',text:'لم تحفظ أسئلة بعد.'}));
+    B.forEach(q=>bp.append(h('div',{class:'item'},h('div',{},h('span',{text:q.text}),h('div',{class:'small muted',text:q.category+' · '+QT[q.type]})),
+      h('button',{class:'btn sm danger',type:'button',text:'حذف',onclick:()=>confirmTwice('db'+q.id,()=>deleteBank(q.id))}))));
+    v.append(bp);
+  }
+}
+function buildView(v){
+  const d=draft;
+  const rerender=()=>RENDER.surveys();
+  v.append(h('div',{class:'panel'},h('h2',{text:'استبيان جديد'}),
+    h('label',{class:'f'},'عنوان الاستبيان',h('input',{type:'text',id:'sv-title',value:d.title,oninput:e=>d.title=e.target.value})),
+    h('label',{class:'f'},'وصف قصير (اختياري)',h('input',{type:'text',id:'sv-desc',value:d.description,oninput:e=>d.description=e.target.value}))));
+  const qp=h('div',{class:'panel'},h('h3',{text:'الأسئلة ('+d.questions.length+')'}));
+  if(!d.questions.length)qp.append(h('p',{class:'muted small',text:'أضف سؤالاً، أو اختر من البنك، أو ابدأ من قالب جاهز.'}));
+  d.questions.forEach((q,i)=>{
+    const opt=q.type==='choice'&&h('label',{class:'f'},'الخيارات (افصل بينها بفاصلة)',h('input',{type:'text',value:(q.options||[]).join('، '),oninput:e=>q.options=e.target.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)}));
+    const sel=h('select',{class:'inp',onchange:e=>{q.type=e.target.value;if(q.type==='choice'&&!(q.options||[]).length)q.options=['خيار 1','خيار 2'];rerender()}},Object.entries(QT).map(([k,t])=>h('option',{value:k,text:t})));
+    sel.value=q.type;
+    const scSel=q.type==='likert'&&h('select',{class:'inp',onchange:e=>q.scale=e.target.value},Object.entries(SCALE).map(([k,t])=>h('option',{value:k,text:t})));
+    if(scSel)scSel.value=q.scale||'agree';
+    qp.append(h('div',{class:'q'},
+      h('label',{class:'f'},'السؤال '+(i+1),h('input',{type:'text',value:q.text,oninput:e=>q.text=e.target.value})),
+      h('label',{class:'f'},'نوع السؤال',sel),opt,scSel&&h('label',{class:'f'},'تسمية المقياس',scSel),
+      h('div',{class:'acts'},
+        h('button',{class:'btn sm ghost',type:'button',text:'أعلى',disabled:i===0,onclick:()=>{[d.questions[i-1],d.questions[i]]=[d.questions[i],d.questions[i-1]];rerender()}}),
+        h('button',{class:'btn sm ghost',type:'button',text:'أسفل',disabled:i===d.questions.length-1,onclick:()=>{[d.questions[i+1],d.questions[i]]=[d.questions[i],d.questions[i+1]];rerender()}}),
+        h('button',{class:'btn sm ghost',type:'button',text:'حفظ في البنك',onclick:async()=>{if(!q.text.trim())return toast('اكتب نص السؤال أولاً');if(await saveBank({text:q.text.trim(),type:q.type,options:q.options||[],category:d.cat||'عام'}))toast('حُفظ السؤال في البنك')}}),
+        h('button',{class:'btn sm danger',type:'button',text:'حذف',onclick:()=>{d.questions.splice(i,1);rerender()}}))));
+  });
+  qp.append(h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn sm',type:'button',text:'إضافة سؤال',onclick:()=>{d.questions.push({id:qid(),text:'',type:'likert',options:[]});rerender()}})));
+  v.append(qp);
+  /* bank + templates */
+  const catSel=h('select',{class:'inp',id:'bk-cat','aria-label':'تصنيف البنك'},[h('option',{value:'',text:'كل التصنيفات'})].concat(CATS.map(c=>h('option',{value:c,text:c}))));
+  const bl=h('div',{});
+  const fill=()=>{bl.replaceChildren();const c=catSel.value;const list=Bank().filter(q=>!c||q.category===c);
+    if(!list.length)bl.append(h('p',{class:'muted small',text:'لا أسئلة محفوظة في هذا التصنيف.'}));
+    list.forEach(q=>bl.append(h('div',{class:'item'},h('div',{text:q.text}),h('button',{class:'btn sm',type:'button',text:'إضافة',onclick:()=>{d.questions.push({id:qid(),text:q.text,type:q.type,options:[...(q.options||[])]});rerender()}}))))};
+  catSel.addEventListener('change',fill);fill();
+  const tp=h('div',{class:'panel'},h('h3',{text:'قوالب جاهزة'}),
+    h('p',{class:'muted small',text:'تضيف أسئلة القالب إلى استبيانك الحالي.'}),
+    h('div',{class:'acts'},TPL.map(t=>h('button',{class:'btn sm ghost',type:'button',text:t.title,onclick:()=>{if(!d.title)d.title=t.title;d.cat=t.cat;t.qs.forEach(q=>d.questions.push({id:qid(),text:q.text,type:q.type,options:[...(q.options||[])],scale:q.scale||'agree'}));rerender()}}))));
+  v.append(h('div',{class:'grid2'},h('div',{class:'panel'},h('h3',{text:'من بنك الأسئلة'}),catSel,bl),tp));
+  v.append(h('div',{class:'acts'},
+    h('button',{class:'btn',type:'button',text:'حفظ الاستبيان',onclick:async()=>{
+      if(!d.title.trim())return toast('اكتب عنوان الاستبيان');
+      const qs=d.questions.filter(q=>q.text.trim());if(!qs.length)return toast('أضف سؤالاً واحداً على الأقل');
+      const id=await saveSurvey({id:d.id,title:d.title.trim(),description:d.description,questions:qs.map(q=>({id:q.id,text:q.text.trim(),type:q.type,options:q.type==='choice'?(q.options||[]):[],scale:q.type==='likert'?(q.scale||'agree'):undefined}))});
+      if(id){toast('حُفظ الاستبيان');draft=null;svGo('list')}}}),
+    h('button',{class:'btn ghost',type:'button',text:'إلغاء',onclick:()=>{draft=null;svGo('list')}})));
+}
+function answerView(v){
+  const s=Surveys().find(x=>x.id===sv.id);if(!s){svGo('list');return}
+  const p=h('div',{class:'panel'},h('h2',{text:s.title}),s.description&&h('p',{class:'muted',text:s.description}),
+    h('p',{class:'muted small',text:'الإجابات مجمّعة ولا تظهر باسمك في النتائج. الوقت المتوقع: '+(s.mins||Math.max(2,Math.ceil((s.questions||[]).length/2)))+' دقائق، ويمكنك ترك أي سؤال.'}));
+  const prog=h('p',{class:'small',style:'font-weight:600'});
+  p.append(prog);
+  (s.questions||[]).forEach((q,i)=>{
+    const name='a'+q.id;let ctl;
+    if(q.type==='likert')ctl=h('div',{class:'scale',role:'radiogroup','aria-label':q.text},[1,2,3,4,5].map(n=>h('label',{},h('input',{type:'radio',name,value:String(n),checked:ansDraft[q.id]===n,onchange:()=>ansDraft[q.id]=n}),String(n))),h('span',{class:'small muted',text:SCALE[q.scale||'agree']}));
+    else if(q.type==='yesno')ctl=h('div',{class:'scale',role:'radiogroup','aria-label':q.text},['نعم','لا'].map(t=>h('label',{},h('input',{type:'radio',name,value:t,checked:ansDraft[q.id]===t,onchange:()=>ansDraft[q.id]=t}),t)));
+    else if(q.type==='choice')ctl=h('div',{class:'scale',role:'radiogroup','aria-label':q.text},(q.options||[]).map(t=>h('label',{},h('input',{type:'radio',name,value:t,checked:ansDraft[q.id]===t,onchange:()=>ansDraft[q.id]=t}),t)));
+    else ctl=h('textarea',{class:'inp',rows:3,'aria-label':q.text,value:ansDraft[q.id]||'',oninput:e=>ansDraft[q.id]=e.target.value});
+    p.append(h('div',{class:'q'},h('b',{text:(i+1)+'. '+q.text}),ctl));
+  });
+  p.append(h('div',{class:'acts',style:'margin-top:12px'},
+    h('button',{class:'btn',type:'button',text:'إرسال الإجابة',onclick:async()=>{const a={};Object.entries(ansDraft).forEach(([k,x])=>{if(x!==''&&x!=null)a[k]=x});
+      if(!Object.keys(a).length)return toast('أجب عن سؤال واحد على الأقل');if(await saveResponse(s.id,a)){toast('شكراً، وصلت إجابتك');svGo('list')}}}),
+    h('button',{class:'btn ghost',type:'button',text:'رجوع',onclick:()=>svGo('list')})));
+  const upd=()=>{const n=Object.values(ansDraft).filter(x=>x!==''&&x!=null).length;prog.textContent='أجبتَ عن '+n+' من '+(s.questions||[]).length+' أسئلة'};
+  p.addEventListener('change',upd);p.addEventListener('input',upd);upd();
+  v.append(p);
+}
+function resultsView(v){
+  const s=Surveys().find(x=>x.id===sv.id);if(!s||!Store.canEdit){svGo('list');return}
+  const rs=respsFor(s.id).map(r=>r.answers[s.id]);const rep=['نتائج استبيان «'+s.title+'» (عدد الردود: '+rs.length+')'];const recs=[];
+  const p=h('div',{class:'panel'},h('div',{class:'item'},h('div',{},h('h2',{text:s.title}),h('p',{class:'muted small',text:'عدد الردود: '+rs.length})),
+    h('button',{class:'btn ghost sm',type:'button',text:'رجوع',onclick:()=>svGo('list')})));
+  if(!rs.length)p.append(h('p',{class:'muted',text:'لا ردود بعد. أرسل رسالة الدعوة من قائمة الاستبيانات.'}));
+  (s.questions||[]).forEach((q,i)=>{
+    const vals=rs.map(a=>a[q.id]).filter(x=>x!=null&&x!=='');const box=h('div',{class:'q'},h('b',{text:(i+1)+'. '+q.text}),h('span',{class:'small muted',text:'  ('+vals.length+' إجابة)'}));
+    if(q.type==='likert'&&vals.length){const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+      box.append(h('p',{text:'المتوسط: '+avg.toFixed(1)+' من 5'}),barsOf([5,4,3,2,1].map(n=>[String(n),vals.filter(x=>x===n).length]),vals.length));
+      rep.push((i+1)+'. '+q.text+' المتوسط '+avg.toFixed(1));
+      if(avg<3)recs.push('«'+q.text+'» متوسطه '+avg.toFixed(1)+': مجال يحتاج دعماً أو تدريباً.');else if(avg>=4)recs.push('«'+q.text+'» متوسطه '+avg.toFixed(1)+': نقطة قوة يمكن البناء عليها.')}
+    else if((q.type==='yesno'||q.type==='choice')&&vals.length){const e=countBy(vals,x=>x);box.append(barsOf(e,vals.length));rep.push((i+1)+'. '+q.text+' '+e.map(x=>x[0]+': '+x[1]).join('، '));
+      if(q.type==='choice')recs.push('أكثر اختيار في «'+q.text+'»: '+e[0][0]+'.');
+      if(q.type==='yesno'){const y=vals.filter(x=>x==='نعم').length/vals.length;if(y<.5)recs.push('أقل من نصف المجيبين أجابوا بنعم عن «'+q.text+'».')}}
+    else if(q.type==='open'&&vals.length){box.append(h('ul',{style:'margin:6px 0 0;padding-inline-start:20px'},vals.slice(-10).map(x=>h('li',{text:String(x)}))))}
+    p.append(box);
+  });
+  v.append(p);
+  if(rs.length)v.append(h('div',{class:'panel'},h('h3',{text:'خلاصة وتوصيات'}),recs.length?h('ul',{style:'margin:0;padding-inline-start:20px'},recs.map(x=>h('li',{text:x}))):h('p',{class:'muted small',text:'لا توصيات تلقائية بعد، راجع الإجابات المفتوحة.'}),
+    h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn sm',type:'button',text:'نسخ التقرير',onclick:()=>copyText(rep.concat(['','التوصيات:'],recs).join('\n'))}))));
+}
+/* ---------- ready-made forms ---------- */
+let bip={},bipFor=null,par={student:'',strength:'',concern:'',plan:'',ask:'',tone:'ودّي'};
+function bipText(){
+  return ['مدرسة عبدالجليل الفهيم - قسم التعليم الدامج','خطة التدخل السلوكي المختصرة','الطالب (رمز): '+(bip.student||'—')+'    المرحلة: '+(bip.grade||'—'),
+   'السلوك المستهدف: '+(bip.behavior||'—'),'الوظيفة المرجّحة: '+(FN[bip.fn]?FN[bip.fn].t:'—'),'الهدف: '+(bip.goal||'—'),'',
+   'الوقاية (قبل السلوك): '+(bip.prevent||'—'),'تعليم السلوك البديل: '+(bip.replace||'—'),'الاستجابة (أثناء السلوك وبعده): '+(bip.respond||'—'),
+   'التعزيز: '+(bip.reinforce||'—'),'جمع البيانات: '+(bip.data||'—'),'موعد المراجعة: '+(bip.review||'—'),'المشاركون: المعلم، الأسرة، الأخصائي'].join('\n');
+}
+function parentText(){
+  const n=par.student?'الطالب '+par.student:'ابنكم الكريم';
+  const warm=par.tone==='رسمي'?'نحيطكم علماً بما يلي':'يسعدنا التواصل معكم لنتشارك دعم ابنكم';
+  return ['السلام عليكم ورحمة الله وبركاته،','',warm+':','',
+   par.strength?'من نقاط قوة '+n+': '+par.strength+'.':'نقدّر حرص '+n+' على التعلم.','',
+   par.concern?'نلاحظ أحياناً: '+par.concern+'. ونحن ننظر إليه بوصفه رسالة يحاول الطالب إيصالها، لا مشكلة في شخصه.':'',
+   par.plan?'خطتنا في الصف: '+par.plan+'.':'',
+   par.ask?'ويسعدنا تعاونكم: '+par.ask+'.':'','','يسرّنا أن نسمع ملاحظاتكم وما يفيد ابنكم في البيت، ونتفق على موعد قصير للمتابعة.','','مع التقدير،','المعلم/ـة'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+}
+function outBlock(getText,fname){
+  const out=h('div',{class:'out'});const upd=()=>{out.textContent=getText()};upd();
+  return{out,upd,bar:h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn sm',type:'button',text:'نسخ',onclick:()=>copyText(getText())}),
+    fname&&h('button',{class:'btn sm ghost',type:'button',text:'تنزيل',onclick:()=>saveFile(fname,getText())}))};
+}
+const fld=(label,obj,key,upd,opt)=>{
+  const tag=opt&&opt.area?'textarea':'input';
+  const el=h(tag,{class:'inp',type:tag==='input'?(opt&&opt.type)||'text':null,rows:opt&&opt.area?2:null,value:obj[key]||'',oninput:e=>{obj[key]=e.target.value;upd()}});
+  return h('label',{class:'f'},label,el);
+};
+function tableOf(head,rows){return h('div',{class:'tblw'},h('table',{},h('thead',{},h('tr',{},head.map(x=>h('th',{text:x})))),h('tbody',{},rows.map(r=>h('tr',{},r.map(x=>h('td',{text:x})))))))}
+RENDER.forms=()=>{
+  const v=$('#v-forms');v.replaceChildren();
+  if(LAST&&bipFor!==LAST){bipFor=LAST;const S=STRAT[LAST.fn];
+    bip={student:(chat.data&&chat.data.student)||'',grade:(chat.data&&chat.data.grade)||'',behavior:LAST.behavior||LAST.desc||'',fn:LAST.fn,goal:'خفض تكرار السلوك وزيادة السلوك البديل خلال 4 أسابيع',
+      prevent:S.prevent.slice(0,2).join(' '),replace:S.replace[0],respond:S.respond.slice(0,2).join(' '),reinforce:'مدح محدد فوري، ونجمة أو نشاط يختاره الطالب عند استخدام البديل',
+      data:'تسجيل عدد مرات السلوك يومياً في الحصة نفسها',review:fmtDate(nowMs()+7*864e5)}}
+  v.append(h('div',{class:'panel'},h('h2',{text:'النماذج الجاهزة'}),h('p',{class:'muted small',text:'انسخ النموذج أو نزّله، وعدّل الحقول قبل الاستخدام.'})));
+  /* ABC sheet */
+  const abcHead=['التاريخ والوقت','المكان والنشاط','ما قبل السلوك (A)','وصف السلوك (B)','ما بعد السلوك (C)','المدة','ملاحظات'];
+  const abcTsv=[abcHead.join('\t')].concat(Array.from({length:8},()=>abcHead.map(()=>'').join('\t'))).join('\n');
+  v.append(h('div',{class:'panel'},h('h3',{text:'نموذج تسجيل ABC'}),
+    h('p',{class:'muted small',text:'سجّل كل موقف بعد حدوثه مباشرة بوصف يراه الآخرون، دون تفسير أو حكم.'}),
+    tableOf(abcHead,Array.from({length:3},()=>abcHead.map(()=>' '))),
+    h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn sm',type:'button',text:'نسخ الجدول',onclick:()=>copyText(abcTsv)}),
+      h('button',{class:'btn sm ghost',type:'button',text:'تنزيل CSV',onclick:()=>saveFile('abc-sheet.csv',BOM+[abcHead.map(csvCell).join(',')].concat(Array.from({length:12},()=>abcHead.map(()=>'""').join(','))).join('\n'))}))));
+  /* frequency */
+  const fh=['اليوم','الحصة 1','الحصة 2','الحصة 3','الحصة 4','الحصة 5','الحصة 6','المجموع'],days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
+  v.append(h('div',{class:'panel'},h('h3',{text:'جدول تكرار السلوك'}),h('p',{class:'muted small',text:'ضع علامة لكل مرة يحدث فيها السلوك المستهدف، واجمع آخر اليوم.'}),
+    tableOf(fh,days.map(d=>[d,'','','','','','',''])),
+    h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn sm ghost',type:'button',text:'تنزيل CSV',onclick:()=>saveFile('frequency-sheet.csv',BOM+[fh.map(csvCell).join(',')].concat(days.map(d=>csvCell(d)+',,,,,,,')).join('\n'))}))));
+  /* BIP */
+  const bo=outBlock(bipText,'behavior-plan.txt');
+  const fnSel=h('select',{class:'inp',onchange:e=>{bip.fn=e.target.value;bo.upd()}},[h('option',{value:'',text:'—'})].concat(Object.entries(FN).map(([k,x])=>h('option',{value:k,text:x.t}))));fnSel.value=bip.fn||'';
+  v.append(h('div',{class:'panel'},h('h3',{text:'خطة تدخل سلوكي مختصرة'}),
+    LAST?h('p',{class:'muted small',text:'عُبّئت مبدئياً من آخر حالة حلّلتَها، عدّلها بما يناسب الطالب.'}):h('p',{class:'muted small',text:'حلّل حالة في «المساعد» لتُعبّأ الخطة تلقائياً، أو املأها بنفسك.'}),
+    h('div',{class:'grid2'},h('div',{},fld('رمز الطالب',bip,'student',bo.upd),fld('المرحلة',bip,'grade',bo.upd),fld('السلوك المستهدف',bip,'behavior',bo.upd,{area:1}),h('label',{class:'f'},'الوظيفة المرجّحة',fnSel),fld('الهدف',bip,'goal',bo.upd,{area:1})),
+      h('div',{},fld('الوقاية',bip,'prevent',bo.upd,{area:1}),fld('تعليم البديل',bip,'replace',bo.upd,{area:1}),fld('الاستجابة',bip,'respond',bo.upd,{area:1}),fld('التعزيز',bip,'reinforce',bo.upd,{area:1}),fld('جمع البيانات',bip,'data',bo.upd),fld('موعد المراجعة',bip,'review',bo.upd))),
+    bo.out,bo.bar));
+  /* reinforcement */
+  const rh=['السلوك المستهدف','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','المجموع','المكافأة'];
+  v.append(h('div',{class:'panel'},h('h3',{text:'جدول التعزيز الأسبوعي'}),h('p',{class:'muted small',text:'اختر سلوكاً واحداً واضحاً، وضع نجمة عند تحققه. يختار الطالب مكافأته من قائمة متفق عليها.'}),
+    tableOf(rh,[['','','','','','','','']]),
+    h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn sm ghost',type:'button',text:'تنزيل CSV',onclick:()=>saveFile('reinforcement-chart.csv',BOM+rh.map(csvCell).join(',')+'\n'+rh.map(()=>'""').join(','))}))));
+  /* parent message */
+  const po=outBlock(parentText,'parent-message.txt');
+  const tn=h('select',{class:'inp',onchange:e=>{par.tone=e.target.value;po.upd()}},['ودّي','رسمي'].map(t=>h('option',{value:t,text:t})));tn.value=par.tone;
+  v.append(h('div',{class:'panel'},h('h3',{text:'رسالة إلى ولي الأمر'}),h('p',{class:'muted small',text:'رسالة إيجابية ومحترمة تبدأ بنقاط القوة. لا تكتب اسم الطالب الكامل إن ستُنقل الرسالة عبر قنوات عامة.'}),
+    h('div',{class:'grid2'},h('div',{},fld('رمز الطالب أو اسمه الأول',par,'student',po.upd),fld('نقطة قوة لدى الطالب',par,'strength',po.upd),fld('ما تلاحظه (بوصف سلوكي)',par,'concern',po.upd,{area:1})),
+      h('div',{},fld('خطتنا في الصف',par,'plan',po.upd,{area:1}),fld('ما نرجو من الأسرة',par,'ask',po.upd,{area:1}),h('label',{class:'f'},'النبرة',tn))),
+    po.out,po.bar));
+};
+
+/* ---------- start ---------- */
+function makeSR(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,fin=()=>{},stt=()=>{},byUser=false,on=false;
+  return{active:()=>on,onFinal:f=>{fin=f},onState:f=>{stt=f},onPartial:()=>{},
+    start:({language}={})=>new Promise((res,rej)=>{byUser=false;rec=new SR();rec.lang=language==='en'?'en-US':'ar-SA';rec.continuous=true;rec.interimResults=false;
+      rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)fin({text:e.results[i][0].transcript})};
+      rec.onstart=()=>{on=true;stt({state:'listening'});res()};rec.onend=()=>{on=false;stt({state:'idle',reason:byUser?'viewer_stopped':'stopped'})};
+      rec.onerror=e=>{on=false;stt({state:'idle',reason:'unavailable'});rej(e.error==='not-allowed'||e.error==='service-not-allowed'?{code:'not_granted'}:e)};
+      try{rec.start()}catch(err){rej(err)}}),
+    stop:()=>{byUser=true;try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+const use=n=>{try{if(window.claude&&window.claude.use)return window.claude.use(n).catch(()=>null);return Promise.resolve(n==='dictation'?makeSR():null)}catch(e){return Promise.resolve(null)}};
+const setPill=(t,off)=>{const p=$('#mode');p.textContent=t;p.classList.toggle('off',!!off)};
+function sub(q,key,map){
+  let got=false;const t=setTimeout(()=>{if(!got)setPill('تعذّر الوصول إلى السجل المشترك بعد',true)},10000);
+  try{q.onSnapshot(s=>{got=true;clearTimeout(t);C[key]=s.docs.map(map);setPill('سجل مشترك');emit()},()=>{clearTimeout(t);setPill('تعذّر قراءة السجل المشترك',true)})}catch(e){clearTimeout(t)}
+}
+async function initStore(){
+  const [db,user,dl,dict]=await Promise.all(['db','user','downloads','dictation'].map(use));
+  DL=dl;
+  if(db){
+    Store.db=db;Store.cloud=true;
+    try{Store.uid=user?await user.id():null}catch(e){Store.uid=null}
+    try{Store.canEdit=user?!!(await user.canEdit()):false}catch(e){Store.canEdit=false}
+    setPill('جارٍ الاتصال بالسجل…',true);
+    sub(db.collection('sessions').orderBy('ts','desc').limit(1000),'sessions',d=>({id:d.id,...d.data()}));
+    sub(db.collection('surveys').orderBy('createdAt','desc'),'surveys',d=>({id:d.id,...d.data()}));
+    sub(db.collection('questionBank'),'bank',d=>({id:d.id,...d.data()}));
+    sub(db.collection('responses'),'responses',d=>({id:d.id,...d.data()}));
+    if(Store.uid){try{db.collection('data/users/'+Store.uid).onSnapshot(s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());C.cases=m;emit()},()=>{})}catch(e){}}
+  }else{setPill('وضع محلي على هذا الجهاز',true);Store.canEdit=true}
+  if(dict){
+    const mic=$('#mic');mic.hidden=false;
+    dict.onFinal(e=>{const i=$('#inp');i.value=i.value?i.value+e.text:e.text.trimStart()});
+    dict.onState(e=>{mic.setAttribute('aria-pressed',String(e.state!=='idle'));dictActive=e.state!=='idle';
+      if(dictActive)stopSpeaking();else refreshStage();
+      if(!dictActive&&e.reason==='viewer_stopped')setTimeout(finishVoice,500);
+      if(!dictActive&&e.reason==='unavailable')onDictUnavailable()});
+    mic.addEventListener('click',micToggle);DICT=dict;renderComposer();
+  }
+  syncMode();renderComposer();
+  emit();
+}
+READY=initStore();
+{const k=location.hash.slice(1);curTab=TABS.some(t=>t[0]===k)?k:'chat'}
+go(curTab);
+Promise.race([READY,new Promise(r=>setTimeout(r,1500))]).then(()=>menu(true));
+/* ---------- parents tab: opens the standalone no-storage page ---------- */
+const FAMILY_URL=new URL('./',location.href).href;
+RENDER.family=()=>{
+  const v=$('#v-family');v.replaceChildren();
+  v.append(h('div',{class:'panel'},
+    h('h2',{text:'مستشار الدمج الذكي للأسرة'}),
+    h('p',{text:'صفحة مستقلة لأولياء الأمور تساعدهم على فهم سلوك أبنائهم في البيت بالخطوات نفسها (قبل السلوك، السلوك، ما بعده) مع استراتيجيات وأنشطة منزلية ورسالة جاهزة للمعلمة.'}),
+    h('ul',{},['لا تطلب أي بيانات شخصية، ولا تحفظ شيئاً إلا ما يرسله ولي الأمر بموافقته إلى معلمة الدمج.','منفصلة عن حالات المعلمين، فلا يصل إليها ولي الأمر.','تدعم الاختيار من القائمة أو الكتابة.'].map(x=>h('li',{text:x}))),
+    h('div',{class:'acts',style:'margin-top:14px'},
+      h('a',{class:'btn',href:FAMILY_URL,target:'_blank',rel:'noopener',text:'فتح صفحة الأسرة'}),
+      h('button',{class:'btn ghost',type:'button',text:'نسخ الرابط لإرساله لولي الأمر',onclick:async()=>{try{await navigator.clipboard.writeText(FAMILY_URL);toast('تم نسخ الرابط')}catch(e){toast('حدّد الرابط وانسخه: '+FAMILY_URL)}}})),
+    h('p',{class:'muted small',text:'يمكن لولي الأمر فتح الرابط مباشرة دون حساب، وأن يرسل حالته إليك بموافقته، وتصلك في لوحة المتابعة.'})));
+};
+
+(()=>{const b=document.getElementById('rateBtn');if(!b)return;b.addEventListener('click',()=>{go('coord');setTimeout(()=>{const e=document.getElementById('rateBox');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},200)})})();
+/* ---------- coordinator tab: send a case to the inclusion teacher (Supabase), follow it by code, rate the advisor ---------- */
+const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co';
+const SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
+async function rpc(name,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  if(!r.ok)throw new Error(name+' '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+const logEv=e=>{rpc('log_event',{p_source:'teacher',p_event:e}).catch(()=>{})};
+logEv('open');
+const CST={new:'جديدة',follow:'قيد المتابعة',improved:'تحسّن',closed:'مغلقة'};
+let coordBuilt=false;
+RENDER.coord=()=>{
+  if(coordBuilt)return;coordBuilt=true;const v=$('#v-coord');v.replaceChildren();
+  const f=(id,lbl,el)=>h('label',{style:'display:block;margin-top:12px;font-weight:600'},lbl,el);
+  const inpS='width:100%;margin-top:4px',mk=(t,a)=>h(t,{class:'inp',style:inpS,...a});
+  const grade=h('select',{class:'inp',style:inpS},['رياض الأطفال','الحلقة الأولى (1–4)','الحلقة الثانية (5–8)','الحلقة الثالثة (9–12)'].map(x=>h('option',{text:x})));
+  const scode=mk('input',{maxlength:'20'});
+  const prob=h('select',{class:'inp',style:inpS},[...['سلوك لفظي','سلوك عدواني','ترك المقعد','رفض تنفيذ المهام','نوبات غضب','سلوكيات نمطية','انسحاب وعزلة','تشتت الانتباه','صعوبة الانتقال'].map(x=>h('option',{text:x})),h('option',{value:'other',text:'أخرى (أكتبها)'})]);
+  const probo=mk('input',{maxlength:'120',placeholder:'اكتب نوع المشكلة'});probo.hidden=true;prob.addEventListener('change',()=>{probo.hidden=prob.value!=='other'});
+  const A=mk('textarea',{rows:'3'}),B=mk('textarea',{rows:'3'}),Cc=mk('textarea',{rows:'3'}),tried=mk('textarea',{rows:'3'}),contact=mk('input',{maxlength:'120'});
+  const chk=h('input',{type:'checkbox'});const msg=h('p',{class:'muted small',role:'status'});const res=h('div');
+  const send=h('button',{class:'btn',type:'button',text:'إرسال الحالة إلى المنسقة'});send.disabled=true;chk.addEventListener('change',()=>{send.disabled=!chk.checked});
+  send.addEventListener('click',async()=>{
+    if(!(A.value.trim()||B.value.trim())){msg.textContent='اكتب ماذا حدث قبل السلوك أو ماذا فعل الطالب على الأقل.';return}
+    send.disabled=true;msg.textContent='جارٍ الإرسال...';
+    try{const c=await rpc('create_case',{p_source:'teacher',p_student_code:scode.value.trim(),p_grade:grade.value,p_problem:prob.value==='other'?(probo.value.trim()||'أخرى'):prob.value,p_fn:'',p_answers:{A:A.value,B:B.value,C:Cc.value,tried:tried.value},p_plan:{},p_contact:contact.value.trim(),p_consent:true});
+      logEv('send');msg.textContent='';
+      res.replaceChildren(h('p',{text:'وصلت الحالة إلى معلمة الدمج. احتفظ برمز المتابعة:'}),h('div',{class:'out',style:'font-size:1.5rem;text-align:center;letter-spacing:.2em',text:c}),
+        h('div',{class:'acts'},h('button',{class:'btn sm ghost',type:'button',text:'نسخ الرمز',onclick:()=>{try{navigator.clipboard.writeText(c);toast('تم النسخ')}catch(e){}}})))}
+    catch(e){msg.textContent='تعذّر الإرسال الآن، حاول لاحقاً.';send.disabled=false}});
+  // track
+  const tc=h('input',{class:'inp',maxlength:'12',dir:'ltr',style:'text-transform:uppercase;max-width:14rem',placeholder:'رمز المتابعة'});const tout=h('div');
+  async function show(){tout.replaceChildren(h('p',{class:'muted small',text:'جارٍ التحميل...'}));
+    try{const r=await rpc('get_case',{p_code:tc.value});if(!r){tout.replaceChildren(h('p',{text:'لم أجد حالة بهذا الرمز.'}));return}
+      const reply=h('textarea',{class:'inp',style:inpS,maxlength:'1500',placeholder:'اكتب ردّك أو تحديثاً (بلا أسماء طلاب)'}),m=h('p',{class:'muted small'});
+      tout.replaceChildren(h('p',{},h('b',{text:'الحالة: '}),CST[r.status]||r.status,' · ',r.problem),
+        ...(r.notes||[]).map(n=>h('div',{class:'note',text:(n.author==='teacher'?'المنسقة: ':'أنت: ')+n.body})),reply,
+        h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',text:'إرسال',onclick:async()=>{if(!reply.value.trim())return;try{await rpc('add_case_note',{p_code:tc.value,p_body:reply.value.trim()});show()}catch(e){m.textContent='تعذّر الإرسال'}}})),m)}
+    catch(e){tout.replaceChildren(h('p',{text:'تعذّر الاتصال الآن.'}))}}
+  // rating
+  let stars=0;const sb=[1,2,3,4,5].map(n=>h('button',{class:'chip',type:'button','aria-pressed':'false',text:'★'+n,onclick:()=>{stars=n;sb.forEach((b,i)=>b.setAttribute('aria-pressed',String(i<n)))}}));
+  const help=h('select',{class:'inp',style:inpS},[['','هل أفادك المستشار؟'],['yes','نعم، كثيراً'],['some','نوعاً ما'],['no','لم يفدني']].map(([a,t])=>h('option',{value:a,text:t})));
+  const com=mk('textarea',{rows:'3',maxlength:'1000',placeholder:'ما الذي تقترح تحسينه؟ (اختياري، بلا أسماء طلاب)'});const rm=h('p',{class:'muted small',role:'status'});
+  const rgo=h('button',{class:'btn sm',type:'button',text:'إرسال التقييم'});
+  rgo.addEventListener('click',async()=>{if(!stars){rm.textContent='اختر عدد النجوم أولاً';return}rgo.disabled=true;try{await rpc('submit_rating',{p_source:'teacher',p_stars:stars,p_helpful:help.value,p_comment:com.value});logEv('rate');rm.textContent='شكراً، وصل تقييمك.'}catch(e){rgo.disabled=false;rm.textContent='تعذّر الإرسال الآن.'}});
+  v.append(
+    h('div',{class:'panel'},h('h2',{text:'أرسل حالة للمنسقة للمتابعة'}),h('p',{class:'muted small',text:'تصل الحالة إلى معلمة التعليم الدامج أ/ مي صبحي لتتابعها معك. استخدم رمزاً بدل اسم الطالب.'}),
+      f('g','الصف / المرحلة',grade),f('s','رمز الطالب (لا تكتب الاسم)',scode),f('p','نوع المشكلة',prob),probo,
+      f('a','ماذا حدث قبل السلوك؟ (A)',A),f('b','ماذا فعل الطالب بالضبط؟ (B)',B),f('c','ماذا حدث بعده، وكيف استجبتَ؟ (C)',Cc),f('t','ما الاستراتيجيات التي جرّبتَها؟',tried),f('k','وسيلة تواصل (اختياري)',contact),
+      h('label',{style:'display:flex;gap:10px;align-items:flex-start;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px'},chk,h('span',{text:'أوافق على إرسال هذه المعلومات إلى معلمة التعليم الدامج وحفظها للمتابعة، ولم أكتب اسم الطالب.'})),
+      h('div',{class:'acts',style:'margin-top:10px'},send),msg,res),
+    h('details',{class:'panel'},h('summary',{text:'عندي رمز متابعة لحالة سابقة'}),h('div',{class:'acts'},tc,h('button',{class:'btn sm',type:'button',text:'عرض الحالة',onclick:show})),tout),
+    h('div',{class:'panel',id:'rateBox'},h('h2',{text:'قيّم المستشار'}),h('p',{class:'muted small',text:'تقييم مجهول يصل إلى معلمة الدمج.'}),h('div',{class:'acts'},sb),help,com,h('div',{class:'acts'},rgo),rm))};
+</script>

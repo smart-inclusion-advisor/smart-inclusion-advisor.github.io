@@ -1,0 +1,69 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة متابعة مستشار الدمج الذكي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
+<style>
+:root{--bg:#F2F5F6;--surface:#fff;--ink:#12303B;--muted:#587480;--line:#D3DFE3;--accent:#0E7C86;--accent-ink:#fff;--soft:#DCF0F1;--warn:#FBEFD6;--good:#DDF1E5;--bad:#FBE3DF}
+@media(prefers-color-scheme:dark){:root{--bg:#0D1A1F;--surface:#14262D;--ink:#E5F0F2;--muted:#9BB3BB;--line:#294249;--accent:#4FC3CC;--accent-ink:#06262A;--soft:#12393F;--warn:#352C12;--good:#12301F;--bad:#3A1B17;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding:0 max(16px,env(safe-area-inset-left)) 40px}
+h1,h2,h3{font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;margin:0;line-height:1.4}h1{font-size:1.35rem}h2{font-size:1.15rem}h3{font-size:1rem}
+.wrap{max-width:58rem;margin:auto;padding-block:16px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.muted{color:var(--muted)}.small{font-size:.9rem}
+input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+button{cursor:pointer;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:8px 16px;min-height:40px;font-weight:600}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.row>*{flex:1 1 10rem;min-width:0}.row>button{flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:10px;margin-top:12px}.stat{background:var(--soft);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.6rem;font-family:"Noto Kufi Arabic",sans-serif}
+.case{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}.tag{display:inline-block;border-radius:99px;padding:0 10px;font-size:.85rem;background:var(--soft);margin-inline-end:6px}
+.note{padding:6px 10px;border-radius:10px;margin-top:6px;background:var(--surface);border:1px solid var(--line)}.note.t{background:var(--good)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line)}.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.err{background:var(--bad);padding:8px 12px;border-radius:10px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>لوحة متابعة مستشار الدمج الذكي</h1><p class="muted small">مدرسة عبدالجليل الفهيم - قسم التعليم الدامج · لمعلمة التعليم الدامج فقط</p>
+<div id="login" class="panel"><h2>تسجيل الدخول</h2>
+<div class="row"><input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr" autocomplete="username"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" dir="ltr" autocomplete="current-password"></div>
+<div class="row"><button id="bin">دخول</button><button id="bup" class="ghost">إنشاء حساب أول مرة</button></div>
+<p id="lmsg" class="muted small" role="status"></p></div>
+<div id="dash" hidden></div></div>
+<script>
+const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co',SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
+let tok=null,who='';const $=s=>document.querySelector(s);
+const H=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='text')e.textContent=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else e.setAttribute(n,v)}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+async function api(path,opt={}){const r=await fetch(SB_URL+path,{...opt,headers:{apikey:SB_KEY,Authorization:'Bearer '+(tok||SB_KEY),'Content-Type':'application/json',...(opt.headers||{})}});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw Object.assign(new Error((j&&(j.msg||j.message||j.error_description))||('HTTP '+r.status)),{status:r.status});return j}
+const ST={new:'جديدة',follow:'قيد المتابعة',improved:'تحسّن',closed:'مغلقة'};
+$('#bin').onclick=async()=>{try{$('#lmsg').textContent='...';const j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('#em').value.trim(),password:$('#pw').value})});tok=j.access_token;who=$('#em').value.trim();try{sessionStorage.setItem('adm',JSON.stringify({tok,who}))}catch(e){}start()}catch(e){$('#lmsg').textContent='تعذّر الدخول: '+e.message+' (إن لم تنشئ حساباً بعد فاضغط «إنشاء حساب»، ثم أكّد بريدك من الرسالة)'}};
+$('#bup').onclick=async()=>{try{$('#lmsg').textContent='...';await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:$('#em').value.trim(),password:$('#pw').value})});$('#lmsg').textContent='أُرسلت رسالة تأكيد إلى بريدك. افتحها ثم ارجع واضغط «دخول». (قد يعرض رابط التأكيد صفحة خطأ، وهذا لا يمنع تفعيل الحساب)'}catch(e){$('#lmsg').textContent='تعذّر إنشاء الحساب: '+e.message}};
+try{const s=JSON.parse(sessionStorage.getItem('adm')||'null');if(s){tok=s.tok;who=s.who;start()}}catch(e){}
+async function start(){
+  try{const ok=await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'});if(!ok){$('#lmsg').textContent='هذا الحساب ('+who+') غير مصرّح له بالدخول إلى اللوحة.';tok=null;try{sessionStorage.removeItem('adm')}catch(e){}return}}
+  catch(e){tok=null;try{sessionStorage.removeItem('adm')}catch(x){}$('#lmsg').textContent='انتهت الجلسة، سجّل الدخول من جديد.';return}
+  $('#login').hidden=true;$('#dash').hidden=false;load()}
+let tab='cases',D={};
+async function load(){
+  try{const[cs,nt,rt,ev]=await Promise.all([api('/rest/v1/cases?select=*&order=created_at.desc&limit=500'),api('/rest/v1/case_notes?select=*&order=created_at.asc&limit=2000'),api('/rest/v1/ratings?select=*&order=created_at.desc&limit=500'),api('/rest/v1/events?select=source,event,created_at&order=created_at.desc&limit=10000')]);D={cs,nt,rt,ev};draw()}
+  catch(e){$('#dash').replaceChildren(H('div',{class:'err',text:'تعذّر تحميل البيانات: '+e.message}))}}
+function draw(){
+  const {cs,nt,rt,ev}=D,cnt=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
+  const avg=rt.length?(rt.reduce((a,b)=>a+(b.stars||0),0)/rt.filter(r=>r.stars).length).toFixed(1):'-';
+  const d=$('#dash');d.replaceChildren(
+    H('div',{class:'row'},H('span',{class:'muted small',text:'الحساب: '+who}),H('button',{class:'ghost',onclick:load},'تحديث'),H('button',{class:'ghost',onclick:()=>{tok=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}},'خروج')),
+    H('div',{class:'stats'},
+      ...[['فتح صفحة الأسرة',cnt('parent','open')],['وصل إلى نتيجة (أسر)',cnt('parent','result')],['أرسل حالة (أسر)',cnt('parent','send')],['حالات جديدة',cs.filter(c=>c.status==='new').length],['حالات قيد المتابعة',cs.filter(c=>c.status==='follow').length],['إجمالي الحالات',cs.length],['متوسط التقييم',avg],['عدد التقييمات',rt.length]].map(([t,n])=>H('div',{class:'stat'},H('b',{text:n}),t))),
+    H('div',{class:'tabs'},...[['cases','الحالات'],['ratings','التقييمات والملاحظات'],['problems','المشكلات الأكثر تكراراً']].map(([k,t])=>H('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},t))),
+    tab==='cases'?casesView():tab==='ratings'?ratingsView():problemsView())}
+function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('p',{class:'muted',text:'لا توجد حالات بعد.'}));
+  cs.forEach(c=>{const ns=nt.filter(n=>n.case_id===c.id);
+    const sel=H('select',{},Object.entries(ST).map(([k,t])=>H('option',{value:k,...(k===c.status?{selected:''}:{})},t)));
+    const due=H('input',{type:'date',value:c.follow_up_due||''});
+    const reply=H('textarea',{rows:2,placeholder:'ردّ على الأسرة أو المعلم (يظهر لهم برمز المتابعة)'});
+    const msg=H('span',{class:'muted small'});
+    w.append(H('div',{class:'case'},
+      H('div',{},H('span',{class:'tag',text:c.source==='parent'?'ولي أمر':'معلم'}),H('b',{text:c.problem}),H('span',{class:'muted small',text:' · '+new Date(c.created_at).toLocaleString('ar')+' · رمز المتابعة: '+c.code})),
+      H('div',{class:'small muted',text:[c.student_code&&('رمز الطالب: '+c.student_code),c.grade,c.fn&&('الوظيفة المرجّحة: '+c.fn),c.contact&&('تواصل: '+c.contact)].filter(Boolean).join(' · ')}),
+      H('details',{},H('summary',{class:'small',text:'تفاصيل الإجابات'}),H('pre',{class:'small',style:'white-space:pre-wrap;overflow-wrap:anywhere',text:JSON.stringify(c.answers,null,1)})),
+      H('div',{class:'row'},sel,due,H('button',{onclick:async()=>{try{await api('/rest/v1/cases?id=eq.'+c.id,{method:'PATCH',body:JSON.stringify({status:sel.value,follow_up_due:due.value||null})});msg.textContent='حُفظ';c.status=sel.value;c.follow_up_due=due.value||null}catch(e){msg.textContent='تعذّر الحفظ: '+e.message}}},'حفظ الحالة'),msg),
+      ns.map(n=>H('div',{class:'note '+(n.author==='teacher'?'t':''),text:(n.author==='teacher'?'أنتِ: ':'الأسرة/المعلم: ')+n.body})),
+      reply,H('div',{class:'row'},H('button',{onclick:async()=>{if(!reply.value.trim())return;try{await api('/rest/v1/case_notes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({case_id:c.id,author:'teacher',body:reply.value.trim()})});load()}catch(e){msg.textContent='تعذّر الإرسال: '+e.message}}},'إرسال الردّ')))) });return w}
+function ratingsView(){const w=H('div');if(!D.rt.length)w.append(H('p',{class:'muted',text:'لا توجد تقييمات بعد.'}));
+  const L={yes:'أفادني كثيراً',some:'نوعاً ما',no:'لم يفدني'};D.rt.forEach(r=>w.append(H('div',{class:'case'},H('span',{class:'tag',text:r.source==='parent'?'ولي أمر':'معلم'}),H('b',{text:'★'.repeat(r.stars||0)}),H('span',{class:'muted small',text:' '+(L[r.helpful]||'')+' · '+new Date(r.created_at).toLocaleDateString('ar')}),r.comment&&H('p',{text:r.comment}))));return w}
+function problemsView(){const m={};D.cs.forEach(c=>m[c.problem]=(m[c.problem]||0)+1);const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]);const mx=rows[0]?rows[0][1]:1;const w=H('div');if(!rows.length)w.append(H('p',{class:'muted',text:'لا توجد بيانات بعد.'}));
+  rows.forEach(([p,n])=>w.append(H('div',{style:'margin-top:8px'},H('div',{class:'small',text:p+' — '+n}),H('div',{style:'height:10px;border-radius:99px;background:var(--soft)'},H('div',{style:'height:10px;border-radius:99px;background:var(--accent);width:'+Math.round(n/mx*100)+'%'})))));return w}
+</script></body></html>
