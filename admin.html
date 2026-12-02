@@ -57,7 +57,8 @@ function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('
     const msg=H('span',{class:'muted small'});
     w.append(H('div',{class:'case'},
       H('div',{},H('span',{class:'tag',text:c.source==='parent'?'ولي أمر':'معلم'}),H('b',{text:c.problem}),H('span',{class:'muted small',text:' · '+new Date(c.created_at).toLocaleString('ar')+' · رمز المتابعة: '+c.code})),
-      H('div',{class:'small muted',text:[c.student_code&&('رمز الطالب: '+c.student_code),c.grade,c.fn&&('الوظيفة المرجّحة: '+c.fn),c.contact&&('تواصل: '+c.contact)].filter(Boolean).join(' · ')}),
+      H('div',{class:'small muted',text:[c.student_name&&('الاسم: '+c.student_name),c.student_code&&('رمز الطالب: '+c.student_code),c.grade,c.fn&&('الوظيفة المرجّحة: '+c.fn),c.contact&&('تواصل: '+c.contact)].filter(Boolean).join(' · ')}),
+      c.student_name?H('div',{class:'row'},H('button',{onclick:async function(){try{await api('/rest/v1/cases?id=eq.'+c.id,{method:'PATCH',body:JSON.stringify({student_name:null,name_consent:false})});c.student_name=null;this.textContent='تم حذف الاسم (حدّثي الصفحة)';this.disabled=true}catch(e){this.textContent='تعذّر الحذف'}}},'حذف اسم الطالب من هذه الحالة')):'',
       H('details',{},H('summary',{class:'small',text:'تفاصيل الإجابات'}),H('pre',{class:'small',style:'white-space:pre-wrap;overflow-wrap:anywhere',text:JSON.stringify(c.answers,null,1)})),
       H('div',{class:'row'},sel,due,H('button',{onclick:async()=>{try{await api('/rest/v1/cases?id=eq.'+c.id,{method:'PATCH',body:JSON.stringify({status:sel.value,follow_up_due:due.value||null})});msg.textContent='حُفظ';c.status=sel.value;c.follow_up_due=due.value||null}catch(e){msg.textContent='تعذّر الحفظ: '+e.message}}},'حفظ الحالة'),msg),
       ns.map(n=>H('div',{class:'note '+(n.author==='teacher'?'t':''),text:(n.author==='teacher'?'أنتِ: ':'الأسرة/المعلم: ')+n.body})),

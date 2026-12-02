@@ -375,6 +375,8 @@ function sendBlock(f){
   const box=h('div',{class:'blk'});
   const code=h('input',{class:'inp',maxlength:'20',placeholder:L('رمز الطالب (اختياري، لا تكتب الاسم)','Student code (optional, do not write the name)'),'aria-label':L('رمز الطالب','Student code')});
   const contact=h('input',{class:'inp',maxlength:'120',placeholder:L('وسيلة تواصل (اختياري)','Contact method (optional)'),'aria-label':L('وسيلة تواصل','Contact method')});
+  const nm=h('input',{class:'inp',maxlength:'60',placeholder:L('اسم الطالب والصف (اختياري، بموافقتك أدناه)','Student name and grade (optional, only with your consent below)'),'aria-label':L('اسم الطالب والصف','Student name and grade')});
+  const nchk=h('input',{type:'checkbox',id:'ncons'});
   const chk=h('input',{type:'checkbox',id:'cons'});
   const msg=h('p',{class:'muted small',role:'status'});
   const btn=h('button',{class:'btn',type:'button',disabled:true},L('أرسل حالتي إلى معلمة الدمج','Send my case to the inclusion teacher'));
@@ -384,7 +386,7 @@ function sendBlock(f){
     try{
       const sel=k=>[...st.sel[k]].filter(x=>x!=='أخرى');
       const c=await rpc('create_case',{p_source:'parent',p_student_code:code.value.trim(),p_grade:st.age||'',p_problem:pname(),p_fn:FN[f.top].t,
-        p_answers:{age:st.age,A:sel('A'),B:sel('B'),C:sel('C'),txt:st.txt},p_plan:{top:f.top,second:f.second},p_contact:contact.value.trim(),p_consent:true});
+        p_answers:{age:st.age,A:sel('A'),B:sel('B'),C:sel('C'),txt:st.txt},p_plan:{top:f.top,second:f.second},p_contact:contact.value.trim(),p_consent:true,p_student_name:(nchk.checked?nm.value.trim():''),p_name_consent:!!(nchk.checked&&nm.value.trim())});
       logEv('send');
       box.replaceChildren(h('h3',{text:L('وصلت حالتك إلى معلمة الدمج','Your case reached the inclusion teacher')}),
         h('p',{text:L('احتفظ برمز المتابعة التالي. به تعرف حالة طلبك وتطّلع على ردّ المعلمة وتكتب لها.','Keep this tracking code. With it you can see the status, read the teacher\'s reply and write to her.')}),
@@ -392,8 +394,9 @@ function sendBlock(f){
         h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>copyText(c)},L('نسخ الرمز','Copy code'))))
     }catch(e){msg.textContent=L('تعذّر الإرسال الآن، حاول لاحقاً أو انسخ الرسالة الجاهزة أعلاه.','Could not send now. Try later or copy the ready message above.');btn.disabled=!chk.checked}});
   box.append(h('h3',{text:L('أرسل حالتك للمتابعة مع المعلمة','Send your case for follow-up with the teacher')}),
-    h('p',{class:'muted small',text:L('اختياري. تصل إجاباتك وخطتك إلى معلمة التعليم الدامج أ/ مي صبحي لتتابع معك الحل. لا تكتب اسم الطفل.','Optional. Your answers and plan go to the inclusion teacher, Ms. Mai Sobhy, so she can follow up with you. Do not write the child\'s name.')}),
-    code,contact,
+    h('p',{class:'muted small',text:L('اختياري. تصل إجاباتك وخطتك إلى معلمة التعليم الدامج أ/ مي صبحي لتتابع معك الحل. الاسم اختياري ولا يُحفظ إلا بموافقتك الصريحة أدناه.','Optional. Your answers and plan go to the inclusion teacher, Ms. Mai Sobhy, so she can follow up with you. The name is optional and saved only with your explicit consent below.')}),
+    code,contact,nm,
+    h('label',{class:'opt',style:'margin-top:10px'},nchk,h('span',{text:L('أوافق على كتابة اسم ابني/ابنتي ليتمكن معلمة الدمج من المتابعة، وأعلم أنه يظهر لها وحدها ويمكنني طلب حذفه. وإن لم أوافق فيكفي الرمز.','I agree to write my child\'s name so the inclusion teacher can follow up. I understand it is visible only to her and I can ask for it to be deleted. If I do not agree, the code is enough.')})),
     h('label',{class:'opt',style:'margin-top:10px'},chk,h('span',{text:L('أوافق على إرسال إجاباتي وخطتي إلى معلمة الدمج، وأفهم أنها ستُحفظ للمتابعة.','I agree to send my answers and plan to the inclusion teacher and understand they will be saved for follow-up.')})),
     h('div',{class:'acts'},btn),msg);
   return box}
@@ -602,11 +605,11 @@ render();
 const STAT={
  ar:{title:'مستشار الدمج الذكي للأسرة',h1:'مستشار الدمج الذكي للأسرة',sub:'نفهم سلوك طفلك في البيت معاً، بخطوات بسيطة وبطرق علمية',
   s1:'مدرسة عبدالجليل الفهيم - قسم التعليم الدامج',s2:'إعداد معلمة التعليم الدامج: مي صبحي',
-  p1:'لا نحتاج أي بيانات شخصية.',p2:'لا تكتب اسم طفلك ولا رقمه ولا هاتفك. يكفي أن تصف الموقف. ولا نحفظ شيئاً إلا إذا اخترتَ بنفسك «إرسال حالتي» إلى معلمة الدمج أ/ مي صبحي بعد موافقتك. وإلا يبقى كل ما تكتبه في هذه الصفحة ويختفي عند إغلاقها. نسجّل فقط أعداد الاستخدام دون أي معلومة عنك. وإن اخترتَ التحدث فيُحوَّل صوتك إلى نص فقط ولا نحتفظ به.',
+  p1:'لا نحتاج أي بيانات شخصية.',p2:'لا تكتب اسم طفلك ولا رقمه ولا هاتفك. يكفي أن تصف الموقف. (الاسم اختياري ولا يُطلب إلا عند «إرسال حالتي»، وبموافقة منفصلة وصريحة منك.) ولا نحفظ شيئاً إلا إذا اخترتَ بنفسك «إرسال حالتي» إلى معلمة الدمج أ/ مي صبحي بعد موافقتك. وإلا يبقى كل ما تكتبه في هذه الصفحة ويختفي عند إغلاقها. نسجّل فقط أعداد الاستخدام دون أي معلومة عنك. وإن اخترتَ التحدث فيُحوَّل صوتك إلى نص فقط ولا نحتفظ به.',
   foot:'هذه الصفحة معلومات عامة للتوعية وليست تشخيصاً ولا بديلاً عن الطبيب أو أخصائي السلوك. إن كان طفلك في خطر الآن فاتصل برقم الطوارئ في بلدك.',btn:'English',hi:'مرحباً بك. أنا مستشار الدمج الذكي للأسرة، أساعدك على فهم سلوك طفلك في البيت بطرق علمية.',rd:'اقرأ لي'},
  en:{title:'Smart Inclusion Advisor for Families',h1:'Smart Inclusion Advisor for Families',sub:"Let's understand your child's behavior at home together, in simple, science-based steps",
   s1:'Abdul Jalil Al-Fahim School - Inclusive Education Department',s2:'Prepared by the inclusion teacher: Mai Subhi',
-  p1:'We do not need any personal data.',p2:"Do not write your child's name, ID or your phone number. Just describe the situation. We save nothing unless you choose to “Send my case” to the inclusion teacher, Ms. Mai Sobhy, with your consent; otherwise everything you write stays on this page and disappears when you close it. We only count usage, with no information about you. If you choose to speak, your voice is turned into text only and we do not keep it.",
+  p1:'We do not need any personal data.',p2:"Do not write your child's name, ID or your phone number. Just describe the situation. (The name is optional, asked for only when you choose “Send my case”, and only with your separate, explicit consent.) We save nothing unless you choose to “Send my case” to the inclusion teacher, Ms. Mai Sobhy, with your consent; otherwise everything you write stays on this page and disappears when you close it. We only count usage, with no information about you. If you choose to speak, your voice is turned into text only and we do not keep it.",
   foot:'This page offers general awareness information. It is not a diagnosis and not a substitute for a doctor or a behavior specialist. If your child is in danger right now, call the emergency number in your country.',btn:'العربية',hi:'Welcome. I am the Smart Inclusion Advisor for families. I help you understand your child\'s behavior at home in science-based ways.',rd:'Read to me'}};
 function applyStatic(){const d=STAT[lang],set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
   document.documentElement.setAttribute('lang',lang);document.documentElement.setAttribute('dir',lang==='en'?'ltr':'rtl');
