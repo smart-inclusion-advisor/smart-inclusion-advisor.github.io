@@ -1,3 +1,4 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>مستشار الدمج الذكي</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
@@ -40,6 +41,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pill.off{background:var(--warn-soft)}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;border-bottom:1px solid var(--line);scrollbar-width:thin}
 nav.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--muted);font-weight:500}
+@media (max-width:600px){nav.tabs{overflow-x:visible;gap:0}nav.tabs button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:.78rem;white-space:normal;line-height:1.3}}
 nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
 main{padding-block:18px 28px}
 section.view[hidden]{display:none}
@@ -215,7 +217,7 @@ th{background:var(--accent-soft)}
 .robot .eye{fill:var(--eye);stroke:var(--ink);stroke-width:1.2}
 .robot .mouth{fill:var(--mouth)}
 .robot .mouth-in{fill:var(--mouth-in);stroke:var(--ink);stroke-width:.8}
-</style>
+</style></head><body>
 <div class="wrap">
 <header class="top">
   <div class="brand">
@@ -1487,4 +1489,4 @@ RENDER.coord=()=>{
       h('div',{class:'acts',style:'margin-top:10px'},send),msg,res),
     h('details',{class:'panel'},h('summary',{text:'عندي رمز متابعة لحالة سابقة'}),h('div',{class:'acts'},tc,h('button',{class:'btn sm',type:'button',text:'عرض الحالة',onclick:show})),tout),
     h('div',{class:'panel',id:'rateBox'},h('h2',{text:'قيّم المستشار'}),h('p',{class:'muted small',text:'تقييم مجهول يصل إلى معلمة الدمج.'}),h('div',{class:'acts'},sb),help,com,h('div',{class:'acts'},rgo),rm))};
-</script>
+</script></body></html>
