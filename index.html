@@ -544,7 +544,7 @@ function groupedProblems(){const name='r'+Math.random().toString(36).slice(2);
   const mk=(p)=>h('label',{class:'opt'},h('input',{type:'radio',name,checked:st.prob===p.id,onchange:()=>{st.prob=p.id;render()}}),h('span',{},p.t));
   const wrap=h('div',{class:'groups'});
   PGROUPS.forEach(([ar,en,ids],gi)=>{const items=ids.filter(i=>byId[i]);items.forEach(i=>used.add(i));
-    const open=items.includes(st.prob)||(!st.prob&&gi===0);
+    const open=items.includes(st.prob);
     const d=h('details',{class:'grp'},h('summary',{},h('b',{text:lang==='en'?en:ar}),h('span',{class:'muted small',text:' ('+items.length+')'})),h('div',{class:'opts'},items.map(i=>mk(byId[i]))));
     if(open)d.open=true;wrap.append(d)});
   const rest=PROBS.filter(p=>!used.has(p.id));
