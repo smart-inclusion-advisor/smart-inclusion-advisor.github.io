@@ -38,7 +38,7 @@ async function start(){
   $('#login').hidden=true;$('#dash').hidden=false;load()}
 let tab='cases',D={};
 async function load(){
-  try{const[cs,nt,rt,ev]=await Promise.all([api('/rest/v1/cases?select=*&order=created_at.desc&limit=500'),api('/rest/v1/case_notes?select=*&order=created_at.asc&limit=2000'),api('/rest/v1/ratings?select=*&order=created_at.desc&limit=500'),api('/rest/v1/events?select=source,event,created_at&order=created_at.desc&limit=10000')]);D={cs,nt,rt,ev};draw()}
+  try{const[cs,nt,rt,ev]=await Promise.all([api('/rest/v1/cases?select=*&order=created_at.desc&limit=500'),api('/rest/v1/case_notes?select=*&order=created_at.asc&limit=2000'),api('/rest/v1/ratings?select=*&order=created_at.desc&limit=500'),api('/rest/v1/events?select=source,event,created_at,teacher_name,problem&order=created_at.desc&limit=10000')]);D={cs,nt,rt,ev};draw()}
   catch(e){$('#dash').replaceChildren(H('div',{class:'err',text:'تعذّر تحميل البيانات: '+e.message}))}}
 function draw(){
   const {cs,nt,rt,ev}=D,cnt=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
@@ -47,8 +47,8 @@ function draw(){
     H('div',{class:'row'},H('span',{class:'muted small',text:'الحساب: '+who}),H('button',{class:'ghost',onclick:load},'تحديث'),H('button',{class:'ghost',onclick:()=>{tok=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}},'خروج')),
     H('div',{class:'stats'},
       ...[['فتح صفحة الأسرة',cnt('parent','open')],['وصل إلى نتيجة (أسر)',cnt('parent','result')],['أرسل حالة (أسر)',cnt('parent','send')],['حالات جديدة',cs.filter(c=>c.status==='new').length],['حالات قيد المتابعة',cs.filter(c=>c.status==='follow').length],['إجمالي الحالات',cs.length],['متوسط التقييم',avg],['عدد التقييمات',rt.length]].map(([t,n])=>H('div',{class:'stat'},H('b',{text:n}),t))),
-    H('div',{class:'tabs'},...[['cases','الحالات'],['ratings','التقييمات والملاحظات'],['problems','المشكلات الأكثر تكراراً']].map(([k,t])=>H('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},t))),
-    tab==='cases'?casesView():tab==='ratings'?ratingsView():problemsView())}
+    H('div',{class:'tabs'},...[['cases','الحالات'],['ratings','التقييمات والملاحظات'],['teachers','المعلمون المستخدمون'],['problems','المشكلات الأكثر تكراراً']].map(([k,t])=>H('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},t))),
+    tab==='cases'?casesView():tab==='ratings'?ratingsView():tab==='teachers'?teachersView():problemsView())}
 function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('p',{class:'muted',text:'لا توجد حالات بعد.'}));
   cs.forEach(c=>{const ns=nt.filter(n=>n.case_id===c.id);
     const sel=H('select',{},Object.entries(ST).map(([k,t])=>H('option',{value:k,...(k===c.status?{selected:''}:{})},t)));
@@ -65,6 +65,13 @@ function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('
       reply,H('div',{class:'row'},H('button',{onclick:async()=>{if(!reply.value.trim())return;try{await api('/rest/v1/case_notes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({case_id:c.id,author:'teacher',body:reply.value.trim()})});load()}catch(e){msg.textContent='تعذّر الإرسال: '+e.message}}},'إرسال الردّ')))) });return w}
 function ratingsView(){const w=H('div');if(!D.rt.length)w.append(H('p',{class:'muted',text:'لا توجد تقييمات بعد.'}));
   const L={yes:'أفادني كثيراً',some:'نوعاً ما',no:'لم يفدني'};D.rt.forEach(r=>w.append(H('div',{class:'case'},H('span',{class:'tag',text:r.source==='parent'?'ولي أمر':'معلم'}),H('b',{text:'★'.repeat(r.stars||0)}),H('span',{class:'muted small',text:' '+(L[r.helpful]||'')+' · '+new Date(r.created_at).toLocaleDateString('ar')}),r.comment&&H('p',{text:r.comment}))));return w}
+function teachersView(){const m={};D.ev.filter(e=>e.source==='teacher').forEach(e=>{const n=e.teacher_name||'(بدون اسم)';const o=m[n]||(m[n]={open:0,result:0,send:0,rate:0,last:e.created_at,probs:{}});o[e.event]=(o[e.event]||0)+1;if(e.created_at>o.last)o.last=e.created_at;if(e.event==='result'&&e.problem)o.probs[e.problem]=(o.probs[e.problem]||0)+1});
+  const rows=Object.entries(m).sort((a,b)=>b[1].result-a[1].result||b[1].open-a[1].open);const w=H('div');
+  if(!rows.length)w.append(H('p',{class:'muted',text:'لا توجد بيانات بعد. تظهر هنا أسماء المعلمين بعد أن يدخلوا الصفحة ويكتبوا أسماءهم.'}));
+  rows.forEach(([n,o])=>{const top=Object.entries(o.probs).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([p,c])=>p+' ('+c+')').join('، ');
+    w.append(H('div',{class:'case'},H('div',{},H('b',{text:n}),H('span',{class:'muted small',text:' · آخر نشاط: '+new Date(o.last).toLocaleString('ar')})),
+      H('div',{class:'small muted',text:'مرات الدخول: '+o.open+' · خطط ومقترحات وصلها: '+o.result+' · حالات أرسلها: '+o.send+' · تقييمات: '+o.rate}),
+      top?H('div',{class:'small',text:'أكثر المشكلات: '+top}):''))});return w}
 function problemsView(){const m={};D.cs.forEach(c=>m[c.problem]=(m[c.problem]||0)+1);const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]);const mx=rows[0]?rows[0][1]:1;const w=H('div');if(!rows.length)w.append(H('p',{class:'muted',text:'لا توجد بيانات بعد.'}));
   rows.forEach(([p,n])=>w.append(H('div',{style:'margin-top:8px'},H('div',{class:'small',text:p+' — '+n}),H('div',{style:'height:10px;border-radius:99px;background:var(--soft)'},H('div',{style:'height:10px;border-radius:99px;background:var(--accent);width:'+Math.round(n/mx*100)+'%'})))));return w}
 </script></body></html>

@@ -937,6 +937,7 @@ function afterMenu(acts,shown){
   }});
 }
 function showActs(){
+  try{logEv('result',PNAME[chat.data.prob]||chat.data.prob)}catch(e){}
   const d=chat.data;
   const node=h('div',{},h('h3',{text:'أنشطة مساندة مناسبة'}),
     AMAP[d.prob].map(k=>{const a=ACT[k];return h('div',{class:'act'},h('b',{text:a.n}),
@@ -1443,8 +1444,9 @@ const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co';
 const SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
 async function rpc(name,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   if(!r.ok)throw new Error(name+' '+r.status);const t=await r.text();return t?JSON.parse(t):null}
-const logEv=e=>{rpc('log_event',{p_source:'teacher',p_event:e}).catch(()=>{})};
-logEv('open');
+let TNAME='';try{TNAME=(localStorage.getItem('tname')||'').trim()}catch(e){}
+const logEv=(e,prob)=>{rpc('log_event',{p_source:'teacher',p_event:e,p_teacher:TNAME||null,p_problem:prob||null}).catch(()=>{})};
+if(TNAME)logEv('open');
 const CST={new:'جديدة',follow:'قيد المتابعة',improved:'تحسّن',closed:'مغلقة'};
 let coordBuilt=false;
 RENDER.coord=()=>{
@@ -1461,8 +1463,8 @@ RENDER.coord=()=>{
   send.addEventListener('click',async()=>{
     if(!(A.value.trim()||B.value.trim())){msg.textContent='اكتب ماذا حدث قبل السلوك أو ماذا فعل الطالب على الأقل.';return}
     send.disabled=true;msg.textContent='جارٍ الإرسال...';
-    try{const c=await rpc('create_case',{p_source:'teacher',p_student_code:scode.value.trim(),p_grade:grade.value,p_problem:prob.value==='other'?(probo.value.trim()||'أخرى'):prob.value,p_fn:'',p_answers:{A:A.value,B:B.value,C:Cc.value,tried:tried.value},p_plan:{},p_contact:contact.value.trim(),p_consent:true});
-      logEv('send');msg.textContent='';
+    try{const c=await rpc('create_case',{p_source:'teacher',p_student_code:scode.value.trim(),p_grade:grade.value,p_problem:prob.value==='other'?(probo.value.trim()||'أخرى'):prob.value,p_fn:'',p_answers:{A:A.value,B:B.value,C:Cc.value,tried:tried.value},p_plan:{},p_contact:contact.value.trim()||TNAME,p_consent:true});
+      logEv('send',prob.value==='other'?(probo.value.trim()||'أخرى'):prob.value);msg.textContent='';
       res.replaceChildren(h('p',{text:'وصلت الحالة إلى معلمة الدمج. احتفظ برمز المتابعة:'}),h('div',{class:'out',style:'font-size:1.5rem;text-align:center;letter-spacing:.2em',text:c}),
         h('div',{class:'acts'},h('button',{class:'btn sm ghost',type:'button',text:'نسخ الرمز',onclick:()=>{try{navigator.clipboard.writeText(c);toast('تم النسخ')}catch(e){}}})))}
     catch(e){msg.textContent='تعذّر الإرسال الآن، حاول لاحقاً.';send.disabled=false}});
@@ -1489,4 +1491,27 @@ RENDER.coord=()=>{
       h('div',{class:'acts',style:'margin-top:10px'},send),msg,res),
     h('details',{class:'panel'},h('summary',{text:'عندي رمز متابعة لحالة سابقة'}),h('div',{class:'acts'},tc,h('button',{class:'btn sm',type:'button',text:'عرض الحالة',onclick:show})),tout),
     h('div',{class:'panel',id:'rateBox'},h('h2',{text:'قيّم المستشار'}),h('p',{class:'muted small',text:'تقييم مجهول يصل إلى معلمة الدمج.'}),h('div',{class:'acts'},sb),help,com,h('div',{class:'acts'},rgo),rm))};
+/* ---------- teacher name (first visit) so the coordinator can see who uses the page ---------- */
+(function(){
+  const bar=document.createElement('div');bar.id='tnameBar';bar.style.cssText='font-size:.85rem;color:var(--muted);margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  const wrap=document.querySelector('.wrap');const nav=document.querySelector('nav.tabs');
+  function renderBar(){bar.replaceChildren();if(!TNAME)return;const t=document.createElement('span');t.textContent='مرحباً: '+TNAME;const b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.textContent='تغيير الاسم';b.addEventListener('click',()=>ask(true));bar.append(t,b)}
+  if(nav&&nav.parentNode)nav.parentNode.insertBefore(bar,nav);
+  function ask(change){
+    const ov=document.createElement('div');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(10,25,30,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+    const card=document.createElement('div');card.style.cssText='background:var(--surface);color:var(--ink);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)';
+    const h=document.createElement('h2');h.textContent='مرحباً بك في مستشار الدمج الذكي';h.style.marginTop='0';
+    const p=document.createElement('p');p.className='muted small';p.textContent='اكتبي اسمك (المعلم/ـة) مرة واحدة ليعرف قسم التعليم الدامج من يستخدم المستشار ويتابع معك. لا تُكتب أسماء الطلاب.';
+    const inp=document.createElement('input');inp.className='inp';inp.maxLength=60;inp.placeholder='اسم المعلم/ـة';inp.value=TNAME||'';inp.style.cssText='width:100%;margin-top:8px';inp.setAttribute('aria-label','اسم المعلم');
+    const err=document.createElement('p');err.className='small';err.style.color='var(--warn)';err.setAttribute('role','status');
+    const ok=document.createElement('button');ok.type='button';ok.className='btn';ok.textContent='حفظ والمتابعة';
+    const done=()=>{const v=inp.value.trim();if(v.length<2){err.textContent='اكتب اسمك من فضلك.';return}
+      const first=!TNAME;TNAME=v;try{localStorage.setItem('tname',v)}catch(e){}
+      ov.remove();renderBar();if(first)logEv('open')};
+    ok.addEventListener('click',done);inp.addEventListener('keydown',e=>{if(e.key==='Enter')done()});
+    card.append(h,p,inp,err,ok);if(change){const c=document.createElement('button');c.type='button';c.className='btn ghost';c.style.marginInlineStart='8px';c.textContent='إلغاء';c.addEventListener('click',()=>ov.remove());card.append(c)}
+    ov.append(card);document.body.append(ov);setTimeout(()=>inp.focus(),50)}
+  renderBar();if(!TNAME)ask(false);
+})();
 </script></body></html>
