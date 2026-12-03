@@ -1,0 +1,656 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>مستشار الدمج الذكي للأسرة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
+<style>
+/* Layout: one narrow column wizard (parents, mostly on phones). Nothing is stored; the page keeps answers in memory only. */
+:root{
+  --bg:#F2F5F6; --surface:#FFFFFF; --ink:#12303B; --muted:#587480; --line:#D3DFE3;
+  --accent:#0E7C86; --accent-ink:#FFFFFF; --accent-soft:#DCF0F1;
+  --warn:#8F5A09; --warn-soft:#FBEFD6; --good-soft:#DDF1E5; --danger:#A8352A; --danger-soft:#FBE3DF;
+  --f-head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1A1F; --surface:#14262D; --ink:#E5F0F2; --muted:#9BB3BB; --line:#294249;
+  --accent:#4FC3CC; --accent-ink:#06262A; --accent-soft:#12393F;
+  --warn:#E6B552; --warn-soft:#352C12; --good-soft:#12301F; --danger:#F29286; --danger-soft:#3A1B17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1A1F; --surface:#14262D; --ink:#E5F0F2; --muted:#9BB3BB; --line:#294249;
+  --accent:#4FC3CC; --accent-ink:#06262A; --accent-soft:#12393F;
+  --warn:#E6B552; --warn-soft:#352C12; --good-soft:#12301F; --danger:#F29286; --danger-soft:#3A1B17; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.75;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);line-height:1.45;margin:0;text-wrap:balance}
+h1{font-size:1.4rem} h2{font-size:1.3rem} h3{font-size:1.08rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:46rem;margin-inline:auto;padding-block:16px 40px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg{width:64px;height:72px;flex:none}
+.top .t{min-width:0}
+.top small{color:var(--muted);display:block;font-size:.88rem}
+.school{margin-top:12px;padding:6px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line);font-size:.88rem;display:flex;flex-wrap:wrap;gap:2px 14px}
+.school b{font-family:var(--f-head);font-size:.95rem}
+.school span{color:var(--muted)}
+.privacy{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--good-soft);border:1px solid var(--line)}
+.privacy b{font-family:var(--f-head)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.panel>h2{margin-bottom:6px}
+.panel.compact{padding:10px 14px}
+.privacy summary,.grp summary{cursor:pointer;list-style:none}
+.privacy summary::-webkit-details-marker,.grp summary::-webkit-details-marker{display:none}
+.privacy summary::after{content:'▾';margin-inline-start:6px;color:var(--muted)}
+.privacy[open] summary::after{content:'▴'}
+.privacy{padding:8px 14px}
+.grp{border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:8px 12px;background:var(--bg)}
+.grp summary::after{content:'▾';float:left;color:var(--muted)}
+.grp[open] summary::after{content:'▴'}
+.grp .opts{margin-top:8px}
+@media (max-width:600px){h2{font-size:1.15rem}.panel{padding:14px}.top{flex-wrap:nowrap;gap:10px}.top .robot,.top svg{width:50px!important;height:56px!important;flex:none}.top .t{flex:1}h1{font-size:1.1rem}.top small{font-size:.8rem;line-height:1.5}#langBtn{flex:none;margin-inline-start:0!important}}
+.muted{color:var(--muted)} .small{font-size:.9rem}
+.prog{display:flex;gap:6px;margin-top:16px}
+.prog i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.prog i.on{background:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);min-height:48px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+textarea,.inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+textarea{min-height:7rem;resize:vertical}
+.nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:10px 22px;font-weight:600;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:4px 14px;min-height:36px;font-size:.92rem}
+.btn[disabled]{opacity:.5;cursor:default}
+.note{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);border:1px solid var(--line)}
+.note.safety{background:var(--danger-soft);border-color:var(--danger)}
+.tag{display:inline-block;font-size:.85rem;padding:1px 12px;border-radius:99px;background:var(--accent-soft);border:1px solid var(--line);margin:2px 0 2px 6px}
+.blk{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.blk:first-child{margin-top:0;padding-top:0;border-top:0}
+.blk h3{margin-bottom:6px}
+ul,ol{margin:6px 0 0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:16px;margin-top:6px}
+.cols>div{min-width:0}
+.callout{background:var(--good-soft);border-radius:12px;padding:12px 14px;margin-top:14px}
+.callout b{font-family:var(--f-head)}
+.act{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:var(--bg)}
+.act dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.92rem}
+.act dt{color:var(--muted)} .act dd{margin:0}
+.act ol{font-size:.94rem}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.95rem;margin-top:10px;overflow-wrap:anywhere}
+.tblw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;min-width:34rem;width:100%;font-size:.88rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:start}
+th{background:var(--accent-soft)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.foot{margin-top:24px;font-size:.85rem;color:var(--muted)}
+.toast{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:20}
+.toast span{background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-size:.92rem;max-width:90%}
+.robot .skin{fill:var(--surface);stroke:var(--ink);stroke-width:4}
+.robot .screen{fill:var(--accent-soft);stroke:var(--line);stroke-width:2}
+.robot .eye{fill:var(--ink);transform-box:fill-box;transform-origin:center}
+.robot .mouth{fill:var(--accent)} .robot .ear{fill:var(--line)} .robot .torso{fill:var(--accent)}
+.robot .ant{stroke:var(--ink);stroke-width:4;stroke-linecap:round} .robot .bulb{fill:var(--accent)}
+.robot .cheek{fill:var(--accent);opacity:.35} .robot .badge{fill:none;stroke:var(--accent-ink);stroke-width:2.6}
+@media (prefers-reduced-motion:no-preference){.robot .eye{animation:blink 4.2s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;min-height:40px;font-size:.95rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip[aria-pressed="true"]::before{content:"\2713\00a0"}
+.modebar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:8px 0 12px}
+.seg{display:inline-flex;border:1px solid var(--accent);border-radius:99px;overflow:hidden;max-width:100%}
+.seg-b{background:transparent;border:0;padding:8px 14px;min-height:42px;font-size:.95rem;color:var(--accent)}
+.seg-b+.seg-b{border-inline-start:1px solid var(--accent)}
+.seg-b[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.robot.speaking .mouth{transform-box:fill-box;transform-origin:center;animation:talk .28s infinite alternate}@keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(2.6)}}}
+[dir="ltr"] body{direction:ltr}
+[dir="ltr"] .tag{margin:2px 6px 2px 0}
+/* bigger, more expressive robot: eyes widen, mouth opens and closes, head bobs while speaking */
+.robot .mouth-in{fill:var(--ink);opacity:0;transform-box:fill-box;transform-origin:center}
+.robot{transform-origin:50% 100%}
+.stage[data-state="speaking"] .robot .mouth-in,
+.robot.speaking .mouth-in{opacity:1;transform:scaleY(2)}
+.stage[data-state="speaking"] .robot .mouth,
+.robot.speaking .mouth{opacity:0}
+.stage[data-state="speaking"] .robot .eye,
+.robot.speaking .eye{transform:scale(1.25)}
+.stage[data-state="listening"] .robot .eye{transform:scale(1.3)}
+@media (prefers-reduced-motion:no-preference){
+.stage[data-state="speaking"] .robot .mouth-in,
+.robot.speaking .mouth-in{animation:vtalk .64s linear infinite}
+.stage[data-state="speaking"] .robot .eye,
+.robot.speaking .eye{animation:ewide 2.4s ease-in-out infinite}
+.stage[data-state="speaking"] .robot,
+.robot.speaking{animation:bob .5s ease-in-out infinite alternate}
+@keyframes vtalk{0%{transform:scaleY(.35)}14%{transform:scaleY(2.6)}28%{transform:scaleY(1)}44%{transform:scaleY(3.3)}58%{transform:scaleY(.5)}74%{transform:scaleY(2.2)}100%{transform:scaleY(.35)}}
+@keyframes ewide{0%,100%{transform:scale(1.2)}40%{transform:scale(1.4)}46%{transform:scale(1.3,.12)}52%{transform:scale(1.4)}}
+@keyframes bob{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-3px) rotate(1.2deg)}}
+}
+.top .robot{width:118px;height:128px}
+/* vivid face: blue eyes, red mouth */
+:root{--eye:#1F6FEB;--mouth:#D92D2D;--mouth-in:#B01E1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--eye:#5AA2FF;--mouth:#FF6B6B;--mouth-in:#E04848}}
+:root[data-theme="dark"]{--eye:#5AA2FF;--mouth:#FF6B6B;--mouth-in:#E04848}
+.robot .eye{fill:var(--eye);stroke:var(--ink);stroke-width:1.2}
+.robot .mouth{fill:var(--mouth)}
+.robot .mouth-in{fill:var(--mouth-in);stroke:var(--ink);stroke-width:.8}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <svg class="robot" viewBox="0 0 120 130" role="img" aria-label="صورة الروبوت مستشار الدمج الذكي">
+      <line class="ant" x1="60" y1="22" x2="60" y2="9"/><circle class="bulb" cx="60" cy="7" r="6"/>
+      <rect class="ear" x="7" y="42" width="14" height="26" rx="7"/><rect class="ear" x="99" y="42" width="14" height="26" rx="7"/>
+      <rect class="skin" x="20" y="22" width="80" height="64" rx="24"/><rect class="screen" x="31" y="34" width="58" height="40" rx="16"/>
+      <ellipse class="eye" cx="47" cy="50" rx="5.5" ry="6.5"/><ellipse class="eye" cx="73" cy="50" rx="5.5" ry="6.5"/>
+      <circle class="cheek" cx="38" cy="62" r="4"/><circle class="cheek" cx="82" cy="62" r="4"/>
+      <rect class="mouth" x="52" y="60" width="16" height="5" rx="2.5"/>
+      <ellipse class="mouth-in" cx="60" cy="62.5" rx="7" ry="2"/>
+      <rect class="torso" x="34" y="92" width="52" height="32" rx="13"/>
+      <circle class="badge" cx="54" cy="108" r="7.5"/><circle class="badge" cx="66" cy="108" r="7.5"/>
+    </svg>
+    <div class="t"><h1 id="h1t">مستشار الدمج الذكي للأسرة</h1><small id="subt">نفهم سلوك طفلك في البيت معاً، بخطوات بسيطة وبطرق علمية</small></div>
+    <a class="btn sm ghost" id="homeLink" href="./" style="margin-inline-start:auto;text-decoration:none">الرئيسية</a>
+    <button class="btn sm ghost" id="langBtn" type="button" lang="en">English</button>
+  </div>
+  <div class="school"><b id="sch1">مدرسة عبدالجليل الفهيم - قسم التعليم الدامج</b><span id="sch2">إعداد معلمة التعليم الدامج: مي صبحي</span></div>
+  <details class="privacy"><summary><b id="prv1"></b> <span class="muted small" id="prvMore"></span></summary><p class="small" id="prv2" style="margin-top:6px"></p></details>
+  <div id="app"></div>
+  <p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script>
+/* Arabic text -> English text. Unknown strings (e.g. what the parent types) pass through unchanged. */
+const EN_MAP={"التحدث المباشر غير متاح في هذا المتصفح. افتح الصفحة في Chrome، أو اضغط على ميكروفون لوحة مفاتيح جهازك وتحدّث في الخانة التالية.": "Direct speaking is not available in this browser. Open the page in Chrome, or tap your keyboard's microphone and speak in the box below.", "ساعدنا في تحسين المستشار": "Help us improve the Advisor", "استبيان قصير (دقيقة واحدة)، اختياري، بلا أسماء ولا بيانات شخصية. تصل إجاباتك إلى معلمة التعليم الدامج أ/ مي صبحي. يفتح في صفحة خارجية.": "A short, optional survey (one minute) with no names or personal data. Your answers go to the inclusion teacher, Ms. Mai Sobhy. It opens on an external page.", "املأ الاستبيان": "Take the survey", "تم النسخ": "Copied", "تعذّر النسخ تلقائياً، حدّد النص وانسخه يدوياً": "Could not copy automatically; select the text and copy it manually", "النوم (تأخر النوم أو الاستيقاظ ليلاً)": "Sleep (trouble falling asleep or waking at night)", "الطعام (رفض أو انتقاء)": "Eating (refusing or picky)", "الشاشات والجوال": "Screens and phones", "الواجبات والمذاكرة": "Homework and studying", "الشجار مع الإخوة": "Fighting with siblings", "السلوك في الأماكن العامة والزيارات": "Behavior in public places and visits", "نوبات غضب أو بكاء": "Tantrums or crying", "ضرب أو رمي أو عض": "Hitting, throwing or biting", "الروتين اليومي (اللبس، الاستحمام، الخروج)": "Daily routine (dressing, bathing, leaving home)", "صعوبة ترك نشاط يحبه": "Difficulty stopping a favorite activity", "أخرى (مشكلة غير مذكورة، أكتبها بنفسي)": "Other (a problem not listed, I'll write it)", "أقل من 6 سنوات": "Under 6 years", "من 6 إلى 9 سنوات": "6 to 9 years", "من 10 إلى 13 سنة": "10 to 13 years", "14 سنة فأكثر": "14 years and above", "الحصول على الانتباه": "Getting attention", "يبدو أن السلوك يساعد طفلك على نيل اهتمامكم أو اهتمام إخوته.": "It seems the behavior helps your child get your attention or their siblings' attention.", "الهروب أو تجنّب أمر صعب": "Escaping or avoiding something hard", "يبدو أن السلوك يساعد طفلك على تجنّب طلب أو موقف يشق عليه.": "It seems the behavior helps your child avoid a demand or situation that is hard for them.", "الحصول على شيء أو نشاط": "Getting something or an activity", "يبدو أن السلوك يساعد طفلك على نيل شيء يريده أو الاستمرار في نشاط يحبه.": "It seems the behavior helps your child get something they want or keep doing an activity they love.", "حسّية أو تنظيم الانفعال": "Sensory or emotion regulation", "يبدو أن السلوك يمنح طفلك راحة أو يساعده على تنظيم انفعاله أو حواسه، وقد يتأثر بالتعب أو الضوضاء.": "It seems the behavior gives your child relief or helps them regulate feelings or senses, and it may be affected by tiredness or noise.", "طلبتُ منه عملاً لا يحبه أو واجباً": "I asked them to do a chore or homework they dislike", "طلبتُ منه إيقاف الجوال أو اللعب": "I asked them to stop the phone or playing", "رفضتُ إعطاءه شيئاً يريده": "I refused to give them something they wanted", "كنتُ مشغولاً بأخيه أو بعمل آخر": "I was busy with a sibling or other work", "كان المكان مزدحماً أو صاخباً": "The place was crowded or noisy", "كان متعباً أو جائعاً أو ناعساً": "They were tired, hungry or sleepy", "تغيّر الروتين أو حدث أمر جديد": "The routine changed or something new happened", "لا شيء ظاهر قبل السلوك": "Nothing obvious before the behavior", "يرفض الذهاب إلى السرير": "Refuses to go to bed", "يستيقظ ليلاً ويأتي إلينا": "Wakes at night and comes to us", "يتأخر في النوم لساعات": "Takes hours to fall asleep", "يبكي عند إطفاء الضوء": "Cries when the light goes off", "يرفض الجلوس إلى المائدة": "Refuses to sit at the table", "يرفض أنواعاً كثيرة من الطعام": "Refuses many kinds of food", "يرمي الطعام": "Throws food", "يأكل أصنافاً محدودة فقط": "Eats only a few foods", "يغضب عند إغلاق الجهاز": "Gets angry when the device is turned off", "يطلب الجوال باستمرار": "Keeps asking for the phone", "يبكي أو يصرخ عند أخذه منه": "Cries or screams when it is taken away", "يخفي الجهاز": "Hides the device", "يرفض بدء الواجب": "Refuses to start homework", "يترك الواجب بعد دقائق": "Leaves homework after a few minutes", "يبكي أو يغضب من الصعوبة": "Cries or gets angry because it is hard", "يضيّع الوقت بأمور أخرى": "Wastes time on other things", "يضرب أخاه": "Hits their brother or sister", "يأخذ أغراض إخوته": "Takes siblings' things", "يصرخ على إخوته": "Yells at siblings", "يغار عند الاهتمام بغيره": "Gets jealous when others get attention", "يركض أو يبتعد عني": "Runs or moves away from me", "يبكي أو يصرخ في الأماكن المزدحمة": "Cries or screams in crowded places", "يطلب أشياء ويصرّ عليها": "Asks for things and insists", "يرفض الجلوس أو الانتظار": "Refuses to sit or wait", "يبكي بصوت عال": "Cries loudly", "يرمي نفسه على الأرض": "Throws themselves on the floor", "يصرخ ويضرب بيديه": "Screams and hits with their hands", "تستمر النوبة وقتاً طويلاً": "The tantrum lasts a long time", "يضرب": "Hits", "يرمي الأغراض": "Throws things", "يعض": "Bites", "يدفع الآخرين": "Pushes others", "يرفض لبس ملابسه": "Refuses to put on clothes", "يرفض الاستحمام": "Refuses to bathe", "يتأخر ويماطل": "Delays and stalls", "يرفض الخروج من البيت": "Refuses to leave the house", "يرفض أو يعارض": "Refuses or resists", "يبكي أو يغضب": "Cries or gets angry", "يصرخ": "Screams", "يؤذي نفسه أو غيره": "Hurts themselves or others", "ينسحب ولا يتفاعل": "Withdraws and does not engage", "يرفض ترك اللعب": "Refuses to stop playing", "يبكي عند انتهاء النشاط": "Cries when the activity ends", "يتشبث بالشيء الذي يحبه": "Clings to the thing they love", "يعود إلى اللعب بعد أن أُنهيه": "Goes back to playing after I end it", "أتراجع وأعطيه ما يريد": "I give in and give them what they want", "أعفيه مما طلبتُه منه": "I excuse them from what I asked", "أنفّذ المهمة بدلاً منه": "I do the task for them", "أنتبه له وأتحدث معه طويلاً": "I pay attention and talk with them for a long time", "أوبخه أو أرفع صوتي": "I scold them or raise my voice", "يضحك الإخوة أو ينتبه الجميع": "Siblings laugh or everyone notices", "يهدأ بمفرده بعد قليل": "They calm down by themselves after a while", "يستمر ولا يتأثر بما أفعله": "They continue and are not affected by what I do", "أعاقبه أو أحرمه من شيء": "I punish them or take something away", "خصّص له 10 دقائق يومياً من الانتباه الكامل (لعب أو حديث) دون جوال.": "Give them 10 minutes a day of full attention (play or talk) with no phone.", "امدح سلوكه الجيد بكلمات محددة، مثل: «أعجبني أنك انتظرت دورك».": "Praise good behavior with specific words, like: \"I liked that you waited your turn.\"", "علّمه طريقة لطلب انتباهكم: «أحتاجك» أو لمسة خفيفة على الكتف.": "Teach a way to ask for your attention: \"I need you\" or a light tap on the shoulder.", "عزّز كل مرة يطلب فيها بالطريقة الصحيحة فوراً.": "Reinforce right away every time they ask the right way.", "إن كان السلوك خفيفاً وغير خطر فقلّل التفاعل معه، واكتفِ بنظرة هادئة.": "If the behavior is mild and not dangerous, give it less reaction and just give a calm look.", "عُد إليه بانتباه كبير حين يهدأ أو يطلب بالطريقة الصحيحة.": "Return to them with plenty of attention when they calm down or ask the right way.", "اليوم: امنحه 10 دقائق انتباه كامل قبل الوقت الذي يكثر فيه السلوك.": "Today: give them 10 minutes of full attention before the time the behavior usually happens.", "قسّم الطلب إلى خطوات صغيرة وابدأ بخطوة سهلة.": "Break the request into small steps and start with an easy one.", "استخدم «أولاً ثم»: أولاً نلبس، ثم نلعب.": "Use \"first, then\": first we get dressed, then we play.", "أعطه خيارين، مثل القميص الأحمر أو الأزرق.": "Offer two choices, like the red shirt or the blue one.", "علّمه أن يقول أو يشير: «أحتاج استراحة» أو «ساعدني».": "Teach them to say or point: \"I need a break\" or \"help me.\"", "استجب لهذه الطلبات فوراً في البداية.": "Respond to these requests right away at first.", "لا تُلغِ الطلب بعد الغضب، بل صغّره وساعده على إكمال جزء منه.": "Do not cancel the request after anger; make it smaller and help them finish part of it.", "امدح الجزء الذي أنجزه ثم امنحه الاستراحة.": "Praise the part they finished, then give the break.", "اليوم: حوّل أكثر طلب يرفضه إلى خطوة صغيرة، وضع بعده شيئاً يحبه («أولاً ثم»).": "Today: turn the request they refuse most into a small step, and put something they love after it (\"first, then\").", "اجعل أوقات الجوال أو اللعب المفضل ثابتة ومكتوبة بجدول بصري.": "Make phone or favorite play times fixed and written on a visual schedule.", "أنذره بمؤقت قبل انتهاء الوقت بخمس دقائق ثم بدقيقتين.": "Warn them with a timer five minutes, then two minutes before time is up.", "علّمه أن يطلب بكلمة أو بطاقة: «أريد»، «مزيد».": "Teach them to ask with a word or card: \"I want,\" \"more.\"", "درّبه على الانتظار تدريجياً وامدح انتظاره.": "Train waiting gradually and praise their waiting.", "لا تعطه الشيء أثناء الصراخ أو البكاء حتى لا يتعلم أنه الطريق للحصول عليه.": "Do not give the item during screaming or crying, so they don't learn it is the way to get it.", "أعطه ما يريد فور أن يطلب بالطريقة المتفق عليها.": "Give them what they want as soon as they ask the agreed way.", "اليوم: ضع مؤقتاً مرئياً قبل انتهاء وقت الجوال أو اللعب، وأخبره ماذا سيحدث بعده.": "Today: set a visible timer before phone or play time ends, and tell them what will happen after.", "وفّر استراحات حركة أو هدوء منتظمة قبل أن يشتد عليه الأمر.": "Provide regular movement or quiet breaks before things get hard for them.", "قلّل الضوضاء والازدحام وجهّز مكاناً هادئاً.": "Reduce noise and crowding and prepare a quiet place.", "تأكد أن نومه وطعامه منتظمان.": "Make sure their sleep and meals are regular.", "علّمه أن يطلب: «أحتاج هدوءاً» أو «أحتاج حركة».": "Teach them to ask: \"I need quiet\" or \"I need to move.\"", "وفّر بديلاً آمناً (كرة ضغط، ضمة، وسادة).": "Provide a safe alternative (stress ball, a hug, a pillow).", "لا تعاقب سلوكاً يهدئه ما لم يؤذه أو يؤذ غيره.": "Do not punish a behavior that calms them unless it hurts them or others.", "وجّهه بلطف إلى البديل المتفق عليه.": "Gently guide them to the agreed alternative.", "اليوم: حدّد ركن هدوء صغيراً بوسادة، وعلّمه أن يذهب إليه حين يتضايق.": "Today: set up a small quiet corner with a pillow and teach them to go there when upset.", "ثبّت روتين النوم: حمام، ثم قصة، ثم إطفاء الضوء في الوقت نفسه كل يوم، وأوقف الشاشات قبله بساعة.": "Fix the sleep routine: bath, then a story, then lights out at the same time every day, and turn off screens an hour before.", "قدّم طعاماً جديداً بكمية صغيرة بجانب طعام يحبه، ولا تضغط ولا ترشِ. التعوّد قد يحتاج عدة محاولات.": "Serve a new food in a small amount next to a food they like, and do not pressure or bribe. Getting used to it may take several tries.", "اتفقوا في العائلة على أوقات الشاشة وتوقيتها، واجعل نهايتها مرتبطة بنشاط ممتع بعدها.": "Agree as a family on screen times and when they end, and link the end to a fun activity afterward.", "اجعل الواجب في وقت ومكان ثابتين، ووزّعه على فترات قصيرة (10 إلى 15 دقيقة) مع استراحة.": "Set homework at a fixed time and place, and split it into short periods (10 to 15 minutes) with a break.", "امدح التعاون بين الإخوة أمامهم، وخصّص لكل طفل وقتاً خاصاً معك، وعلّم الدور والانتظار.": "Praise cooperation between siblings in front of them, give each child special time with you, and teach turn-taking and waiting.", "قبل الخروج اشرح له ما سيحدث وما هو متوقع منه بصور أو جمل قصيرة، وخذ معه شيئاً يشغله.": "Before going out, explain what will happen and what is expected using pictures or short sentences, and bring something to keep them busy.", "أثناء النوبة قلّل الكلام والمثيرات وابقَ قريباً وهادئاً، وأجّل الحديث والتفاوض إلى ما بعد الهدوء.": "During a tantrum, use fewer words and less stimulation, stay close and calm, and postpone talking and negotiating until after they calm down.", "سلامة الجميع أولاً: أبعد الأشياء الخطرة وافصل بينهم بهدوء، ولا تضربه ولا تصرخ. إن تكرر الأذى فاطلب مساعدة المدرسة والأخصائي.": "Everyone's safety comes first: move dangerous objects away and separate them calmly, and do not hit or yell. If the harm repeats, ask the school and a specialist for help.", "اجعل الروتين مصوّراً على لوحة بخطوات قصيرة، ودعه يشطب كل خطوة بعد إنجازها.": "Make the routine visual on a board with short steps, and let them cross off each step when done.", "صف الموقف بدقة: متى يحدث، وأين، وماذا يسبقه وماذا يتبعه. ملاحظة هذه التفاصيل لعدة أيام تكشف سبب السلوك وتحدد الحل المناسب.": "Describe the situation precisely: when it happens, where, and what comes before and after. Noting these details for several days reveals the cause and points to the right solution.", "أنذره بمؤقت ثم أرِه ما سيأتي بعد النشاط، وأعطه دوراً في الانتقال (حمل الحقيبة، إطفاء المؤقت).": "Warn them with a timer, then show them what comes after the activity, and give them a role in the transition (carrying the bag, turning off the timer).", "لوحة «أولاً ثم»": "\"First, then\" board", "تقليل الرفض وتوضيح ما سيحدث بعد الإنجاز": "Reducing refusal and clarifying what happens after finishing", "ورقة مقسومة نصفين وصور أو كلمات": "A sheet of paper folded in half, and pictures or words", "5 دقائق إعداد، وتُستخدم يومياً": "5 minutes to prepare, then used daily", "ضع صورة الطلب في «أولاً» وما يحبه في «ثم».": "Put the picture of the request under \"first\" and what they love under \"then.\"", "اعرضها قبل البدء: «أولاً نلبس، ثم نلعب».": "Show it before starting: \"First we get dressed, then we play.\"", "بعد الإنجاز أشِر إلى «ثم» وأعطه ما وعدته به فوراً.": "After they finish, point to \"then\" and give them what you promised right away.", "ركن الهدوء": "Calm corner", "منحه مكاناً آمناً يهدأ فيه بدل الانفعال": "Giving them a safe place to settle instead of acting out", "وسادة وبطانية وكرة ضغط وكتاب": "A pillow, a blanket, a stress ball and a book", "دقيقتان إلى خمس دقائق": "2 to 5 minutes", "جهّز الركن معه وهو هادئ ودعه يختار أغراضه.": "Set up the corner with them while they are calm and let them choose their items.", "علّمه أن يذهب إليه حين يتضايق، وأرِه كيف.": "Teach them to go there when upset, and show them how.", "لا تستخدمه عقاباً، وامدحه حين يستخدمه.": "Do not use it as punishment, and praise them when they use it.", "لوحة النجوم": "Star chart", "تعزيز سلوك مطلوب واحد بوضوح": "Clearly reinforcing one wanted behavior", "ورقة ونجوم لاصقة وقائمة مكافآت يختارها": "Paper, sticker stars and a list of rewards they choose", "تُستخدم يومياً وتُراجع أسبوعياً": "Used daily and reviewed weekly", "اتفق معه على سلوك واحد واضح (مثل: «أُطفئ الجهاز حين ينتهي المؤقت»).": "Agree with them on one clear behavior (for example: \"I turn off the device when the timer ends\").", "ضع نجمة فور تحققه مع مدح محدد.": "Add a star right when it happens, with specific praise.", "عند اكتمال النجوم يختار مكافأة صغيرة، ثم ارفع الشرط تدريجياً.": "When the stars are complete they pick a small reward, then raise the requirement gradually.", "المؤقت البصري": "Visual timer", "تسهيل ترك النشاط والانتقال": "Making it easier to stop an activity and move on", "مؤقت بصري أو ساعة رملية": "A visual timer or an hourglass", "يُستخدم عند كل انتقال": "Used at every transition", "أنذره قبل خمس دقائق ثم دقيقتين ثم دقيقة.": "Warn them five minutes, then two minutes, then one minute before.", "أخبره ماذا سيأتي بعد انتهاء المؤقت.": "Tell them what comes after the timer ends.", "أعطه دور إطفاء المؤقت وامدحه.": "Give them the job of turning off the timer and praise them.", "قصة اجتماعية قصيرة": "Short social story", "تهيئته لموقف يتكرر": "Preparing them for a situation that repeats", "4 إلى 6 جمل قصيرة وصور بسيطة": "4 to 6 short sentences and simple pictures", "دقيقتان قبل الموقف": "2 minutes before the situation", "اكتب بصيغة المتكلم: ماذا سيحدث؟ ماذا أفعل؟ ماذا يحدث بعدها؟": "Write it in the first person: what will happen? What do I do? What happens after?", "اقرأها معه قبل الموقف بقليل.": "Read it with them shortly before the situation.", "امدحه بعد الموقف وراجعا ما نجح.": "Praise them after the situation and review what went well.", "تنفّس البالونة": "Balloon breathing", "تهدئة الجسم عند بداية الانفعال": "Calming the body when feelings begin to build", "لا شيء": "Nothing", "دقيقة واحدة": "One minute", "تخيّل بالونة في بطنك، خذ شهيقاً بطيئاً من الأنف حتى تمتلئ.": "Imagine a balloon in your belly; breathe in slowly through the nose until it fills.", "أخرج الزفير ببطء من الفم كأنك تفرغها.": "Breathe out slowly through the mouth as if you are emptying it.", "كرّرا ذلك ثلاث مرات معاً، وامدح مشاركته.": "Repeat it three times together, and praise their participation.", "لوحة الخيارات": "Choice board", "منحه شعوراً بالتحكم وتقليل المعارضة": "Giving them a sense of control and reducing resistance", "بطاقتان أو ثلاث بصور": "Two or three cards with pictures", "30 ثانية قبل كل طلب": "30 seconds before each request", "اعرض خيارين مقبولين لك.": "Offer two choices that are both fine with you.", "دعه يختار بالإشارة أو الكلمة.": "Let them choose by pointing or saying the word.", "ابدأ فوراً بما اختاره وامدح الاختيار.": "Start right away with what they chose and praise the choice.", "بطاقات التواصل": "Communication cards", "منحه وسيلة بديلة لإيصال حاجته": "Giving them another way to express a need", "بطاقات مصوّرة: أريد، ساعدني، استراحة": "Picture cards: I want, help me, break", "تدريب 5 دقائق يومياً": "5 minutes of practice daily", "علّمه البطاقات في مواقف حقيقية.": "Teach the cards in real situations.", "استجب فوراً لكل بطاقة في البداية.": "Respond right away to every card at first.", "أضف بطاقات جديدة تدريجياً.": "Add new cards gradually.", "مساعد البيت": "Home helper", "تعزيز الانتماء والتعاون": "Strengthening belonging and cooperation", "بطاقة «مساعد اليوم»": "A \"helper of the day\" card", "5 دقائق يومياً": "5 minutes daily", "اختر مهمة بسيطة (توزيع الأطباق، ترتيب الأحذية).": "Pick a simple job (setting out plates, lining up shoes).", "أعلن دوره أمام الأسرة بعبارة إيجابية.": "Announce their role in front of the family with positive words.", "نوّع المهام وارفع المسؤولية تدريجياً.": "Vary the jobs and raise the responsibility gradually.", "لوحة الروتين المصوّر": "Picture routine board", "تنظيم خطوات الصباح أو المساء": "Organizing the steps of morning or evening", "صور الخطوات وشريط لاصق": "Pictures of the steps and tape", "10 دقائق إعداد": "10 minutes to prepare", "صوّر الخطوات بالترتيب (لبس، فطور، حقيبة).": "Take pictures of the steps in order (dressing, breakfast, bag).", "يشطب أو يقلب كل خطوة بعد إنجازها.": "They cross off or flip each step when it is done.", "امدحه عند الانتهاء وامنحه النشاط الذي يحبه.": "Praise them when they finish and give them the activity they love.", "ما ذكرتَه قد يعني خطراً على طفلك نفسه. ابقَ قريباً منه وأبعد ما قد يؤذيه، وتواصل مع المدرسة وطبيب الأطفال أو أخصائي نفسي في أقرب وقت. وإن كان في خطر الآن فاتصل برقم الطوارئ في بلدك.": "What you mentioned may mean a danger to your child themselves. Stay close to them and remove anything that could hurt them, and contact the school and a pediatrician or a psychologist as soon as possible. If they are in danger right now, call the emergency number in your country.", "إن كنتَ تخشى أن طفلك يتعرض لأذى من أحد، فتواصل فوراً مع إدارة المدرسة أو جهة حماية الطفل في بلدك. سلامته أولاً.": "If you fear that your child is being harmed by someone, contact the school administration or the child protection authority in your country right away. Their safety comes first.", "هذا موقف خطر: أبعد الجميع عن الخطر واطلب المساعدة العاجلة. وبعد أن يهدأ الموقف تواصل مع المدرسة والأخصائي.": "This is a dangerous situation: move everyone away from the danger and ask for urgent help. After things calm down, contact the school and a specialist.", "التغيّر المفاجئ والحاد في سلوك الطفل يستحق مراجعة الطبيب وإخبار المدرسة، فقد يكون وراءه سبب صحي أو نفسي.": "A sudden, sharp change in a child's behavior deserves a doctor's visit and telling the school, as there may be a health or psychological cause.", "المشكلة": "Problem", "العمر": "Age", "قبل السلوك": "Before", "السلوك": "Behavior", "بعده": "After", "النتيجة": "Result", "إيقاف التسجيل": "Stop recording", "ابدأ التحدث": "Start speaking", "كتابة": "Type", "تحدّث": "Speak", "اختيار من القائمة": "Choose from list", "طريقة الإجابة:": "Answer mode:", "طريقة الإجابة": "Answer mode", "لم يُسمح بالميكروفون. يمكنك الكتابة أو الاختيار من القائمة": "Microphone permission was not granted. You can type or choose from the list", "تعذّر التحدث الآن، جرّب الكتابة أو الاختيار": "Could not speak right now; try typing or choosing", "ماذا حدث قبل السلوك مباشرة؟": "What happened right before the behavior?", "اختر ما ينطبق (يمكن أكثر من خيار)، أو اكتب بكلماتك.": "Choose what applies (more than one is fine), or write in your own words.", "مثال: كنتُ أحضّر العشاء وطلبتُ منه ترتيب غرفته": "Example: I was making dinner and asked them to tidy their room", "ماذا فعل طفلك بالضبط؟": "What exactly did your child do?", "صف ما رأيتَه وسمعتَه دون تفسير. اختر أو اكتب.": "Describe what you saw and heard without interpreting. Choose or write.", "مثال: صرخ وألقى الكتاب على الأرض": "Example: They screamed and threw the book on the floor", "ماذا فعلتَ أنت بعد السلوك؟ وماذا حدث؟": "What did you do after the behavior? And what happened?", "لا حرج في أي إجابة، فهذا يساعدنا على فهم السلوك فقط.": "No answer is wrong; this only helps us understand the behavior.", "مثال: تركتُه حتى هدأ ثم أعطيته الجهاز": "Example: I left them until they calmed down, then gave them the device", "أخرى": "Other", "اقرأ لي": "Read to me", "رجوع": "Back", "التالي": "Next", "جاهز لمساعدتك": "Ready to help", "إيقاف الصوت": "Stop sound", "وضع التحدث: أقرأ لك كل سؤال، واضغط «ابدأ التحدث» لتجيب بصوتك.": "Speaking mode: I read each question to you, and press \"Start speaking\" to answer by voice.", "وضع التحدث: أقرأ لك كل سؤال. ميكروفون الصفحة غير متاح هنا، فاستخدم ميكروفون لوحة مفاتيح جهازك للإجابة.": "Speaking mode: I read each question to you. The page microphone is not available here, so use your device keyboard's microphone to answer.", "وضع الاختيار: اضغط على الخيارات الجاهزة.": "Choose mode: tap the ready-made options.", "وضع الكتابة: اكتب إجاباتك بكلماتك.": "Typing mode: write your answers in your own words.", "ما الذي يشغلك في سلوك طفلك؟ اختر الأقرب من القائمة.": "What worries you about your child's behavior? Choose the closest one from the list.", "كم عمر طفلك؟ اختر الفئة العمرية.": "How old is your child? Choose the age group.", "هذه خطتك المقترحة. ": "Here is your suggested plan. ", "ما الذي يشغلك في سلوك طفلك؟": "What worries you about your child's behavior?", "اختر الأقرب. يمكنك البدء من جديد في أي وقت.": "Choose the closest. You can start over any time.", "اكتب المشكلة باختصار (كلمات قليلة، دون أسماء)": "Write the problem briefly (a few words, no names)", "مثال: يخاف من الظلام": "Example: is afraid of the dark", "كم عمر طفلك؟": "How old is your child?", "نحتاج الفئة العمرية فقط، دون تاريخ ميلاد.": "We only need the age group, not a date of birth.", "سيظهر كلامك هنا، ويمكنك تعديله": "Your words will appear here, and you can edit them", "أخفينا الأرقام وعناوين البريد، فنحن لا نحتاج بيانات شخصية": "We hid numbers and email addresses because we don't need personal data", "اختيارات": "Options", "ميكروفون الصفحة غير متاح هنا. اضغط على ميكروفون لوحة مفاتيح جهازك وتحدّث في الخانة التالية.": "The page microphone is not available here. Tap your device keyboard's microphone and speak in the box below.", "اضغط على ما ينطبق (يمكن أكثر من خيار).": "Tap what applies (more than one is fine).", "تحدّث بصوتك وسيُكتب كلامك، ويمكنك الاختيار من القائمة أيضاً.": "Speak and your words will be typed, and you can also choose from the list.", "اكتب بكلماتك.": "Write in your own words.", "اختياراتك السابقة محفوظة في هذه الصفحة: ": "Your earlier choices are kept on this page: ", "، ": ", ", "اختر خياراً واحداً على الأقل أو اكتب جملة قصيرة.": "Choose at least one option or write a short sentence.", "عرض النتيجة": "Show the result", "مشكلة أخرى": "Another problem", "خطتك المقترحة": "Your suggested plan", "ما الذي قد يفسّر السلوك؟": "What might explain the behavior?", "وقد تكون هناك وظيفة ثانية: ": "There may also be a second function: ", ". جرّب الخطة أسبوعاً ولاحظ.": ". Try the plan for a week and observe.", "هذا استنتاج مبدئي من إجاباتك وليس تشخيصاً.": "This is a preliminary conclusion from your answers and not a diagnosis.", "العقاب وحده لا يعلّم الطفل البديل المناسب، وقد يزيد السلوك. ركّز على تعليمه الطريقة الصحيحة وتعزيزها.": "Punishment alone does not teach the child the right alternative, and it may increase the behavior. Focus on teaching and reinforcing the right way.", "قبل أن يحدث السلوك": "Before the behavior happens", "ماذا نعلّمه بدلاً منه": "What we teach instead", "كيف نتصرف عند حدوثه": "How we respond when it happens", "ابدأ بهذا اليوم: ": "Start with this today: ", "نصيحة تخص ": "A tip for ", "أنشطة مناسبة للبيت": "Activities suitable for home", "الهدف": "Goal", "الأدوات": "Materials", "المدة": "Time", "رسالة جاهزة لمعلمة الدمج": "A ready message for the inclusion teacher", "انسخها وأرسلها بالوسيلة التي تعتمدها المدرسة. لا تحتوي أي اسم أو رقم.": "Copy it and send it by the method the school uses. It contains no name or number.", "نسخ الرسالة": "Copy message", "متى نطلب مساعدة متخصص؟": "When do we ask for a specialist's help?", "إذا أذى السلوك طفلك أو غيره.": "If the behavior hurts your child or others.", "إذا استمر رغم تجربة الخطة أسبوعين إلى ثلاثة.": "If it continues after trying the plan for two to three weeks.", "إذا تغيّر سلوكه فجأة أو تراجعت مهاراته.": "If their behavior suddenly changes or their skills regress.", "بدأنا من جديد، ومُسحت الإجابات": "We started over, and your answers were cleared", "مشكلة جديدة (مسح الإجابات)": "New problem (clear answers)", "إيه بي سي": "ABC", "إيه بي إيه": "ABA", "أتحدث إليك": "I am speaking to you", "لا يوجد صوت عربي على جهازك، فلن أقرأ بصوت غير عربي. ثبّت صوتاً عربياً من إعدادات النظام أو جرّب متصفحاً آخر": "There is no Arabic voice on your device", "لم يبدأ الصوت. ارفع صوت الجهاز وتأكد من تثبيت صوت عربي": "The sound did not start. Turn up the device volume", "المتصفح منع الصوت. اضغط «اقرأ لي»": "The browser blocked the sound. Tap \"Read to me\"", "النوم": "Sleep", "الطعام": "Eating", "الروتين اليومي": "Daily routine", "الخطوة": "Step", "من": "of"};
+document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ar');
+let lang='ar';const T=s=>(lang==='en'&&typeof s==='string'&&EN_MAP[s])||s;
+const $=s=>document.querySelector(s);
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;
+  if(n==='class')e.className=v;else if(n==='text')e.textContent=T(v);else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);
+  else if(n==='value'||n==='checked'||n==='disabled')e[n]=v;else e.setAttribute(n,v===true?'':(n==='placeholder'||n==='aria-label'||n==='title')?T(v):v)}
+  for(const c of k.flat()){if(c==null||c===false)continue;e.append(c&&c.nodeType?c:document.createTextNode(T(String(c))))}return e};
+let toastT;function toast(m){const t=$('#toast');t.replaceChildren(h('span',{text:m}));clearTimeout(toastT);toastT=setTimeout(()=>t.replaceChildren(),3200)}
+async function copyText(x){try{await navigator.clipboard.writeText(x);toast('تم النسخ')}catch(e){toast('تعذّر النسخ تلقائياً، حدّد النص وانسخه يدوياً')}}
+
+const PROBS=[
+ {id:'sleep',t:'النوم (تأخر النوم أو الاستيقاظ ليلاً)'},
+ {id:'meal',t:'الطعام (رفض أو انتقاء)'},
+ {id:'screen',t:'الشاشات والجوال'},
+ {id:'home',t:'الواجبات والمذاكرة'},
+ {id:'sib',t:'الشجار مع الإخوة'},
+ {id:'public',t:'السلوك في الأماكن العامة والزيارات'},
+ {id:'tantrum',t:'نوبات غضب أو بكاء'},
+ {id:'aggr',t:'ضرب أو رمي أو عض'},
+ {id:'routine',t:'الروتين اليومي (اللبس، الاستحمام، الخروج)'},
+ {id:'trans',t:'صعوبة ترك نشاط يحبه'},
+ {id:'other',t:'أخرى (مشكلة غير مذكورة، أكتبها بنفسي)'}];
+const PNAME=Object.fromEntries(PROBS.map(p=>[p.id,p.t.replace(/\s*\(.*\)/,'')]));
+const AGES=['أقل من 6 سنوات','من 6 إلى 9 سنوات','من 10 إلى 13 سنة','14 سنة فأكثر'];
+const FN={
+ attention:{t:'الحصول على الانتباه',d:'يبدو أن السلوك يساعد طفلك على نيل اهتمامكم أو اهتمام إخوته.'},
+ escape:{t:'الهروب أو تجنّب أمر صعب',d:'يبدو أن السلوك يساعد طفلك على تجنّب طلب أو موقف يشق عليه.'},
+ tangible:{t:'الحصول على شيء أو نشاط',d:'يبدو أن السلوك يساعد طفلك على نيل شيء يريده أو الاستمرار في نشاط يحبه.'},
+ sensory:{t:'حسّية أو تنظيم الانفعال',d:'يبدو أن السلوك يمنح طفلك راحة أو يساعده على تنظيم انفعاله أو حواسه، وقد يتأثر بالتعب أو الضوضاء.'}};
+const PRIOR={sleep:{escape:1,sensory:2,attention:1},meal:{escape:2,sensory:1},screen:{tangible:3},home:{escape:3},sib:{attention:2,tangible:1},
+ public:{tangible:1,sensory:2,escape:1},tantrum:{tangible:2,escape:1},aggr:{escape:1,tangible:1,attention:1},routine:{escape:2},trans:{tangible:2,escape:1},other:{attention:1,escape:1,tangible:1,sensory:1}};
+/* each choice carries the function it points to, so no keyword guessing is needed */
+const AOPT=[
+ ['طلبتُ منه عملاً لا يحبه أو واجباً','escape'],
+ ['طلبتُ منه إيقاف الجوال أو اللعب','tangible'],
+ ['رفضتُ إعطاءه شيئاً يريده','tangible'],
+ ['كنتُ مشغولاً بأخيه أو بعمل آخر','attention'],
+ ['كان المكان مزدحماً أو صاخباً','sensory'],
+ ['كان متعباً أو جائعاً أو ناعساً','sensory'],
+ ['تغيّر الروتين أو حدث أمر جديد','sensory'],
+ ['لا شيء ظاهر قبل السلوك','']];
+const BOPT={
+ sleep:['يرفض الذهاب إلى السرير','يستيقظ ليلاً ويأتي إلينا','يتأخر في النوم لساعات','يبكي عند إطفاء الضوء'],
+ meal:['يرفض الجلوس إلى المائدة','يرفض أنواعاً كثيرة من الطعام','يرمي الطعام','يأكل أصنافاً محدودة فقط'],
+ screen:['يغضب عند إغلاق الجهاز','يطلب الجوال باستمرار','يبكي أو يصرخ عند أخذه منه','يخفي الجهاز'],
+ home:['يرفض بدء الواجب','يترك الواجب بعد دقائق','يبكي أو يغضب من الصعوبة','يضيّع الوقت بأمور أخرى'],
+ sib:['يضرب أخاه','يأخذ أغراض إخوته','يصرخ على إخوته','يغار عند الاهتمام بغيره'],
+ public:['يركض أو يبتعد عني','يبكي أو يصرخ في الأماكن المزدحمة','يطلب أشياء ويصرّ عليها','يرفض الجلوس أو الانتظار'],
+ tantrum:['يبكي بصوت عال','يرمي نفسه على الأرض','يصرخ ويضرب بيديه','تستمر النوبة وقتاً طويلاً'],
+ aggr:['يضرب','يرمي الأغراض','يعض','يدفع الآخرين'],
+ routine:['يرفض لبس ملابسه','يرفض الاستحمام','يتأخر ويماطل','يرفض الخروج من البيت'],
+ other:['يرفض أو يعارض','يبكي أو يغضب','يصرخ','يؤذي نفسه أو غيره','ينسحب ولا يتفاعل'],
+ trans:['يرفض ترك اللعب','يبكي عند انتهاء النشاط','يتشبث بالشيء الذي يحبه','يعود إلى اللعب بعد أن أُنهيه']};
+const COPT=[
+ ['أتراجع وأعطيه ما يريد','tangible'],
+ ['أعفيه مما طلبتُه منه','escape'],
+ ['أنفّذ المهمة بدلاً منه','escape'],
+ ['أنتبه له وأتحدث معه طويلاً','attention'],
+ ['أوبخه أو أرفع صوتي','attention'],
+ ['يضحك الإخوة أو ينتبه الجميع','attention'],
+ ['يهدأ بمفرده بعد قليل','sensory'],
+ ['يستمر ولا يتأثر بما أفعله','sensory'],
+ ['أعاقبه أو أحرمه من شيء','punish']];
+const STRAT={
+ attention:{
+  prevent:['خصّص له 10 دقائق يومياً من الانتباه الكامل (لعب أو حديث) دون جوال.','امدح سلوكه الجيد بكلمات محددة، مثل: «أعجبني أنك انتظرت دورك».'],
+  replace:['علّمه طريقة لطلب انتباهكم: «أحتاجك» أو لمسة خفيفة على الكتف.','عزّز كل مرة يطلب فيها بالطريقة الصحيحة فوراً.'],
+  respond:['إن كان السلوك خفيفاً وغير خطر فقلّل التفاعل معه، واكتفِ بنظرة هادئة.','عُد إليه بانتباه كبير حين يهدأ أو يطلب بالطريقة الصحيحة.'],
+  start:'اليوم: امنحه 10 دقائق انتباه كامل قبل الوقت الذي يكثر فيه السلوك.'},
+ escape:{
+  prevent:['قسّم الطلب إلى خطوات صغيرة وابدأ بخطوة سهلة.','استخدم «أولاً ثم»: أولاً نلبس، ثم نلعب.','أعطه خيارين، مثل القميص الأحمر أو الأزرق.'],
+  replace:['علّمه أن يقول أو يشير: «أحتاج استراحة» أو «ساعدني».','استجب لهذه الطلبات فوراً في البداية.'],
+  respond:['لا تُلغِ الطلب بعد الغضب، بل صغّره وساعده على إكمال جزء منه.','امدح الجزء الذي أنجزه ثم امنحه الاستراحة.'],
+  start:'اليوم: حوّل أكثر طلب يرفضه إلى خطوة صغيرة، وضع بعده شيئاً يحبه («أولاً ثم»).'},
+ tangible:{
+  prevent:['اجعل أوقات الجوال أو اللعب المفضل ثابتة ومكتوبة بجدول بصري.','أنذره بمؤقت قبل انتهاء الوقت بخمس دقائق ثم بدقيقتين.'],
+  replace:['علّمه أن يطلب بكلمة أو بطاقة: «أريد»، «مزيد».','درّبه على الانتظار تدريجياً وامدح انتظاره.'],
+  respond:['لا تعطه الشيء أثناء الصراخ أو البكاء حتى لا يتعلم أنه الطريق للحصول عليه.','أعطه ما يريد فور أن يطلب بالطريقة المتفق عليها.'],
+  start:'اليوم: ضع مؤقتاً مرئياً قبل انتهاء وقت الجوال أو اللعب، وأخبره ماذا سيحدث بعده.'},
+ sensory:{
+  prevent:['وفّر استراحات حركة أو هدوء منتظمة قبل أن يشتد عليه الأمر.','قلّل الضوضاء والازدحام وجهّز مكاناً هادئاً.','تأكد أن نومه وطعامه منتظمان.'],
+  replace:['علّمه أن يطلب: «أحتاج هدوءاً» أو «أحتاج حركة».','وفّر بديلاً آمناً (كرة ضغط، ضمة، وسادة).'],
+  respond:['لا تعاقب سلوكاً يهدئه ما لم يؤذه أو يؤذ غيره.','وجّهه بلطف إلى البديل المتفق عليه.'],
+  start:'اليوم: حدّد ركن هدوء صغيراً بوسادة، وعلّمه أن يذهب إليه حين يتضايق.'}};
+const PTIP={
+ sleep:'ثبّت روتين النوم: حمام، ثم قصة، ثم إطفاء الضوء في الوقت نفسه كل يوم، وأوقف الشاشات قبله بساعة.',
+ meal:'قدّم طعاماً جديداً بكمية صغيرة بجانب طعام يحبه، ولا تضغط ولا ترشِ. التعوّد قد يحتاج عدة محاولات.',
+ screen:'اتفقوا في العائلة على أوقات الشاشة وتوقيتها، واجعل نهايتها مرتبطة بنشاط ممتع بعدها.',
+ home:'اجعل الواجب في وقت ومكان ثابتين، ووزّعه على فترات قصيرة (10 إلى 15 دقيقة) مع استراحة.',
+ sib:'امدح التعاون بين الإخوة أمامهم، وخصّص لكل طفل وقتاً خاصاً معك، وعلّم الدور والانتظار.',
+ public:'قبل الخروج اشرح له ما سيحدث وما هو متوقع منه بصور أو جمل قصيرة، وخذ معه شيئاً يشغله.',
+ tantrum:'أثناء النوبة قلّل الكلام والمثيرات وابقَ قريباً وهادئاً، وأجّل الحديث والتفاوض إلى ما بعد الهدوء.',
+ aggr:'سلامة الجميع أولاً: أبعد الأشياء الخطرة وافصل بينهم بهدوء، ولا تضربه ولا تصرخ. إن تكرر الأذى فاطلب مساعدة المدرسة والأخصائي.',
+ routine:'اجعل الروتين مصوّراً على لوحة بخطوات قصيرة، ودعه يشطب كل خطوة بعد إنجازها.',
+ other:'صف الموقف بدقة: متى يحدث، وأين، وماذا يسبقه وماذا يتبعه. ملاحظة هذه التفاصيل لعدة أيام تكشف سبب السلوك وتحدد الحل المناسب.',
+ trans:'أنذره بمؤقت ثم أرِه ما سيأتي بعد النشاط، وأعطه دوراً في الانتقال (حمل الحقيبة، إطفاء المؤقت).'};
+const ACT={
+ firstthen:{n:'لوحة «أولاً ثم»',g:'تقليل الرفض وتوضيح ما سيحدث بعد الإنجاز',m:'ورقة مقسومة نصفين وصور أو كلمات',d:'5 دقائق إعداد، وتُستخدم يومياً',s:['ضع صورة الطلب في «أولاً» وما يحبه في «ثم».','اعرضها قبل البدء: «أولاً نلبس، ثم نلعب».','بعد الإنجاز أشِر إلى «ثم» وأعطه ما وعدته به فوراً.']},
+ calm:{n:'ركن الهدوء',g:'منحه مكاناً آمناً يهدأ فيه بدل الانفعال',m:'وسادة وبطانية وكرة ضغط وكتاب',d:'دقيقتان إلى خمس دقائق',s:['جهّز الركن معه وهو هادئ ودعه يختار أغراضه.','علّمه أن يذهب إليه حين يتضايق، وأرِه كيف.','لا تستخدمه عقاباً، وامدحه حين يستخدمه.']},
+ tokens:{n:'لوحة النجوم',g:'تعزيز سلوك مطلوب واحد بوضوح',m:'ورقة ونجوم لاصقة وقائمة مكافآت يختارها',d:'تُستخدم يومياً وتُراجع أسبوعياً',s:['اتفق معه على سلوك واحد واضح (مثل: «أُطفئ الجهاز حين ينتهي المؤقت»).','ضع نجمة فور تحققه مع مدح محدد.','عند اكتمال النجوم يختار مكافأة صغيرة، ثم ارفع الشرط تدريجياً.']},
+ timer:{n:'المؤقت البصري',g:'تسهيل ترك النشاط والانتقال',m:'مؤقت بصري أو ساعة رملية',d:'يُستخدم عند كل انتقال',s:['أنذره قبل خمس دقائق ثم دقيقتين ثم دقيقة.','أخبره ماذا سيأتي بعد انتهاء المؤقت.','أعطه دور إطفاء المؤقت وامدحه.']},
+ social:{n:'قصة اجتماعية قصيرة',g:'تهيئته لموقف يتكرر',m:'4 إلى 6 جمل قصيرة وصور بسيطة',d:'دقيقتان قبل الموقف',s:['اكتب بصيغة المتكلم: ماذا سيحدث؟ ماذا أفعل؟ ماذا يحدث بعدها؟','اقرأها معه قبل الموقف بقليل.','امدحه بعد الموقف وراجعا ما نجح.']},
+ breathing:{n:'تنفّس البالونة',g:'تهدئة الجسم عند بداية الانفعال',m:'لا شيء',d:'دقيقة واحدة',s:['تخيّل بالونة في بطنك، خذ شهيقاً بطيئاً من الأنف حتى تمتلئ.','أخرج الزفير ببطء من الفم كأنك تفرغها.','كرّرا ذلك ثلاث مرات معاً، وامدح مشاركته.']},
+ choice:{n:'لوحة الخيارات',g:'منحه شعوراً بالتحكم وتقليل المعارضة',m:'بطاقتان أو ثلاث بصور',d:'30 ثانية قبل كل طلب',s:['اعرض خيارين مقبولين لك.','دعه يختار بالإشارة أو الكلمة.','ابدأ فوراً بما اختاره وامدح الاختيار.']},
+ comm:{n:'بطاقات التواصل',g:'منحه وسيلة بديلة لإيصال حاجته',m:'بطاقات مصوّرة: أريد، ساعدني، استراحة',d:'تدريب 5 دقائق يومياً',s:['علّمه البطاقات في مواقف حقيقية.','استجب فوراً لكل بطاقة في البداية.','أضف بطاقات جديدة تدريجياً.']},
+ helper:{n:'مساعد البيت',g:'تعزيز الانتماء والتعاون',m:'بطاقة «مساعد اليوم»',d:'5 دقائق يومياً',s:['اختر مهمة بسيطة (توزيع الأطباق، ترتيب الأحذية).','أعلن دوره أمام الأسرة بعبارة إيجابية.','نوّع المهام وارفع المسؤولية تدريجياً.']},
+ routine:{n:'لوحة الروتين المصوّر',g:'تنظيم خطوات الصباح أو المساء',m:'صور الخطوات وشريط لاصق',d:'10 دقائق إعداد',s:['صوّر الخطوات بالترتيب (لبس، فطور، حقيبة).','يشطب أو يقلب كل خطوة بعد إنجازها.','امدحه عند الانتهاء وامنحه النشاط الذي يحبه.']}};
+const AMAP={sleep:['routine','calm','social'],meal:['firstthen','choice','tokens'],screen:['timer','firstthen','tokens'],home:['firstthen','tokens','choice'],
+ sib:['helper','social','tokens'],public:['social','timer','comm'],tantrum:['breathing','calm','comm'],aggr:['breathing','calm','social'],routine:['routine','firstthen','tokens'],trans:['timer','firstthen','social'],other:['firstthen','calm','tokens']};
+const SAFETY=[
+ {re:/(يؤذي نفسه|يجرح نفسه|يضرب رأسه|يعض نفسه|انتحار|ينتحر|يتمنى الموت|يريد أن يموت)/,t:'ما ذكرتَه قد يعني خطراً على طفلك نفسه. ابقَ قريباً منه وأبعد ما قد يؤذيه، وتواصل مع المدرسة وطبيب الأطفال أو أخصائي نفسي في أقرب وقت. وإن كان في خطر الآن فاتصل برقم الطوارئ في بلدك.'},
+ {re:/(يضربه (أبوه|والده|أحد)|كدمات|آثار ضرب|تحرش|اعتداء|يتعرض لأذى)/,t:'إن كنتَ تخشى أن طفلك يتعرض لأذى من أحد، فتواصل فوراً مع إدارة المدرسة أو جهة حماية الطفل في بلدك. سلامته أولاً.'},
+ {re:/(سكين|سلاح|يخنق|يحرق|يهدد بالقتل)/,t:'هذا موقف خطر: أبعد الجميع عن الخطر واطلب المساعدة العاجلة. وبعد أن يهدأ الموقف تواصل مع المدرسة والأخصائي.'},
+ {re:/(تغيّر مفاجئ|تغير مفاجئ|تراجع مفاجئ|فجأة أصبح)/,t:'التغيّر المفاجئ والحاد في سلوك الطفل يستحق مراجعة الطبيب وإخبار المدرسة، فقد يكون وراءه سبب صحي أو نفسي.'}];
+const scan=x=>SAFETY.filter(s=>s.re.test(x)).map(s=>s.t);
+/* personal data is masked as it is typed in: long digit runs (phones, IDs) and e-mail addresses */
+const maskPII=x=>x.replace(/[\d٠-٩]{6,}/g,'—').replace(/\S+@\S+/g,'—');
+/* ---------- expansion: more problems, activities and strategies for the family page (Arabic + English) ---------- */
+(function(){
+const P=(a,e)=>{EN_MAP[a]=e;return a};
+const NEWP=[
+ ['refuse',['العناد ورفض الأوامر والتعليمات','Stubbornness and refusing instructions'],['العناد ورفض الأوامر','Stubbornness and refusing instructions'],{escape:3,attention:1},
+  [['يقول «لا» لكل شيء','Says "no" to everything'],['يتجاهل ما أقوله له','Ignores what I tell him or her'],['يفعل عكس ما أطلبه','Does the opposite of what I ask'],['يجادل ويعاند كثيراً','Argues and resists a lot']],
+  ['لا تكرر الأمر كثيراً؛ قل التعليمة مرة واحدة بوضوح وبجملة قصيرة، ثم انتظر بهدوء وساعده على البدء، وامدح أي بداية.','Say the instruction once, clearly and briefly, then wait calmly, help them start, and praise any start.'],
+  ['firstthen','choice','clear']],
+ ['school',['رفض الذهاب إلى المدرسة صباحاً','Refusing to go to school in the morning'],['رفض الذهاب إلى المدرسة','Refusing to go to school'],{escape:3,sensory:1},
+  [['يبكي أو يتشبث بي عند الخروج','Cries or clings to me at the door'],['يشتكي من ألم في بطنه أو رأسه صباحاً','Complains of a stomach or head ache in the morning'],['يتأخر في الاستعداد عمداً','Deliberately dawdles getting ready'],['يرفض ركوب الحافلة أو دخول المدرسة','Refuses the bus or to go in']],
+  ['جهّز الحقيبة والملابس في الليلة السابقة، وثبّت وداعاً قصيراً بعبارة واحدة ثم المغادرة. تواصل مع المعلمة لمعرفة ما يصعب عليه، وإن استمر الألم الجسدي فاعرضه على الطبيب.','Prepare the bag and clothes the night before and keep goodbyes short with one phrase, then leave. Talk with the teacher about what is hard for them, and see a doctor if physical complaints continue.'],
+  ['goodbye','routine','feelings']],
+ ['toilet',['صعوبة التدريب على الحمام أو الحوادث','Trouble with toileting or accidents'],['صعوبة التدريب على الحمام','Trouble with toileting'],{escape:1,sensory:1,attention:1},
+  [['يتبول أو يتبرز في ملابسه','Wets or soils his or her clothes'],['يرفض الجلوس على المرحاض','Refuses to sit on the toilet'],['لا يخبرني أنه يريد الحمام','Does not tell me when they need to go'],['يخاف من الحمام أو صوت السيفون','Is afraid of the bathroom or the flush']],
+  ['ثبّت أوقاتاً للجلوس (بعد الأكل وقبل النوم) لدقائق قليلة، وامدح المحاولة حتى لو لم ينجح. عند الحوادث لا توبخه ولا تُحرجه، ونظّفه بهدوء. إن تكررت الحوادث بعد سن التدريب فاسأل الطبيب.','Set regular sit times (after meals and before bed) for a few minutes and praise trying, even without success. After accidents do not scold or shame; clean up calmly. If accidents continue beyond the usual age, ask the doctor.'],
+  ['toiletsched','social','tokens']],
+ ['speech',['يصرخ أو يشير بدل أن يطلب بالكلام','Screams or points instead of asking'],['الصراخ أو الإشارة بدل الطلب','Screaming or pointing instead of asking'],{tangible:2,escape:1,attention:1},
+  [['يصرخ حتى أفهم ما يريد','Screams until I understand what they want'],['يسحبني من يدي نحو الشيء','Pulls me by the hand to the thing'],['يبكي لأني لم أفهمه','Cries because I did not understand'],['يشير ويصرّ دون كلمات','Points and insists with no words']],
+  ['سمِّ له ما يشير إليه قبل أن تعطيه («ماء؟ قل: ماء»)، وعلّمه كلمة أو صورة أو إشارة لكل شيء يطلبه كثيراً، واستجب فوراً لأي محاولة. وإن كان تأخر الكلام ملحوظاً فاستشر أخصائي التخاطب.','Name what they point at before giving it ("water? say: water"), teach a word, picture or sign for what they ask for most, and respond right away to any attempt. If speech delay is noticeable, consult a speech therapist.'],
+  ['comm','firstthen','choice']],
+ ['selfinj',['إيذاء النفس (ضرب الرأس، عض اليد)','Hurting themselves (head hitting, biting hand)'],['إيذاء النفس','Hurting themselves'],{sensory:2,escape:2,attention:1},
+  [['يضرب رأسه','Hits their head'],['يعض يده','Bites their hand'],['يخدش جلده','Scratches their skin'],['يضرب جسمه بالجدار','Hits their body against the wall']],
+  ['سلامته أولاً: ضع يدك أو وسادة بين رأسه وما يضربه بهدوء ولا تصرخ. لا تتجاهل هذا السلوك؛ أخبر المدرسة وطبيب الأطفال أو أخصائياً نفسياً في أقرب وقت، فقد يكون وراءه ألم أو ضيق شديد.','Safety first: calmly place your hand or a pillow between the head and what it hits, and do not shout. Do not ignore it; tell the school and a pediatrician or psychologist soon, since pain or severe distress may be behind it.'],
+  ['comm','calm','fidget']],
+ ['hyper',['فرط الحركة والاندفاع في البيت','High activity and impulsivity at home'],['فرط الحركة والاندفاع','High activity and impulsivity'],{sensory:2,escape:1,attention:1},
+  [['لا يجلس دقيقة واحدة','Cannot sit still for a minute'],['يقاطع الحديث ويجيب قبل انتهاء السؤال','Interrupts and answers before the question ends'],['يتسلق ويقفز على الأثاث','Climbs and jumps on furniture'],['يتصرف دون تفكير ويتعرض للخطر','Acts without thinking and gets into danger']],
+  ['أعطه فرصاً يومية للحركة (ركض، قفز، لعب خارجي) قبل الجلوس للواجب، وقسّم المهام لفترات قصيرة. وإن لاحظت أن الأمر يتكرر في كل مكان فاعرضه على مختص للتقييم.','Give daily chances to move (running, jumping, outdoor play) before sitting for homework, and split tasks into short blocks. If it happens everywhere, have a specialist assess it.'],
+  ['fidget','tokens','timer']],
+ ['chores',['رفض الأعمال المنزلية وترتيب الغرفة','Refusing chores and tidying the room'],['رفض الأعمال المنزلية','Refusing chores'],{escape:3,attention:1},
+  [['يرفض ترتيب غرفته','Refuses to tidy their room'],['يبدأ ثم يترك العمل','Starts then abandons the task'],['يشتكي من التعب أو الصعوبة','Complains of being tired or that it is hard'],['ينتظر أن يفعلها غيره','Waits for someone else to do it']],
+  ['اختر مهمة صغيرة واحدة واضحة (مثل: ضع الملابس في السلة)، وصوّر خطواتها، وابدأ معه ثم قلّل مساعدتك تدريجياً. امدح الإنجاز وليس الكمال.','Pick one small clear task (for example, put clothes in the basket), photograph the steps, start together and reduce help gradually. Praise effort, not perfection.'],
+  ['helper','firstthen','tokens']],
+ ['fear',['الخوف والتعلق الزائد بالأسرة','Fear and excessive clinging'],['الخوف والتعلق الزائد','Fear and clinging'],{escape:2,sensory:1,attention:1},
+  [['يخاف من الظلام أو الأماكن الجديدة','Afraid of the dark or new places'],['يتبعني في كل مكان','Follows me everywhere'],['يبكي إن غبت عن نظره','Cries when I am out of sight'],['يرفض النوم وحده','Refuses to sleep alone']],
+  ['لا تسخر من خوفه ولا تجبره دفعة واحدة. عرّضه تدريجياً وبخطوات صغيرة مع مدح شجاعته، وأعطه جملة طمأنة ثابتة. وإن اشتد الخوف أو أثّر على حياته اليومية فاستشر أخصائياً نفسياً.','Do not mock fear or force it all at once. Expose gradually in small steps with praise for bravery, and use a steady reassurance phrase. If fear is strong or affects daily life, consult a psychologist.'],
+  ['feelings','goodbye','calm']],
+ ['social',['صعوبة اللعب مع الأطفال وتكوين صداقات','Difficulty playing and making friends'],['صعوبة اللعب مع الأطفال','Difficulty playing with children'],{attention:2,tangible:1,sensory:1},
+  [['لا ينتظر دوره في اللعب','Does not wait for a turn'],['يأخذ الألعاب من الأطفال','Takes toys from other children'],['يقف جانباً ولا يشارك','Stands aside and does not join'],['يغضب إذا خسر أو لم يُسمع له','Gets angry if they lose or are not heard']],
+  ['رتّب موعد لعب قصيراً (30 إلى 45 دقيقة) مع طفل واحد في البيت أولاً وبنشاط يحبه. قبل اللعب ذكّره بالقواعد (الدور والمشاركة)، وامدح كل مرة ينتظر أو يشارك.','Arrange a short playdate (30 to 45 minutes) with one child at home first, around an activity they like. Before play, remind them of rules (turns, sharing) and praise each time they wait or share.'],
+  ['turns','social','tokens']],
+ ['words',['ألفاظ غير مناسبة أو كلام جارح','Inappropriate words or hurtful speech'],['ألفاظ غير مناسبة','Inappropriate words'],{attention:3,tangible:1},
+  [['يردد كلمات سيئة سمعها','Repeats bad words they heard'],['يشتم أو ينادي بألقاب جارحة','Swears or uses hurtful names'],['يقول كلمات مسيئة ليضحكنا أو ليغضبنا','Says offensive words to make us laugh or upset us'],['يصرخ بعبارات جارحة عند الغضب','Shouts hurtful phrases when angry']],
+  ['لا تضحك ولا تنفعل أمامه؛ قل بهدوء: «هذه كلمة لا نقولها، قل بدلها...» وأعطه البديل (أنا غاضب، أحتاج وقتاً). امدح كل مرة يستخدم كلاماً لطيفاً، وراجع ما يسمعه من الشاشات والأصدقاء.','Do not laugh or react strongly; say calmly, "we do not say that word; say this instead..." and give a replacement (I am angry, I need time). Praise each kind phrase and check what they hear on screens and from friends.'],
+  ['words','feelings','tokens']],
+ ['takes',['أخذ أغراض الآخرين دون إذن','Taking others\' belongings without asking'],['أخذ أغراض الآخرين','Taking others\' belongings'],{tangible:3,attention:1},
+  [['يأخذ أغراض إخوته أو أصدقائه','Takes siblings\' or friends\' things'],['يخبئ أشياء ليست له','Hides things that are not theirs'],['يأخذ نقوداً أو حلوى دون إذن','Takes money or sweets without asking'],['يرفض إعادة ما أخذه','Refuses to give back what they took']],
+  ['لا تصفه بـ«سارق»؛ اسأله بهدوء وأعد الشيء لصاحبه معه، وعلّمه جملة «هل أستطيع أن آخذ هذا؟». وفّر له طرقاً مقبولة للحصول على ما يريده (طلب أو ادخار أو مكافأة).','Do not call them a "thief"; ask calmly and return the item with them, and teach the phrase "may I take this?" Offer acceptable ways to get what they want (asking, saving or earning).'],
+  ['ownership','social','tokens']],
+ ['sensit',['حساسية من الأصوات أو الملابس أو الملمس','Sensitivity to sounds, clothes or textures'],['الحساسية من الأصوات والملمس','Sensitivity to sounds and textures'],{sensory:3,escape:1},
+  [['يغطي أذنيه عند الأصوات العالية','Covers ears at loud sounds'],['يرفض لبس ملابس معينة أو الملصقات','Refuses certain clothes or labels'],['ينزعج من لمس معين','Dislikes certain touch'],['يبكي من الضوء أو الازدحام','Cries at bright light or crowds']],
+  ['سجّل ما يزعجه بالتحديد وجنّبه ما أمكن (قص الملصقات، ملابس قطنية ناعمة، سماعات عازلة). عرّضه تدريجياً وبقدر ما يتحمله، واستشر أخصائي العلاج الوظيفي إذا أثّر ذلك على حياته اليومية.','Note exactly what bothers them and avoid it where possible (cut labels, soft cotton clothes, noise-cancelling headphones). Introduce gradually at a level they can tolerate, and consult an occupational therapist if it affects daily life.'],
+  ['quiet','fidget','calm']]
+];
+const oi=PROBS.findIndex(p=>p.id==='other');
+PROBS.splice(oi,0,...NEWP.map(p=>({id:p[0],t:P(p[1][0],p[1][1])})));
+NEWP.forEach(p=>{PNAME[p[0]]=P(p[2][0],p[2][1]);PRIOR[p[0]]=p[3];BOPT[p[0]]=p[4].map(x=>P(x[0],x[1]));PTIP[p[0]]=P(p[5][0],p[5][1]);AMAP[p[0]]=p[6]});
+
+const A=(k,n,g,m,d,s)=>{ACT[k]={n:P(n[0],n[1]),g:P(g[0],g[1]),m:P(m[0],m[1]),d:P(d[0],d[1]),s:s.map(x=>P(x[0],x[1]))}};
+A('clear',['تعليمة واحدة واضحة','One clear instruction'],['زيادة التعاون وتقليل الجدال','Increase cooperation and reduce arguing'],['لا شيء','Nothing needed'],['تُستخدم عند كل طلب','Used with every request'],
+ [['اقترب منه وانظر إلى عينيه وقل التعليمة بجملة قصيرة (ضع الحذاء).','Get close, make eye contact and say a short instruction (put on your shoes).'],['انتظر 5 إلى 10 ثوانٍ دون تكرار أو صراخ.','Wait 5 to 10 seconds with no repeating or shouting.'],['ساعده بإشارة أو بخطوة أولى ثم امدح فور البدء.','Help with a gesture or first step, then praise right away.']]);
+A('goodbye',['روتين وداع قصير','A short goodbye routine'],['تخفيف القلق عند الانفصال أو الذهاب إلى المدرسة','Ease worry when separating or going to school'],['صورة صغيرة للأسرة، بطاقة «سأعود بعد...»','A small family photo, a "I will be back after..." card'],['دقيقتان صباحاً','Two minutes each morning'],
+ [['اتفقا على وداع ثابت: عبارة وحضن ثم تغادر دون تأخير.','Agree on a fixed goodbye: a phrase and a hug, then leave without delay.'],['أرِه متى ستعود بصورة أو ساعة («بعد الفسحة»).','Show when you will return with a picture or clock ("after break").'],['امدح شجاعته عند اللقاء وتحدثا عن أجمل ما حدث.','Praise their bravery at pickup and talk about the best part of the day.']]);
+A('feelings',['بطاقات المشاعر','Feelings cards'],['تسمية الشعور وطلب المساعدة قبل الانفعال','Naming feelings and asking for help before upset'],['4 وجوه مصوّرة: سعيد، حزين، غاضب، خائف','4 face pictures: happy, sad, angry, scared'],['3 دقائق يومياً','3 minutes a day'],
+ [['اطلب منه كل مساء أن يشير إلى شعوره اليوم.','Each evening ask them to point to how they felt today.'],['سمِّ الشعور بكلمات بسيطة («أنت غاضب لأن اللعبة أُخذت»).','Name the feeling in simple words ("you are angry because the toy was taken").'],['اتفقا على حل لكل شعور (تنفس، ضمة، ركن الهدوء).','Agree on a coping step for each feeling (breathing, hug, calm corner).']]);
+A('turns',['لعبة الدور والانتظار','Turns and waiting game'],['تعليم الانتظار والمشاركة','Teach waiting and sharing'],['لعبة بسيطة، مؤقت، بطاقتا «دوري» و«دورك»','A simple game, a timer, "my turn" and "your turn" cards'],['10 دقائق ثلاث مرات أسبوعياً','10 minutes three times a week'],
+ [['العبا بدور واحد قصير جداً وناديا الأدوار بصوت واضح.','Play with a very short turn and call each turn out loud.'],['ارفع بطاقة «دورك» وامدح انتظاره فوراً.','Hold up the "your turn" card and praise waiting at once.'],['زد مدة الانتظار تدريجياً وأضف لاعباً ثانياً.','Slowly lengthen waiting and add a second player.']]);
+A('fidget',['صندوق الحركة والتنظيم','A movement and calming box'],['منح الجسم حركة أو ضغطاً بطريقة مقبولة','Give the body movement or pressure in an acceptable way'],['كرة ضغط، وسادة، حبل قفز، أشياء ناعمة','Stress ball, pillow, jump rope, soft items'],['5 دقائق قبل المهام أو عند الحاجة','5 minutes before tasks or when needed'],
+ [['اتفقا على أدوات الصندوق وضعاها في مكان ثابت.','Agree on the items and keep the box in a fixed place.'],['قبل الواجب أو الجلوس يقوم بحركات (قفز، دفع الجدار) لدقائق.','Before homework or sitting, do movements (jumps, wall push) for a few minutes.'],['امدحه حين يختار أداة بدل السلوك المزعج.','Praise them when they choose a tool instead of the troubling behavior.']]);
+A('ownership',['صندوق «لي» و«لك»','"Mine" and "yours" boxes'],['تعليم الفرق بين ما يملكه وما يخص غيره','Teach the difference between what is theirs and what belongs to others'],['صندوقان ببطاقتين وأسماء','Two boxes with labels and names'],['5 دقائق يومياً','5 minutes a day'],
+ [['ضع اسمه على أغراضه واسم كل فرد على أغراضه.','Put their name on their things and each person\'s name on theirs.'],['درّبه على سؤال «هل أستطيع أخذها؟» قبل أن يأخذ.','Teach them to ask "may I take it?" before taking.'],['امدح السؤال والإعادة، وأعطه بدائل يستعيرها بإذن.','Praise asking and returning, and offer things to borrow with permission.']]);
+A('quiet',['تقليل الضوضاء والمثيرات','Reduce noise and triggers'],['خفض الانزعاج الحسي وتهيئته مسبقاً','Lower sensory discomfort and prepare ahead'],['سماعات عازلة، ملابس ناعمة، ركن هادئ','Noise-cancelling headphones, soft clothes, a quiet corner'],['تعديل مرة واحدة ثم متابعة','One-time change, then follow up'],
+ [['اعرف ما يزعجه بالتحديد (صوت، ملمس، إضاءة) وسجّله.','Identify exactly what bothers them (sound, texture, light) and note it.'],['أخبره مسبقاً بما سيحدث وأعطه سماعات أو بديلاً مريحاً.','Tell them beforehand what will happen and offer headphones or a comfortable alternative.'],['عرّضه للمثير تدريجياً وبقدر ما يتحمله مع مدح.','Introduce the trigger gradually, at a level they can handle, with praise.']]);
+A('words',['الكلمة البديلة','The replacement words'],['استبدال الألفاظ الجارحة بعبارات مناسبة','Replace hurtful words with suitable phrases'],['بطاقتان: «لا نقول» و«نقول»','Two cards: "we do not say" and "we say"'],['دقيقتان عند الحاجة','Two minutes when needed'],
+ [['اتفقا في وقت هادئ على كلمات بديلة («أنا غاضب»، «ابتعد قليلاً»).','At a calm time agree on replacement phrases ("I am angry", "give me space").'],['حين يقول كلمة سيئة ذكّره بالبديل دون إطالة أو انفعال.','When a bad word appears, remind them of the replacement briefly and calmly.'],['امدح كل مرة يستخدم البديل وزد التعزيز تدريجياً.','Praise every use of the replacement and thin the reinforcement over time.']]);
+A('toiletsched',['جدول الحمام المصوّر','Picture toilet schedule'],['تنظيم أوقات الحمام وتعليم الخطوات','Organise toilet times and teach the steps'],['جدول بأوقات ثابتة وصور خطوات الحمام','A schedule with fixed times and step pictures'],['يومياً','Daily'],
+ [['حدّدا أوقاتاً ثابتة (بعد الفطور وقبل الخروج وقبل النوم) وصوّرا الخطوات.','Set fixed times (after breakfast, before going out, before bed) and photograph the steps.'],['رافقه في البداية وقلّل مساعدتك تدريجياً.','Go with them at first and gradually reduce help.'],['امدح كل خطوة ولا توبخ عند الحوادث.','Praise every step and do not scold after accidents.']]);
+
+/* one more idea per strategy block */
+const pushP=(f,k,a,e)=>STRAT[f][k].push(P(a,e));
+pushP('attention','prevent','سجّل أوقات السلوك لتعرف متى يحتاج انتباهاً أكثر وامنحه مسبقاً.','Note when the behavior appears to learn when they need more attention, and give it in advance.');
+pushP('attention','replace','علّمه جملة قصيرة مثل «شاهدني» حين يريد أن تنظروا إليه.','Teach a short phrase such as "watch me" for when they want you to look.');
+pushP('attention','respond','اتفقوا جميعاً في الأسرة على الاستجابة نفسها حتى لا يتشتت التعلم.','Agree as a family on the same response so learning is not confused.');
+pushP('escape','prevent','ابدأ بمهمة سهلة يتقنها ثم الصعبة (سهل، سهل، صعب).','Start with an easy task they master, then the hard one (easy, easy, hard).');
+pushP('escape','replace','علّمه أن يقول «ممكن بعد قليل؟» كوسيلة مقبولة للتأجيل.','Teach them to say "maybe in a little while?" as an acceptable way to delay.');
+pushP('escape','respond','أعطه لحظة هدوء قصيرة ثم أعد الطلب بصيغة أبسط.','Give a short calm moment, then repeat the request in a simpler way.');
+pushP('tangible','prevent','اجعل الشيء المحبوب مكافأة بعد إنجاز واضح وليس متاحاً دائماً.','Make the favorite item a reward after a clear achievement rather than always available.');
+pushP('tangible','replace','درّبه على عبارة «أستطيع أن أنتظر» وعلى نشاط يشغله أثناء الانتظار.','Practice the phrase "I can wait" and an activity to fill the wait.');
+pushP('tangible','respond','حافظوا في البيت كله على قاعدة واحدة للطلب والانتظار.','Keep one rule for asking and waiting across the whole household.');
+pushP('sensory','prevent','اجعل في يومه وقتاً ثابتاً للحركة أو اللعب الحر.','Build fixed time for movement or free play into the day.');
+pushP('sensory','replace','درّبه على تنفس بطيء أو ضغط اليدين حين يشعر بالانزعاج.','Practice slow breathing or pressing hands together when upset.');
+pushP('sensory','respond','لاحظ ما سبق السلوك (صوت، تعب، جوع) وسجّله لمساعدة الأخصائي.','Note what came before (noise, tiredness, hunger) to help the specialist.');
+})();
+/* Supabase connection (public anon key only; every write goes through narrow RPC functions) */
+const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co';
+const SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
+const SRC='parent';
+async function rpc(name,args){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  if(!r.ok)throw new Error('rpc '+name+' '+r.status);
+  const t=await r.text();return t?JSON.parse(t):null}
+const logEv=e=>{rpc('log_event',{p_source:SRC,p_event:e}).catch(()=>{})};
+const L=(ar,en)=>lang==='en'?en:ar;
+const STATUS_LBL={new:['جديدة','New'],follow:['قيد المتابعة','Being followed'],improved:['تحسّن','Improving'],closed:['مغلقة','Closed']};
+function sendBlock(f){
+  const box=h('div',{class:'blk'});
+  const code=h('input',{class:'inp',maxlength:'20',placeholder:L('رمز الطالب (اختياري، لا تكتب الاسم)','Student code (optional, do not write the name)'),'aria-label':L('رمز الطالب','Student code')});
+  const contact=h('input',{class:'inp',maxlength:'120',placeholder:L('وسيلة تواصل (اختياري)','Contact method (optional)'),'aria-label':L('وسيلة تواصل','Contact method')});
+  const nm=h('input',{class:'inp',maxlength:'60',placeholder:L('اسم الطالب والصف (اختياري، بموافقتك أدناه)','Student name and grade (optional, only with your consent below)'),'aria-label':L('اسم الطالب والصف','Student name and grade')});
+  const nchk=h('input',{type:'checkbox',id:'ncons'});
+  const chk=h('input',{type:'checkbox',id:'cons'});
+  const msg=h('p',{class:'muted small',role:'status'});
+  const btn=h('button',{class:'btn',type:'button',disabled:true},L('أرسل حالتي إلى معلمة الدمج','Send my case to the inclusion teacher'));
+  chk.addEventListener('change',()=>{btn.disabled=!chk.checked});
+  btn.addEventListener('click',async()=>{
+    btn.disabled=true;msg.textContent=L('جارٍ الإرسال...','Sending...');
+    try{
+      const sel=k=>[...st.sel[k]].filter(x=>x!=='أخرى');
+      const c=await rpc('create_case',{p_source:'parent',p_student_code:code.value.trim(),p_grade:st.age||'',p_problem:pname(),p_fn:FN[f.top].t,
+        p_answers:{age:st.age,A:sel('A'),B:sel('B'),C:sel('C'),txt:st.txt},p_plan:{top:f.top,second:f.second},p_contact:contact.value.trim(),p_consent:true,p_student_name:(nchk.checked?nm.value.trim():''),p_name_consent:!!(nchk.checked&&nm.value.trim())});
+      logEv('send');
+      box.replaceChildren(h('h3',{text:L('وصلت حالتك إلى معلمة الدمج','Your case reached the inclusion teacher')}),
+        h('p',{text:L('احتفظ برمز المتابعة التالي. به تعرف حالة طلبك وتطّلع على ردّ المعلمة وتكتب لها.','Keep this tracking code. With it you can see the status, read the teacher\'s reply and write to her.')}),
+        h('div',{class:'out',style:'font-size:1.4rem;text-align:center;letter-spacing:.2em',text:c}),
+        h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>copyText(c)},L('نسخ الرمز','Copy code'))))
+    }catch(e){msg.textContent=L('تعذّر الإرسال الآن، حاول لاحقاً أو انسخ الرسالة الجاهزة أعلاه.','Could not send now. Try later or copy the ready message above.');btn.disabled=!chk.checked}});
+  box.append(h('h3',{text:L('أرسل حالتك للمتابعة مع المعلمة','Send your case for follow-up with the teacher')}),
+    h('p',{class:'muted small',text:L('اختياري. تصل إجاباتك وخطتك إلى معلمة التعليم الدامج أ/ مي صبحي لتتابع معك الحل. الاسم اختياري ولا يُحفظ إلا بموافقتك الصريحة أدناه.','Optional. Your answers and plan go to the inclusion teacher, Ms. Mai Sobhy, so she can follow up with you. The name is optional and saved only with your explicit consent below.')}),
+    code,contact,nm,
+    h('label',{class:'opt',style:'margin-top:10px'},nchk,h('span',{text:L('أوافق على كتابة اسم ابني/ابنتي ليتمكن معلمة الدمج من المتابعة، وأعلم أنه يظهر لها وحدها ويمكنني طلب حذفه. وإن لم أوافق فيكفي الرمز.','I agree to write my child\'s name so the inclusion teacher can follow up. I understand it is visible only to her and I can ask for it to be deleted. If I do not agree, the code is enough.')})),
+    h('label',{class:'opt',style:'margin-top:10px'},chk,h('span',{text:L('أوافق على إرسال إجاباتي وخطتي إلى معلمة الدمج، وأفهم أنها ستُحفظ للمتابعة.','I agree to send my answers and plan to the inclusion teacher and understand they will be saved for follow-up.')})),
+    h('div',{class:'acts'},btn),msg);
+  return box}
+function ratingBlock(){
+  let stars=0;const box=h('div',{class:'blk'});
+  const row=h('div',{class:'acts',role:'radiogroup','aria-label':L('التقييم','Rating')});
+  const btns=[1,2,3,4,5].map(n=>h('button',{class:'chip',type:'button','aria-pressed':'false',onclick:()=>{stars=n;btns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i<n)))}},'★'.repeat(1)+n));
+  row.append(...btns);
+  const help=h('select',{class:'inp'},[['',L('هل أفادك المستشار؟','Did the advisor help?')],['yes',L('نعم، كثيراً','Yes, a lot')],['some',L('نوعاً ما','Somewhat')],['no',L('لم يفدني','It did not help')]].map(([v,t])=>h('option',{value:v},t)));
+  const com=h('textarea',{class:'inp',maxlength:'1000',placeholder:L('ما الذي تقترح تحسينه؟ (اختياري، بلا أسماء)','What would you improve? (optional, no names)')});
+  const msg=h('p',{class:'muted small',role:'status'});
+  const go=h('button',{class:'btn sm',type:'button'},L('إرسال التقييم','Send rating'));
+  go.addEventListener('click',async()=>{if(!stars){msg.textContent=L('اختر عدد النجوم أولاً','Choose a star rating first');return}
+    go.disabled=true;try{await rpc('submit_rating',{p_source:'parent',p_stars:stars,p_helpful:help.value,p_comment:com.value});logEv('rate');box.replaceChildren(h('p',{text:L('شكراً لك، وصل تقييمك.','Thank you, your rating arrived.')}))}catch(e){go.disabled=false;msg.textContent=L('تعذّر الإرسال الآن.','Could not send now.')}});
+  box.append(h('h3',{text:L('ساعدنا في تحسين المستشار','Help us improve the Advisor')}),h('p',{class:'muted small',text:L('تقييم مجهول بلا أسماء ولا بيانات شخصية، ويصل إلى معلمة الدمج.','An anonymous rating with no names or personal data, sent to the inclusion teacher.')}),row,help,com,h('div',{class:'acts'},go),msg);
+  return box}
+function trackPanel(){
+  const det=h('details',{class:'panel',style:'margin-top:14px'});
+  const inp=h('input',{class:'inp',maxlength:'12',style:'text-transform:uppercase',placeholder:L('رمز المتابعة','Tracking code'),dir:'ltr'});
+  const out=h('div');
+  const go=h('button',{class:'btn sm',type:'button'},L('عرض حالتي','Show my case'));
+  async function show(){
+    out.replaceChildren(h('p',{class:'muted small',text:L('جارٍ التحميل...','Loading...')}));
+    try{const r=await rpc('get_case',{p_code:inp.value});
+      if(!r){out.replaceChildren(h('p',{class:'note',text:L('لم أجد حالة بهذا الرمز.','No case found with this code.')}));return}
+      const notes=r.notes||[];
+      const reply=h('textarea',{class:'inp',maxlength:'1500',placeholder:L('اكتب ردّك أو تحديثاً عن الحالة (بلا أسماء)','Write your reply or an update (no names)')});
+      const m2=h('p',{class:'muted small',role:'status'});
+      const sendB=h('button',{class:'btn sm',type:'button'},L('إرسال','Send'));
+      sendB.addEventListener('click',async()=>{if(!reply.value.trim())return;sendB.disabled=true;try{await rpc('add_case_note',{p_code:inp.value,p_body:reply.value.trim()});show()}catch(e){sendB.disabled=false;m2.textContent=L('تعذّر الإرسال','Could not send')}});
+      out.replaceChildren(h('p',{},h('b',{text:L('الحالة: ','Status: ')}),(STATUS_LBL[r.status]||[r.status,r.status])[lang==='en'?1:0],' · ',r.problem),
+        h('div',{class:'blk'},h('h3',{text:L('الرسائل','Messages')}),notes.length?h('ul',{},notes.map(n=>h('li',{},h('b',{text:n.author==='teacher'?L('المعلمة: ','Teacher: '):L('أنت: ','You: ')}),n.body))):h('p',{class:'muted small',text:L('لا توجد رسائل بعد.','No messages yet.')})),
+        reply,h('div',{class:'acts'},sendB),m2)
+    }catch(e){out.replaceChildren(h('p',{class:'note',text:L('تعذّر الاتصال الآن.','Could not connect now.')}))}}
+  go.addEventListener('click',show);
+  det.append(h('summary',{text:L('عندي رمز متابعة لحالة سابقة','I have a tracking code for an earlier case')}),h('div',{class:'acts'},inp,go),out);
+  return det}
+logEv('open');
+/* ---------- the robot's voice (Arabic only); nothing is recorded or stored ---------- */
+const HAS_TTS=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
+const TTS={q:0,gen:0,warned:false};
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}}
+if(HAS_TTS){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function arVoice(){loadVoices();
+  if(lang==='en'){const en=VOICES.filter(x=>/^en([-_]|$)/i.test(x.lang));return en.length?(en.find(x=>/en[-_]US/i.test(x.lang))||en.find(x=>/en[-_]GB/i.test(x.lang))||en[0]):null}
+  const ar=VOICES.filter(x=>/^ar([-_]|$)/i.test(x.lang)||/arab|عرب/i.test(x.name));
+  return ar.length?(ar.find(x=>/ar[-_]AE/i.test(x.lang))||ar.find(x=>/ar[-_]SA/i.test(x.lang))||ar[0]):null}
+const spokenFix=t=>lang==='en'?t:t.replace(/«أ»/g,'حرف الألف').replace(/ABC/g,'إيه بي سي').replace(/ABA/g,'إيه بي إيه').replace(/[A-Za-z]+/g,' ');
+function stageState(){const r=document.querySelector('.top .robot');if(r)r.classList.toggle('speaking',TTS.q>0);const b=$('#stopBtn');if(b)b.hidden=TTS.q===0;const t=$('#stText');if(t)t.textContent=T(TTS.q>0?'أتحدث إليك':'جاهز لمساعدتك')}
+function speak(text,tries,force){
+  if(!HAS_TTS||!text)return;text=T(text);
+  if(!TTS.unlocked){TTS.pending=((TTS.pending||'')+' '+text).trim().slice(-700);return}
+  const wait=350-(Date.now()-(TTS.cancelAt||0));if(wait>0&&!(tries>0)){setTimeout(()=>speak(text,0.5),wait);return}
+  try{speechSynthesis.resume()}catch(e){}loadVoices();
+  if(!VOICES.length&&(tries||0)<4){setTimeout(()=>speak(text,Math.floor(tries||0)+1),350);return}
+  const v=arVoice();
+  if(!v){voiceStatus();if(!TTS.warned){TTS.warned=true;toast(lang==='en'?'No English voice was found on your device. Install one in system settings or try another browser':'لا يوجد صوت عربي على جهازك، فلن أقرأ بصوت غير عربي. ثبّت صوتاً عربياً من إعدادات النظام أو جرّب متصفحاً آخر')}return}
+  const chunks=[];(spokenFix(String(text)).replace(/\s+/g,' ').match(/[^.؟!\n]+[.؟!\n]?/g)||[]).forEach(p=>{p=p.trim();while(p.length>180){let i=p.lastIndexOf(' ',180);if(i<60)i=180;chunks.push(p.slice(0,i));p=p.slice(i).trim()}if(p)chunks.push(p)});
+  const gen=TTS.gen,t0=Date.now();
+  setTimeout(()=>{if(gen===TTS.gen&&(!TTS.started||TTS.started<t0)&&!TTS.sw){TTS.sw=true;toast(lang==='en'?'The sound did not start. Turn up the device volume and check that an English voice is installed':'لم يبدأ الصوت. ارفع صوت الجهاز وتأكد من تثبيت صوت عربي')}},3000);
+  chunks.forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang=v.lang;u.voice=v;u.rate=.95;
+    u.onstart=()=>{TTS.started=Date.now();voiceInfo(lang==='en'?'Voice working: '+v.name:'الصوت يعمل: '+v.name)};
+    const done=()=>{if(gen!==TTS.gen)return;TTS.q=Math.max(0,TTS.q-1);stageState()};u.onend=done;u.onerror=ev=>{voiceInfo((lang==='en'?'Voice problem: ':'تعذّرت القراءة: ')+((ev&&ev.error)||'error'));if(ev&&ev.error==='not-allowed'){TTS.unlocked=false;TTS.pending=(TTS.pending+' '+c).trim().slice(-600)}done()};
+    (window.__utt=window.__utt||[]).push(u);if(window.__utt.length>40)window.__utt.shift();
+    TTS.q++;stageState();try{speechSynthesis.speak(u)}catch(e){TTS.q=Math.max(0,TTS.q-1);stageState()}})}
+function stopSpeaking(){if(!HAS_TTS)return;TTS.gen++;TTS.q=0;TTS.cancelAt=Date.now();try{speechSynthesis.cancel()}catch(e){}stageState()}
+
+const PAGE_URL=location.href;
+function voiceInfo(m,link){const e=$('#voiceInfo');if(!e)return;e.textContent=m||'';
+  if(link)e.append(' ',h('a',{href:PAGE_URL,target:'_blank',rel:'noopener',text:lang==='en'?'Open the page in your phone browser (Chrome)':'افتح الصفحة في متصفح الجوال (Chrome)'}))}
+function voiceStatus(final){
+  if(!HAS_TTS){voiceInfo(lang==='en'?'Voice: this in-app browser cannot read aloud.':'الصوت: هذا المتصفح لا يدعم القراءة الصوتية.',true);return}
+  loadVoices();const v=arVoice();
+  if(!VOICES.length)voiceInfo(final?(lang==='en'?'Voice: no voices are installed on this device or browser':'الصوت: لا توجد أصوات مثبتة على هذا الجهاز أو المتصفح'):(lang==='en'?'Voice: loading device voices...':'الصوت: جارٍ تحميل أصوات الجهاز...'));
+  else if(!v)voiceInfo(lang==='en'?'Voice: no English voice on your device':'الصوت: لا يوجد صوت عربي على جهازك');
+  else voiceInfo((lang==='en'?'Voice: ':'الصوت: ')+v.name+(TTS.unlocked?'':(lang==='en'?' - tap the screen once to start':' - المس الشاشة مرة ليبدأ')));
+}
+function unlockSpeech(){
+  if(TTS.unlocked||!HAS_TTS)return;TTS.unlocked=true;voiceStatus();
+  try{speechSynthesis.resume();const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang=lang==='en'?'en-US':'ar-SA';speechSynthesis.speak(u)}catch(e){}
+  if(TTS.pending){const t=TTS.pending;TTS.pending='';setTimeout(()=>speak(t),120)}
+}
+['click','touchend','pointerup','keydown'].forEach(ev=>document.addEventListener(ev,unlockSpeech,true));
+setTimeout(voiceStatus,1200);setTimeout(()=>voiceStatus(true),4000);try{speechSynthesis.addEventListener('voiceschanged',()=>voiceStatus())}catch(e){}
+
+function noTts(){toast(lang==='en'?'This browser cannot read aloud. Open the page in Chrome.':'هذا المتصفح لا يدعم القراءة الصوتية. افتح الصفحة في متصفح Chrome.')}
+/* ---------- wizard: everything lives in this object, nothing is saved anywhere ---------- */
+const KW={attention:/(انتباه|ينتبه|يلتفت|يضحك|مشغول|وحده|أخوه|إخوته)/,escape:/(واجب|يرفض|مهمة|صعب|يهرب|يتجنب|أمر)/,tangible:/(جوال|جهاز|لعبة|يريد|حلوى|طعام|يطلب)/,sensory:/(ضوضاء|زحام|تعب|جوع|نعاس|صوت|ضوء)/};
+const STEPS=['المشكلة','العمر','قبل السلوك','السلوك','بعده','النتيجة'];
+let st=fresh();
+let mode='pick',dict=null,curS=null,curTA=null,dictOn=false;
+function makeSR(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,fin=()=>{},stt=()=>{};
+  return{onFinal:f=>{fin=f},onState:f=>{stt=f},onPartial:()=>{},
+    start:({language})=>new Promise((res,rej)=>{rec=new SR();rec.lang=language==='en'?'en-US':'ar-SA';rec.continuous=true;rec.interimResults=false;
+      rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)fin({text:e.results[i][0].transcript})};
+      rec.onstart=()=>{stt({state:'listening'});res()};rec.onend=()=>stt({state:'idle'});
+      rec.onerror=e=>{stt({state:'idle'});rej(e.error==='not-allowed'||e.error==='service-not-allowed'?{code:'not_granted'}:e)};
+      try{rec.start()}catch(err){rej(err)}}),
+    stop:()=>{try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+function wireDict(d){dict=d;
+  d.onFinal(({text})=>{if(!curTA||!curS)return;const m=maskPII((curTA.value+' '+text).trim());curTA.value=m;st.txt[curS]=m});
+  d.onState(({state})=>{dictOn=state==='listening';const b=$('#micBtn');if(b){b.textContent=T(dictOn?'إيقاف التسجيل':'ابدأ التحدث');b.setAttribute('aria-pressed',String(dictOn))}});
+  render()}
+setTimeout(function(){const fb=()=>{const s=makeSR();if(s)wireDict(s)};
+  try{if(window.claude&&claude.use)claude.use('dictation').then(d=>{if(d)wireDict(d);else fb()}).catch(fb);else fb()}catch(e){fb()}},0);
+function modeBar(){const M=[['type','كتابة'],['talk','تحدّث'],['pick','اختيار من القائمة']];
+  return h('div',{class:'modebar'},h('span',{class:'small muted',text:'طريقة الإجابة:'}),
+    h('div',{class:'seg',role:'group','aria-label':'طريقة الإجابة'},M.map(([k,l])=>h('button',{class:'seg-b',type:'button','aria-pressed':String(mode===k),text:l,onclick:()=>{if(dictOn&&dict)dict.stop().catch(()=>{});mode=k;if(k!=='talk')stopSpeaking();spokenKey='';render()}}))))}
+function micStart(){if(!dict)return;if(dictOn){dict.stop().catch(()=>{});return}
+  dict.start({language:lang==='en'?'en':'ar'}).catch(e=>{toast(e&&e.code==='not_granted'?'لم يُسمح بالميكروفون. يمكنك الكتابة أو الاختيار من القائمة':'تعذّر التحدث الآن، جرّب الكتابة أو الاختيار')})}
+function fresh(){return{step:0,prob:null,probText:'',age:null,sel:{A:new Set(),B:new Set(),C:new Set()},txt:{A:'',B:'',C:''},warn:''}}
+const app=$('#app');
+const Q={
+ A:{t:'ماذا حدث قبل السلوك مباشرة؟',d:'اختر ما ينطبق (يمكن أكثر من خيار)، أو اكتب بكلماتك.',ph:'مثال: كنتُ أحضّر العشاء وطلبتُ منه ترتيب غرفته'},
+ B:{t:'ماذا فعل طفلك بالضبط؟',d:'صف ما رأيتَه وسمعتَه دون تفسير. اختر أو اكتب.',ph:'مثال: صرخ وألقى الكتاب على الأرض'},
+ C:{t:'ماذا فعلتَ أنت بعد السلوك؟ وماذا حدث؟',d:'لا حرج في أي إجابة، فهذا يساعدنا على فهم السلوك فقط.',ph:'مثال: تركتُه حتى هدأ ثم أعطيته الجهاز'}};
+function optLabels(s){return (s==='A'?AOPT.map(o=>o[0]):s==='C'?COPT.map(o=>o[0]):(BOPT[st.prob]||[])).concat('أخرى')}
+function progress(){return h('div',{class:'prog','aria-hidden':'true'},STEPS.map((_,i)=>h('i',{class:i<=st.step?'on':''})))}
+function stepHead(){return h('p',{class:'muted small'},(lang==='en'?`Step ${st.step+1} of ${STEPS.length}: `:`الخطوة ${st.step+1} من ${STEPS.length}: `)+T(STEPS[st.step])+' ',h('button',{class:'btn sm ghost',type:'button',onclick:()=>{if(!HAS_TTS){noTts();return}spokenKey='';const m=mode;mode='talk';speakStep();mode=m}},'اقرأ لي'))}
+function nav(back,next,nextLbl,disabled){return h('div',{class:'nav'},
+  back&&h('button',{class:'btn ghost',type:'button',onclick:back},'رجوع'),
+  next&&h('button',{class:'btn',id:'nextBtn',type:'button',onclick:next,disabled},nextLbl||'التالي'))}
+function radioList(items,cur,onpick){const name='r'+Math.random().toString(36).slice(2);
+  return h('div',{class:'opts',role:'radiogroup'},items.map(([v,l])=>h('label',{class:'opt'},
+    h('input',{type:'radio',name,checked:cur===v,onchange:()=>{onpick(v);render()}}),h('span',{},l))))}
+const PGROUPS=[
+ ['الروتين اليومي','Daily routine',['sleep','meal','routine','trans','school','chores','toilet','home','screen']],
+ ['الانفعال والسلوك','Emotions and behavior',['tantrum','aggr','refuse','selfinj','hyper','words','takes','public']],
+ ['العلاقات والتواصل والمشاعر','Relationships, communication and feelings',['sib','social','speech','fear','sensit']]];
+function groupedProblems(){const name='r'+Math.random().toString(36).slice(2);
+  const byId={};PROBS.forEach(p=>byId[p.id]=p);const used=new Set();
+  const mk=(p)=>h('label',{class:'opt'},h('input',{type:'radio',name,checked:st.prob===p.id,onchange:()=>{st.prob=p.id;render()}}),h('span',{},p.t));
+  const wrap=h('div',{class:'groups'});
+  PGROUPS.forEach(([ar,en,ids],gi)=>{const items=ids.filter(i=>byId[i]);items.forEach(i=>used.add(i));
+    const open=items.includes(st.prob);
+    const d=h('details',{class:'grp'},h('summary',{},h('b',{text:lang==='en'?en:ar}),h('span',{class:'muted small',text:' ('+items.length+')'})),h('div',{class:'opts'},items.map(i=>mk(byId[i]))));
+    if(open)d.open=true;wrap.append(d)});
+  const rest=PROBS.filter(p=>!used.has(p.id));
+  if(rest.length)wrap.append(h('div',{class:'opts'},rest.map(mk)));
+  return wrap}
+function topBar(){return h('div',{class:'panel compact',style:'margin-top:12px'},
+  h('p',{class:'muted small',id:'voiceInfo',style:'margin:0 0 6px'}),h('div',{class:'acts',style:'align-items:center;margin:0'},h('b',{id:'stText',text:'جاهز لمساعدتك'}),
+    h('button',{class:'btn sm ghost',id:'stopBtn',type:'button',hidden:true,onclick:stopSpeaking},'إيقاف الصوت')),
+  modeBar(),
+  mode==='talk'?h('p',{class:'muted small',style:'margin:6px 0 0',text:dict?'وضع التحدث: أقرأ لك كل سؤال، واضغط «ابدأ التحدث» لتجيب بصوتك.':'وضع التحدث: أقرأ لك كل سؤال، واستخدم ميكروفون لوحة المفاتيح للإجابة.'}):'')}
+let spokenKey='';
+function speakStep(){const key=mode+'|'+st.step;if(mode!=='talk'||key===spokenKey)return;spokenKey=key;
+  const s=st.step;let t='';
+  if(s===0)t='ما الذي يشغلك في سلوك طفلك؟ اختر الأقرب من القائمة.';else if(s===1)t='كم عمر طفلك؟ اختر الفئة العمرية.';
+  else if(s<=4){const q=Q['ABC'[s-2]];t=T(q.t)+' '+T(q.d)}else{const f=inferFn();t=T('هذه خطتك المقترحة. ')+T(FN[f.top].t)+'. '+T(STRAT[f.top].start)}
+  stopSpeaking();speak(t)}
+function render(){app.replaceChildren();const p=h('section',{class:'panel'});app.append(topBar(),progress(),p);if(st.step===0)app.append(trackPanel());setTimeout(speakStep,0);setTimeout(voiceStatus,0);
+  if(st.step===0){p.append(stepHead(),h('h2',{text:'ما الذي يشغلك في سلوك طفلك؟'}),h('p',{class:'muted',text:'اختر الأقرب. يمكنك البدء من جديد في أي وقت.'}),
+    groupedProblems(),
+    st.prob==='other'?h('div',{},h('label',{class:'small muted',for:'probTxt',text:'اكتب المشكلة باختصار (كلمات قليلة، دون أسماء)'}),
+      h('input',{id:'probTxt',class:'inp',maxlength:80,value:st.probText,placeholder:'مثال: يخاف من الظلام',oninput:e=>{const m=maskPII(e.target.value);st.probText=m;if(m!==e.target.value)e.target.value=m;const b=$('#nextBtn');if(b)b.disabled=!m.trim()}})):'',
+    nav(null,()=>{st.step=1;render();scrollTo(0,0)},'التالي',!st.prob||(st.prob==='other'&&!st.probText.trim())))}
+  else if(st.step===1){p.append(stepHead(),h('h2',{text:'كم عمر طفلك؟'}),h('p',{class:'muted',text:'نحتاج الفئة العمرية فقط، دون تاريخ ميلاد.'}),
+    radioList(AGES.map(a=>[a,a]),st.age,v=>st.age=v),nav(()=>{st.step=0;render()},()=>{st.step=2;render();scrollTo(0,0)},'التالي',!st.age))}
+  else if(st.step>=2&&st.step<=4){const s='ABC'[st.step-2],q=Q[s];
+    const ta=h('textarea',{'aria-label':q.t,placeholder:mode==='talk'?'سيظهر كلامك هنا، ويمكنك تعديله':q.ph,value:st.txt[s],maxlength:600,oninput:e=>{
+      const m=maskPII(e.target.value);st.txt[s]=m;
+      if(m!==e.target.value){e.target.value=m;toast('أخفينا الأرقام وعناوين البريد، فنحن لا نحتاج بيانات شخصية')}}});
+    curS=s;curTA=ta;
+    const chips=h('div',{class:'acts',role:'group','aria-label':'اختيارات'},optLabels(s).map(l=>{
+        const b=h('button',{class:'chip',type:'button','aria-pressed':st.sel[s].has(l)?'true':'false',onclick:()=>{
+          st.sel[s].has(l)?st.sel[s].delete(l):st.sel[s].add(l);if(l==='أخرى'){render();return}b.setAttribute('aria-pressed',st.sel[s].has(l)?'true':'false')}},l);return b}));
+    const talkBox=mode==='talk'?h('div',{},dict?h('div',{class:'acts'},h('button',{id:'micBtn',class:'btn sm',type:'button','aria-pressed':String(dictOn),onclick:micStart},dictOn?'إيقاف التسجيل':'ابدأ التحدث')):h('p',{class:'note small',text:'التحدث المباشر غير متاح في هذا المتصفح. افتح الصفحة في Chrome، أو اضغط على ميكروفون لوحة مفاتيح جهازك وتحدّث في الخانة التالية.'}),ta):null;
+    p.append(stepHead(),h('h2',{text:q.t}),
+      h('p',{class:'muted',text:mode==='pick'?'اضغط على ما ينطبق (يمكن أكثر من خيار).':mode==='talk'?'تحدّث بصوتك وسيُكتب كلامك، ويمكنك الاختيار من القائمة أيضاً.':'اكتب بكلماتك.'}),
+      mode!=='type'?chips:'',
+      mode==='talk'?talkBox:'',
+      (mode==='type'||(mode==='pick'&&st.sel[s].has('أخرى')))?ta:'',
+      ([...st.sel[s]].filter(x=>x!=='أخرى').length&&mode==='type')?h('p',{class:'muted small',text:T('اختياراتك السابقة محفوظة في هذه الصفحة: ')+[...st.sel[s]].filter(x=>x!=='أخرى').map(T).join(T('، '))}):'',
+      st.warn?h('div',{class:'note',role:'alert',text:st.warn}):'',
+      nav(()=>{st.warn='';st.step--;render()},()=>{
+        if(![...st.sel[s]].filter(x=>x!=='أخرى').length&&!st.txt[s].trim()){st.warn='اختر خياراً واحداً على الأقل أو اكتب جملة قصيرة.';render();return}
+        st.warn='';st.step++;render();scrollTo(0,0)},st.step===4?'عرض النتيجة':'التالي'))}
+  else result(p)}
+const pnameAr=()=>st.prob==='other'?(st.probText.trim()||'مشكلة أخرى'):PNAME[st.prob];
+const pname=pnameAr;
+function inferFn(){const sc={attention:0,escape:0,tangible:0,sensory:0};
+  for(const[k,v]of Object.entries(PRIOR[st.prob]||{}))sc[k]+=v;
+  for(const[o,f]of AOPT)if(f&&st.sel.A.has(o))sc[f]+=2;
+  for(const[o,f]of COPT)if(f&&f!=='punish'&&st.sel.C.has(o))sc[f]+=2;
+  const free=st.txt.A+' '+st.txt.B+' '+st.txt.C;
+  for(const[k,re]of Object.entries(KW))if(re.test(free))sc[k]+=1;
+  const r=Object.entries(sc).sort((a,b)=>b[1]-a[1]);return{top:r[0][0],second:r[1][1]>0&&r[0][1]-r[1][1]<=1?r[1][0]:null}}
+const li=a=>h('ul',{},a.map(x=>h('li',{text:x})));
+function teacherMsg(f){
+  const join=(k,tr)=>{const a=[...st.sel[k]].filter(x=>x!=='أخرى').map(tr);const t=st.txt[k].trim();if(t)a.push(t);return a.join(tr===T?', ':'، ')||'—'};
+  const ar=`السلام عليكم أستاذة مي،\nأود مشاركتك ملاحظتي عن سلوك طفلي في البيت (دون ذكر بيانات شخصية):\n\nالمجال: ${pnameAr()}\nالفئة العمرية: ${st.age}\nما قبل السلوك: ${join('A',x=>x)}\nالسلوك: ${join('B',x=>x)}\nما بعده: ${join('C',x=>x)}\n\nالوظيفة المحتملة بحسب مستشار الدمج الذكي: ${FN[f.top].t}\nأرجو أن نتفق على خطة واحدة بين البيت والمدرسة. شكراً لتعاونكم.`;
+  if(lang!=='en')return ar;
+  const en=`Dear Ms. Mai,\nI would like to share my observation about my child's behavior at home (no personal data included):\n\nArea: ${T(pnameAr())}\nAge group: ${T(st.age)}\nBefore the behavior: ${join('A',T)}\nThe behavior: ${join('B',T)}\nAfter it: ${join('C',T)}\n\nLikely function according to Smart Inclusion Advisor: ${T(FN[f.top].t)}\nI hope we can agree on one plan between home and school. Thank you for your cooperation.`;
+  return en+'\n\n--- النسخة العربية للمعلمة (Arabic copy for the teacher) ---\n\n'+ar}
+function result(p){const f=inferFn(),S=STRAT[f.top],acts=(AMAP[st.prob]||[]).map(k=>ACT[k]).filter(Boolean);if(!st.logged){st.logged=true;logEv('result')}
+  const hits=scan([...st.sel.A,...st.sel.B,...st.sel.C,st.txt.A,st.txt.B,st.txt.C].join(' '));
+  const msg=teacherMsg(f);
+  p.append(stepHead(),h('h2',{text:'خطتك المقترحة'}),
+    h('p',{},h('span',{class:'tag',text:pname()}),h('span',{class:'tag',text:st.age})),
+    hits.map(t=>h('div',{class:'note safety',role:'alert',text:t})),
+    h('div',{class:'blk'},h('h3',{text:'ما الذي قد يفسّر السلوك؟'}),
+      h('p',{},h('b',{text:T(FN[f.top].t)+': '}),FN[f.top].d),
+      f.second&&h('p',{class:'muted small',text:T('وقد تكون هناك وظيفة ثانية: ')+T(FN[f.second].t)+T('. جرّب الخطة أسبوعاً ولاحظ.')}),
+      h('p',{class:'muted small',text:'هذا استنتاج مبدئي من إجاباتك وليس تشخيصاً.'})),
+    st.sel.C.has('أعاقبه أو أحرمه من شيء')?h('div',{class:'note',text:'العقاب وحده لا يعلّم الطفل البديل المناسب، وقد يزيد السلوك. ركّز على تعليمه الطريقة الصحيحة وتعزيزها.'}):'',
+    h('div',{class:'blk cols'},h('div',{},h('h3',{text:'قبل أن يحدث السلوك'}),li(S.prevent)),h('div',{},h('h3',{text:'ماذا نعلّمه بدلاً منه'}),li(S.replace)),h('div',{},h('h3',{text:'كيف نتصرف عند حدوثه'}),li(S.respond))),
+    h('div',{class:'callout'},h('b',{text:'ابدأ بهذا اليوم: '}),S.start),
+    h('div',{class:'blk'},h('h3',{text:T('نصيحة تخص ')+T(pname())}),h('p',{text:PTIP[st.prob]})),
+    h('div',{class:'blk'},h('h3',{text:'أنشطة مناسبة للبيت'}),acts.map(a=>h('div',{class:'act'},h('b',{text:a.n}),
+      h('dl',{},h('dt',{text:'الهدف'}),h('dd',{text:a.g}),h('dt',{text:'الأدوات'}),h('dd',{text:a.m}),h('dt',{text:'المدة'}),h('dd',{text:a.d})),h('ol',{},a.s.map(x=>h('li',{text:x})))))),
+    h('div',{class:'blk'},h('h3',{text:'رسالة جاهزة لمعلمة الدمج'}),h('p',{class:'muted small',text:'انسخها وأرسلها بالوسيلة التي تعتمدها المدرسة. لا تحتوي أي اسم أو رقم.'}),lang==='en'?h('p',{class:'muted small',text:'The message includes an Arabic copy so the teacher can read it.'}):'',
+      h('div',{class:'out',text:msg}),h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>copyText(msg)},'نسخ الرسالة'))),
+    sendBlock(f),ratingBlock(),
+    h('div',{class:'blk'},h('h3',{text:'متى نطلب مساعدة متخصص؟'}),li(['إذا أذى السلوك طفلك أو غيره.','إذا استمر رغم تجربة الخطة أسبوعين إلى ثلاثة.','إذا تغيّر سلوكه فجأة أو تراجعت مهاراته.'])),
+    h('div',{class:'nav'},h('button',{class:'btn ghost',type:'button',onclick:()=>{st.step=4;render()}},'رجوع'),
+      h('button',{class:'btn',type:'button',onclick:()=>{st=fresh();render();scrollTo(0,0);toast('بدأنا من جديد، ومُسحت الإجابات')}},'مشكلة جديدة (مسح الإجابات)')))}
+render();
+/* ---------- language switch (Arabic / English): everything is translated in place, nothing is stored ---------- */
+const STAT={
+ ar:{title:'مستشار الدمج الذكي للأسرة',h1:'مستشار الدمج الذكي للأسرة',sub:'نفهم سلوك طفلك في البيت معاً، بخطوات بسيطة وبطرق علمية',
+  s1:'مدرسة عبدالجليل الفهيم - قسم التعليم الدامج',s2:'إعداد معلمة التعليم الدامج: مي صبحي',
+  p1:'لا نحتاج أي بيانات شخصية.',p2:'لا تكتب اسم طفلك ولا رقمه ولا هاتفك. يكفي أن تصف الموقف. (الاسم اختياري ولا يُطلب إلا عند «إرسال حالتي»، وبموافقة منفصلة وصريحة منك.) ولا نحفظ شيئاً إلا إذا اخترتَ بنفسك «إرسال حالتي» إلى معلمة الدمج أ/ مي صبحي بعد موافقتك. وإلا يبقى كل ما تكتبه في هذه الصفحة ويختفي عند إغلاقها. نسجّل فقط أعداد الاستخدام دون أي معلومة عنك. وإن اخترتَ التحدث فيُحوَّل صوتك إلى نص فقط ولا نحتفظ به.',
+  foot:'هذه الصفحة معلومات عامة للتوعية وليست تشخيصاً ولا بديلاً عن الطبيب أو أخصائي السلوك. إن كان طفلك في خطر الآن فاتصل برقم الطوارئ في بلدك.',btn:'English',hi:'مرحباً بك. أنا مستشار الدمج الذكي للأسرة، أساعدك على فهم سلوك طفلك في البيت بطرق علمية.',rd:'اقرأ لي'},
+ en:{title:'Smart Inclusion Advisor for Families',h1:'Smart Inclusion Advisor for Families',sub:"Let's understand your child's behavior at home together, in simple, science-based steps",
+  s1:'Abdul Jalil Al-Fahim School - Inclusive Education Department',s2:'Prepared by the inclusion teacher: Mai Subhi',
+  p1:'We do not need any personal data.',p2:"Do not write your child's name, ID or your phone number. Just describe the situation. (The name is optional, asked for only when you choose “Send my case”, and only with your separate, explicit consent.) We save nothing unless you choose to “Send my case” to the inclusion teacher, Ms. Mai Sobhy, with your consent; otherwise everything you write stays on this page and disappears when you close it. We only count usage, with no information about you. If you choose to speak, your voice is turned into text only and we do not keep it.",
+  foot:'This page offers general awareness information. It is not a diagnosis and not a substitute for a doctor or a behavior specialist. If your child is in danger right now, call the emergency number in your country.',btn:'العربية',hi:'Welcome. I am the Smart Inclusion Advisor for families. I help you understand your child\'s behavior at home in science-based ways.',rd:'Read to me'}};
+function applyStatic(){const d=STAT[lang],set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
+  document.documentElement.setAttribute('lang',lang);document.documentElement.setAttribute('dir',lang==='en'?'ltr':'rtl');
+  document.title=d.title;set('h1t',d.h1);set('subt',d.sub);set('sch1',d.s1);set('sch2',d.s2);set('prv1',d.p1);set('prv2',d.p2);set('prvMore',lang==='en'?'details':'التفاصيل');set('foot',d.foot);set('homeLink',lang==='en'?'Home':'الرئيسية');
+  const b=document.getElementById('langBtn');if(b){b.textContent=d.btn;b.setAttribute('lang',lang==='en'?'ar':'en')}}
+function welcomeText(){const d=STAT[lang];return d.hi+' '+d.p1+' '+d.p2}
+function applyRead(){const box=document.querySelector('.privacy');if(!box)return;let b=document.getElementById('readHi');
+  if(!b){b=h('button',{class:'btn sm ghost',id:'readHi',type:'button',style:'margin-inline-start:8px',onclick:()=>{if(!HAS_TTS){noTts();return}stopSpeaking();speak(welcomeText(),0,true)}});box.append(' ',b)}
+  b.textContent=STAT[lang].rd}
+function setLang(l){try{localStorage.setItem('mdLang',l)}catch(e){}stopSpeaking();if(dictOn&&dict)dict.stop().catch(()=>{});lang=l;spokenKey='';applyStatic();applyRead();render();scrollTo(0,0);speak(welcomeText())}
+document.getElementById('langBtn').addEventListener('click',()=>setLang(lang==='en'?'ar':'en'));
+try{const q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mdLang');if(q==='en')lang='en'}catch(e){}
+applyStatic();
+applyRead();speak(welcomeText());
+</script></body></html>
