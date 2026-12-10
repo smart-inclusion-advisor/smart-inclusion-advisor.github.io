@@ -653,4 +653,93 @@ document.getElementById('langBtn').addEventListener('click',()=>setLang(lang==='
 try{const q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mdLang');if(q==='en')lang='en'}catch(e){}
 applyStatic();
 applyRead();speak(welcomeText());
+/* ---------- the robot mascot: photo-style image whose eyes and lips move with the spoken answer ---------- */
+(function(){
+  const NS='http://www.w3.org/2000/svg',SRC='robot.webp';
+  const EYES=[{x:500,y:703},{x:987,y:705}],IR=98,PR=64;
+  const R=[];
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+  function build(svg){
+    svg.setAttribute('viewBox',svg.hasAttribute('data-full')?'0 0 1489 2207':'20 0 1450 1480');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.overflow='hidden';
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    const defs=el('defs',{},svg);
+    el('image',{href:SRC,x:0,y:0,width:1489,height:2207},svg);
+    const eyes=EYES.map((c,i)=>{
+      const id='rb'+Math.random().toString(36).slice(2,7)+i;
+      const cp=el('clipPath',{id:id+'c'},defs);el('circle',{cx:c.x,cy:c.y,r:IR},cp);
+      const lp=el('clipPath',{id:id+'l'},defs);const lr=el('rect',{x:c.x-140,y:c.y-140,width:280,height:0},lp);
+      const g=el('g',{'clip-path':'url(#'+id+'c)'},svg);
+      const p=el('g',{},g);
+      el('circle',{cx:c.x,cy:c.y+9,r:PR,fill:'#050a0d'},p);
+      el('circle',{cx:c.x-39,cy:c.y-43,r:36,fill:'#fff'},p);
+      el('circle',{cx:c.x+37,cy:c.y+22,r:12,fill:'#6fe3f0'},p);
+      const lid=el('g',{'clip-path':'url(#'+id+'l)'},svg);
+      el('circle',{cx:c.x,cy:c.y,r:127,fill:'#e9c7ad'},lid);
+      const lash=el('path',{d:'',fill:'none',stroke:'#0b0b0b','stroke-width':9,'stroke-linecap':'round'},svg);
+      return{c,p,lr,lash,cx:c.x,cy:c.y}
+    });
+    const mid='rm'+Math.random().toString(36).slice(2,7);
+    const mcp=el('clipPath',{id:mid},defs);const clipPath=el('path',{d:''},mcp);
+    const mg=el('g',{},svg);
+    const pink=el('path',{d:'',fill:'#ec7a96'},mg);
+    const inner=el('g',{'clip-path':'url(#'+mid+')'},mg);
+    const dark=el('rect',{x:590,y:820,width:320,height:200,fill:'#4e1522',opacity:0},inner);
+    const tongue=el('ellipse',{cx:745,cy:940,rx:92,ry:40,fill:'#ec7a96',opacity:0},inner);
+    const line=el('path',{d:'',fill:'none',stroke:'#0b0b0b','stroke-width':10,'stroke-linejoin':'round','stroke-linecap':'round'},mg);
+    const tl=el('path',{d:'M606 856q-12-8-22-26',fill:'none',stroke:'#0b0b0b','stroke-width':10,'stroke-linecap':'round'},mg);
+    const tr=el('path',{d:'M884 856q12-8 22-26',fill:'none',stroke:'#0b0b0b','stroke-width':10,'stroke-linecap':'round'},mg);
+    const o={svg,eyes,pink,clipPath,line,dark,tongue,h:.1,ht:.1,gx:0,gy:0,gtx:0,gty:0,blink:0,nb:performance.now()+2000,ng:0,ns:0,talk:false,listen:false};
+    mouth(o,.1);eyeDraw(o);return o
+  }
+  function mouth(o,h){
+    const top=874-8*h,bot=924+78*h;
+    const d='M608 858Q745 '+(2*top-858)+' 882 858Q745 '+(2*bot-858)+' 608 858Z';
+    o.pink.setAttribute('d',d);o.clipPath.setAttribute('d',d);o.line.setAttribute('d',d);
+    o.dark.setAttribute('opacity',Math.min(1,Math.max(0,(h-.12)*3.2)).toFixed(2));
+    o.tongue.setAttribute('cy',(bot-20).toFixed(0));o.tongue.setAttribute('opacity',(h>.3?1:0))
+  }
+  function eyeDraw(o){
+    const s=o.listen?1.07:1;
+    o.eyes.forEach(e=>{
+      e.p.setAttribute('transform','translate('+(e.cx+o.gx)+' '+(e.cy+o.gy)+') scale('+s+') translate('+(-e.cx)+' '+(-e.cy)+')');
+      const k=o.blink,y=e.cy-130+260*k;
+      e.lr.setAttribute('height',Math.max(0,260*k).toFixed(1));e.lr.setAttribute('y',e.cy-130);
+      e.lash.setAttribute('d',k>.04?'M'+(e.cx-112)+' '+y.toFixed(0)+'Q'+e.cx+' '+(y+22+26*k).toFixed(0)+' '+(e.cx+112)+' '+y.toFixed(0):'')
+    })
+  }
+  function frame(t){
+    for(const o of R){
+      if(o.reduce)continue;
+      /* mouth: syllable-like rhythm while speaking, relaxed smile otherwise */
+      if(o.talk){if(t>o.ns){o.ht=Math.random()<.18?.06:.28+Math.random()*.72;o.ns=t+95+Math.random()*95}}
+      else o.ht=.1;
+      o.h+=(o.ht-o.h)*(o.talk?.45:.18);mouth(o,o.h);
+      /* gaze wanders a little (more while speaking), eyes blink now and then */
+      if(t>o.ng){const r=o.talk?15:o.listen?4:9;o.gtx=(Math.random()*2-1)*r;o.gty=(Math.random()*2-1)*r*.7;o.ng=t+(o.talk?700:1500)+Math.random()*1400}
+      o.gx+=(o.gtx-o.gx)*.2;o.gy+=(o.gty-o.gy)*.2;
+      if(t>o.nb&&!o.bl){o.bl=t}
+      if(o.bl){const q=(t-o.bl)/190;o.blink=q<1?Math.sin(Math.PI*q):0;if(q>=1){o.bl=0;o.blink=0;o.nb=t+2200+Math.random()*3200}}
+      eyeDraw(o)
+    }
+    requestAnimationFrame(frame)
+  }
+  function sync(o){
+    const s=o.svg,st=s.closest('[data-state]');
+    o.talk=s.classList.contains('speaking')||(st&&st.getAttribute('data-state')==='speaking');
+    o.listen=!!(st&&st.getAttribute('data-state')==='listening')
+  }
+  function init(){
+    document.querySelectorAll('svg.robot').forEach(svg=>{
+      if(svg.dataset.rb)return;svg.dataset.rb=1;const o=build(svg);R.push(o);
+      const mo=new MutationObserver(()=>sync(o));mo.observe(svg,{attributes:true,attributeFilter:['class']});
+      const st=svg.closest('[data-state]');if(st)mo.observe(st,{attributes:true,attributeFilter:['data-state']});
+      sync(o)
+    });
+    if(R.length&&!init.run){init.run=1;
+      if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){R.forEach(o=>{o.reduce=1})}
+      requestAnimationFrame(frame)}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.ROBOT={init,list:R};
+})();
 </script></body></html>
