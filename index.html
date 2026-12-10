@@ -125,7 +125,7 @@ apply();
   const R=[];
   const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
   function build(svg){
-    svg.setAttribute('viewBox',svg.hasAttribute('data-full')?'0 0 1489 2207':'20 0 1450 1480');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.overflow='hidden';
+    svg.setAttribute('viewBox',svg.hasAttribute('data-bust')?'20 0 1450 1480':'0 0 1489 2207');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.overflow='hidden';
     while(svg.firstChild)svg.removeChild(svg.firstChild);
     const defs=el('defs',{},svg);
     el('image',{href:SRC,x:0,y:0,width:1489,height:2207},svg);
