@@ -121,7 +121,7 @@ apply();
 /* ---------- the robot mascot: photo-style image whose eyes and lips move with the spoken answer ---------- */
 (function(){
   const NS='http://www.w3.org/2000/svg',SRC='robot.webp';
-  const EYES=[{x:500,y:703},{x:987,y:705}],IR=85,PR=64;
+  const EYES=[{x:500,y:709},{x:990,y:710}];
   const R=[];
   const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
   function build(svg){
@@ -129,26 +129,10 @@ apply();
     while(svg.firstChild)svg.removeChild(svg.firstChild);
     const defs=el('defs',{},svg);
     el('image',{href:SRC,x:0,y:0,width:1489,height:2207},svg);
-    const gid='rg'+Math.random().toString(36).slice(2,7);
-    const lg=el('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#0a595d'},lg);el('stop',{offset:1,'stop-color':'#2ba5ae'},lg);
     const eyes=EYES.map((c,i)=>{
-      const id='rb'+Math.random().toString(36).slice(2,7)+i;
-      const cp=el('clipPath',{id:id+'c'},defs);el('circle',{cx:c.x,cy:c.y,r:IR},cp);
-      const lp=el('clipPath',{id:id+'l'},defs);const lr=el('rect',{x:c.x-140,y:c.y-140,width:280,height:0},lp);
-      const E=el('g',{},svg);                       /* the whole eye moves as one piece */
-      el('circle',{cx:c.x,cy:c.y,r:121,fill:'#0c1519'},E);
-      el('circle',{cx:c.x,cy:c.y,r:113,fill:'#98e1ec'},E);
-      el('circle',{cx:c.x,cy:c.y,r:89,fill:'#0a2427'},E);
-      el('circle',{cx:c.x,cy:c.y,r:IR,fill:'url(#'+gid+')'},E);
-      const g=el('g',{'clip-path':'url(#'+id+'c)'},E);
-      const p=el('g',{},g);
-      el('circle',{cx:c.x+4,cy:c.y+10,r:PR,fill:'#050a0d'},p);
-      el('circle',{cx:c.x-35,cy:c.y-34,r:34,fill:'#fff'},p);
-      el('circle',{cx:c.x+40,cy:c.y+30,r:11,fill:'#6fe3f0'},p);
-      const lid=el('g',{'clip-path':'url(#'+id+'l)'},E);
-      el('circle',{cx:c.x,cy:c.y,r:127,fill:'#e8c9ae'},lid);
-      const lash=el('path',{d:'',fill:'none',stroke:'#0b0b0b','stroke-width':9,'stroke-linecap':'round'},E);
-      return{c,E,p,lr,lash,cx:c.x,cy:c.y}
+      const E=el('g',{},svg);                       /* the original drawn eye, moved as one piece */
+      el('image',{href:i?'robot-eyeR.webp':'robot-eyeL.webp',x:c.x-128,y:c.y-128,width:256,height:256},E);
+      return{c,E,cx:c.x,cy:c.y}
     });
     const mid='rm'+Math.random().toString(36).slice(2,7);
     const mcp=el('clipPath',{id:mid},defs);const clipPath=el('path',{d:''},mcp);
@@ -175,7 +159,6 @@ apply();
     o.eyes.forEach(e=>{
       const k=o.blink,sy=1-.93*k;
       e.E.setAttribute('transform','translate('+(o.gx*14).toFixed(1)+' '+(o.gy*16).toFixed(1)+') translate('+e.cx+' '+e.cy+') scale(1 '+sy.toFixed(3)+') translate('+(-e.cx)+' '+(-e.cy)+')');
-      e.p.setAttribute('transform','translate('+(o.gx*20).toFixed(1)+' '+(o.gy*18).toFixed(1)+') translate('+e.cx+' '+e.cy+') scale('+s+') translate('+(-e.cx)+' '+(-e.cy)+')');
     })
   }
   function frame(t){
