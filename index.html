@@ -105,7 +105,7 @@ h1{font-family:var(--f-head);font-size:1.6rem;line-height:1.4;margin:8px 0 4px;t
   <p class="note" id="foot">معلومات عامة للتوعية، وليست تشخيصاً ولا بديلاً عن الطبيب أو المختص.</p>
 </div>
 <script>
-const VIDEO_URL='intro.mp4';   // ضعي هنا رابط ملف الفيديو (mp4) عندما يجهز، مثل: 'intro.mp4'
+const VIDEOS={ar:'intro.mp4',en:'intro-en.mp4'};   // ضعي هنا رابط ملف الفيديو (mp4) عندما يجهز، مثل: 'intro.mp4'
 const D={ar:{title:'مستشار الدمج الذكي',btn:'English',t1:'مستشار الدمج الذكي',t2:'مساعد عربي يفهم سلوك الطلاب معك، ويقترح خطوات وأنشطة علمية بسيطة، ويساعدك على المتابعة.',s1:'مدرسة عبدالجليل الفهيم - قسم التعليم الدامج',s2:'إعداد معلمة التعليم الدامج: مي صبحي',t3:'اختار/ي صفحتك',fa1:'أنا ولي أمر',fa2:'أفهم سلوك طفلي في البيت وأتعلم خطوات بسيطة',te1:'أنا معلم/ـة',te2:'أحلل سلوك الطالب وأجد استراتيجيات وأنشطة وأتابع الحالات',p1:'أسئلة قصيرة بالكتابة أو الصوت أو الاختيار، ثم خطة وأنشطة جاهزة.',p2:'إن رغبتِ ترسلين حالتك لمعلمة الدمج لتتابع معك برمز متابعة.',p3:'لا نطلب أي بيانات شخصية. الاسم اختياري وبموافقتك فقط.',foot:'معلومات عامة للتوعية، وليست تشخيصاً ولا بديلاً عن الطبيب أو المختص.',ar:'‹',vid:'فيديو تعريفي'},
  en:{title:'Smart Inclusion Advisor',btn:'العربية',t1:'Smart Inclusion Advisor',t2:'An Arabic and English assistant that helps you understand student behavior, suggests simple evidence-based steps and activities, and supports follow-up.',s1:'Abdulaleel Alfahim School - Inclusive Education Department',s2:'Prepared by the inclusion teacher: Mai Sobhy',t3:'Choose your page',fa1:'I am a parent',fa2:'Understand my child at home and learn simple steps',te1:'I am a teacher',te2:'Analyze behavior, get strategies and activities, and follow cases.',p1:'A few short questions by typing, voice or choosing, then a plan and ready activities.',p2:'If you wish, send your case to the inclusion teacher and follow up with a tracking code.',p3:'We do not ask for any personal data. A name is optional and only with your consent.',foot:'General awareness information. Not a diagnosis and not a substitute for a doctor or specialist.',ar:'›',vid:'Intro video'}};
 let lang='ar';try{const q=new URLSearchParams(location.search).get('lang');lang=(q||localStorage.getItem('mdLang')||'ar')==='en'?'en':'ar'}catch(e){}
@@ -115,7 +115,7 @@ function apply(){const d=D[lang];document.documentElement.lang=lang;document.doc
   $('langBtn').textContent=d.btn;$('langBtn').lang=lang==='en'?'ar':'en';$('ar1').textContent=$('ar2').textContent=d.ar;
   $('cFam').href='family.html'+(lang==='en'?'?lang=en':'');
   $('cTea').href='teacher.html'+(lang==='en'?'?lang=en':'');
-  const vb=$('videoBox');if(VIDEO_URL){vb.hidden=false;vb.replaceChildren();const v=document.createElement('video');v.controls=true;v.preload='metadata';v.playsInline=true;v.src=VIDEO_URL;v.setAttribute('aria-label',d.vid);vb.append(v)}}
+  const vb=$('videoBox');const VIDEO_URL=VIDEOS[lang]||VIDEOS.ar;if(VIDEO_URL){vb.hidden=false;vb.replaceChildren();const v=document.createElement('video');v.controls=true;v.preload='metadata';v.playsInline=true;v.src=VIDEO_URL;v.setAttribute('aria-label',d.vid);vb.append(v)}}
 $('langBtn').addEventListener('click',()=>{lang=lang==='en'?'ar':'en';try{localStorage.setItem('mdLang',lang)}catch(e){}apply()});
 apply();
 /* ---------- the robot mascot: photo-style image whose eyes and lips move with the spoken answer ---------- */
