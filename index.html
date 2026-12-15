@@ -95,12 +95,12 @@ h1{font-family:var(--f-head);font-size:1.6rem;line-height:1.4;margin:8px 0 4px;t
     <p class="tag" id="t2">مساعد عربي يفهم سلوك الطلاب معك، ويقترح خطوات وأنشطة علمية بسيطة، ويساعدك على المتابعة.</p>
   </header>
   <div class="school"><b id="s1">مدرسة عبدالجليل الفهيم - قسم التعليم الدامج</b><span id="s2">إعداد معلمة التعليم الدامج: مي صبحي</span></div>
-  <p style="text-align:center;margin:10px 0"><a href="owner.html" id="ownLink" style="font-size:.85rem;opacity:.75">لوحة معلم الدمج</a></p>
   <div class="video" id="videoBox" hidden></div>
   <h2 id="t3" style="font-family:var(--f-head);font-size:1.15rem;margin:18px 0 0">اختاري صفحتك</h2>
   <nav class="cards" aria-labelledby="t3">
     <a class="card" id="cFam" href="family.html"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span><span><b id="fa1">أنا ولي أمر</b><span id="fa2">أفهم سلوك طفلي في البيت وأتعلم خطوات بسيطة</span></span><span class="arrow" aria-hidden="true" id="ar1">‹</span></a>
     <a class="card" id="cTea" href="teacher.html"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><b id="te1">أنا معلم/ـة</b><span id="te2">أحلل سلوك الطالب وأجد استراتيجيات وأنشطة وأتابع الحالات</span></span><span class="arrow" aria-hidden="true" id="ar2">‹</span></a>
+    <a class="card" id="cOwn" href="owner.html"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b id="ow1">أنا معلم/ة تعليم دامج</b><span id="ow2">لوحة متابعة طلابي (برمز المعلم والرقم السري)</span></span><span class="arrow" aria-hidden="true" id="ar3">‹</span></a>
   </nav>
   <ul class="pts">
     <li><i>1</i><span id="p1">أسئلة قصيرة بالكتابة أو الصوت أو الاختيار، ثم خطة وأنشطة جاهزة.</span></li>
@@ -120,7 +120,7 @@ function apply(){const d=D[lang];document.documentElement.lang=lang;document.doc
   $('langBtn').textContent=d.btn;$('langBtn').lang=lang==='en'?'ar':'en';$('ar1').textContent=$('ar2').textContent=d.ar;
   try{const t=new URLSearchParams(location.search).get('t');if(t&&/^[A-Za-z0-9-]{4,16}$/.test(t))localStorage.setItem('ownerCode',t.toUpperCase())}catch(e){}
   document.querySelectorAll('img.biglogo').forEach(i=>i.setAttribute('src',lang==='en'?'logo-en.webp':'logo.webp'));
-  $('ownLink').textContent=lang==='en'?'Inclusion teacher dashboard':'لوحة معلم الدمج';
+  $('ow1').textContent=lang==='en'?'I am an inclusion teacher':'أنا معلم/ة تعليم دامج';$('ow2').textContent=lang==='en'?'My students\' follow-up dashboard (teacher code + PIN)':'لوحة متابعة طلابي (برمز المعلم والرقم السري)';$('ar3').textContent=$('ar2').textContent;
   $('cFam').href='family.html'+(lang==='en'?'?lang=en':'');
   $('cTea').href='teacher.html'+(lang==='en'?'?lang=en':'');
   const vb=$('videoBox');const VIDEO_URL=VIDEOS[lang]||VIDEOS.ar;if(VIDEO_URL){vb.hidden=false;vb.replaceChildren();const v=document.createElement('video');v.controls=true;v.preload='metadata';v.playsInline=true;v.src=VIDEO_URL;v.setAttribute('aria-label',d.vid);vb.append(v)}}
