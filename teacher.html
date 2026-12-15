@@ -1834,11 +1834,12 @@ function story(key){const s=ST[key];const L=SL()==='en'?1:0;const place=s.place=
 function promptText(st){return 'Create 5 consistent, child-friendly flat illustrations for an autism-friendly social story titled "'+st.title+'". Use the same characters in every image: a boy about 6 years old with short dark hair and an orange shirt, and a kind female teacher or mother wearing a purple hijab. Soft pastel colors, clean thick outlines, simple uncluttered background, calm expressions, 4:3 landscape, no text inside the images.\n'+st.scenes.map(s=>'Scene '+s.n+': '+s.d+(s.m==='x'?' (show this as the unwanted behavior, gentle, with a small red X)':s.m==='v'?' (show this as the desired behavior, with a small green check)':'')+'.').join('\n')}
 function stopRead(){try{stopSpeaking()}catch(e){try{speechSynthesis.cancel()}catch(x){}}}
 function printStory(node){
-  const root=document.createElement('div');root.id='storyPrintRoot';root.appendChild(node.cloneNode(true));
-  root.querySelectorAll('.noprint').forEach(n=>n.remove());
-  document.body.appendChild(root);document.documentElement.classList.add('printing');
-  const done=()=>{document.documentElement.classList.remove('printing');root.remove();removeEventListener('afterprint',done)};
-  addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){done()}},50);setTimeout(done,60000)}
+  const en=SL()==='en';const clone=node.cloneNode(true);clone.querySelectorAll('.noprint').forEach(n=>n.remove());
+  const css=(document.getElementById('storyCss')||{}).textContent||'';
+  const html='<!doctype html><html lang="'+(en?'en':'ar')+'" dir="'+(en?'ltr':'rtl')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+(clone.querySelector('h3')?clone.querySelector('h3').textContent.replace(/</g,''):'')+'</title><style>'+css+'body{margin:0;padding:10mm;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#fff;color:#000}.story{border:0;margin:0;padding:0}.story .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.story .sc{break-inside:avoid;border:1px solid #bbb;padding:6px;border-radius:10px}.story svg{width:100%;height:auto;display:block}.story img{max-width:100%}.bar{padding:8px;margin-bottom:8px;text-align:center}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="window.print()" style="font-size:18px;padding:8px 18px">'+(en?'Print / Save PDF':'طباعة / حفظ PDF')+'</button></div>'+clone.outerHTML+'</body></html>';
+  let w=null;try{w=window.open('','_blank')}catch(e){}
+  if(w&&w.document){w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},600);return}
+  try{const bl=new Blob([html],{type:'text/html'});const u=URL.createObjectURL(bl);location.href=u}catch(e){window.print()}}
 function ensureCss(){if(document.getElementById('storyCss'))return;const c=document.createElement('style');c.id='storyCss';c.textContent=`
 .story{border:1px solid var(--line,#d5dde1);border-radius:16px;padding:14px;margin:12px 0;background:var(--surface,#fff)}
 .story h3{margin:0 0 4px}.story .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
