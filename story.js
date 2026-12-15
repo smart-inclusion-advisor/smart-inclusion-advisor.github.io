@@ -242,8 +242,8 @@ Object.assign(ST,{
 const MAP_FAM={tantrum:'calm',aggr:'hands',trans:'transition',screen:'screenoff',sib:'turns',words:'kind',home:'help',chores:'help',takes:'turns',selfinj:null};
 const MAP_TEA={tantrum:'calm',aggr:'hands',peer:'hands',trans:'transition',seat:'sit',elope:'sit',refuse:'help',verbal:'kind',takes:'turns',depend:'help'};
 const storyKey=id=>(IS_FAM?MAP_FAM:MAP_TEA)[id]||null;
-const U={ar:{title:'قصة اجتماعية',intro:'قصة من خمسة مشاهد بجمل قصيرة. اقرأها مع الطفل في وقت هادئ وقبل الموقف، وليس أثناء الغضب.',read:'🔊 اقرأ القصة',stop:'⏹ إيقاف',print:'🖨 طباعة',copy:'نسخ النص',prompt:'برومت لتوليد الصور',img:'غيّر الصورة',save:'احفظ',saved:'تم الحفظ ✓',unsaved:'لم تُحفظ بعد — اضغطي «احفظ»',saveErr:'تعذّر الحفظ',restore:'الرسم الأصلي',note:'الرسومات داخل المنصة بسيطة. يمكنك استبدال أي مشهد بصورة تولّدها أنت بزر «غيّر الصورة»، أو استخدم البرومت لتوليد صور مناسبة.',cap:['الموقف','الشعور','ما يحدث','ما أفعله','النتيجة'],lvl:'المستوى',lv:{gen:'عام',asd:'اضطراب طيف التوحد',id:'إعاقة ذهنية (مبسّط)'},pick:'القصة',step:'الخطوة',introG:{asd:'قصة موجّهة لطلاب اضطراب طيف التوحد: تصف الموقف وشعور الطالب وما يستطيع فعله بلغة إيجابية ومباشرة. اقرأها في وقت هادئ وقبل الموقف.',id:'قصة مبسّطة: خطوة واحدة في كل مشهد وجملة قصيرة جداً. تُقرأ وتُطبَّق عملياً كل يوم مع صورة أو أداة حقيقية.'},copied:'تم النسخ',pc:'تم نسخ البرومت'},
- en:{title:'Social story',intro:'A five-scene story with short sentences. Read it with the child at a calm time, before the situation, not during anger.',read:'🔊 Read the story',stop:'⏹ Stop',print:'🖨 Print',copy:'Copy text',prompt:'Image prompt',img:'Change picture',save:'Save',saved:'Saved ✓',unsaved:'Not saved yet',saveErr:'Could not save',restore:'Original drawing',note:'The built-in drawings are simple. You can replace any scene with an image you generate using "Change picture", or use the prompt to generate better ones.',cap:['Situation','Feeling','What happens','What I do','Result'],lvl:'Level',lv:{gen:'General',asd:'Autism spectrum disorder',id:'Intellectual disability (simplified)'},pick:'Story',step:'Step',introG:{asd:'A story for students with autism spectrum disorder: it describes the situation, the student\'s feelings and what they can do, in positive, direct language. Read it at a calm time, before the situation.',id:'A simplified story: one step per scene and very short sentences. Read it and practise it with a real object or picture every day.'},copied:'Copied',pc:'Prompt copied'}};
+const U={ar:{title:'قصة اجتماعية',intro:'قصة من خمسة مشاهد بجمل قصيرة. اقرأها مع الطفل في وقت هادئ وقبل الموقف، وليس أثناء الغضب.',read:'🔊 اقرأ القصة',stop:'⏹ إيقاف',print:'🖨 طباعة / حفظ PDF',making:'جارٍ تجهيز الملف...',copy:'نسخ النص',prompt:'برومت لتوليد الصور',img:'غيّر الصورة',save:'احفظ',saved:'تم الحفظ ✓',unsaved:'لم تُحفظ بعد — اضغطي «احفظ»',saveErr:'تعذّر الحفظ',restore:'الرسم الأصلي',note:'الرسومات داخل المنصة بسيطة. يمكنك استبدال أي مشهد بصورة تولّدها أنت بزر «غيّر الصورة»، أو استخدم البرومت لتوليد صور مناسبة.',cap:['الموقف','الشعور','ما يحدث','ما أفعله','النتيجة'],lvl:'المستوى',lv:{gen:'عام',asd:'اضطراب طيف التوحد',id:'إعاقة ذهنية (مبسّط)'},pick:'القصة',step:'الخطوة',introG:{asd:'قصة موجّهة لطلاب اضطراب طيف التوحد: تصف الموقف وشعور الطالب وما يستطيع فعله بلغة إيجابية ومباشرة. اقرأها في وقت هادئ وقبل الموقف.',id:'قصة مبسّطة: خطوة واحدة في كل مشهد وجملة قصيرة جداً. تُقرأ وتُطبَّق عملياً كل يوم مع صورة أو أداة حقيقية.'},copied:'تم النسخ',pc:'تم نسخ البرومت'},
+ en:{title:'Social story',intro:'A five-scene story with short sentences. Read it with the child at a calm time, before the situation, not during anger.',read:'🔊 Read the story',stop:'⏹ Stop',print:'🖨 Print / Save PDF',making:'Preparing the file...',copy:'Copy text',prompt:'Image prompt',img:'Change picture',save:'Save',saved:'Saved ✓',unsaved:'Not saved yet',saveErr:'Could not save',restore:'Original drawing',note:'The built-in drawings are simple. You can replace any scene with an image you generate using "Change picture", or use the prompt to generate better ones.',cap:['Situation','Feeling','What happens','What I do','Result'],lvl:'Level',lv:{gen:'General',asd:'Autism spectrum disorder',id:'Intellectual disability (simplified)'},pick:'Story',step:'Step',introG:{asd:'A story for students with autism spectrum disorder: it describes the situation, the student\'s feelings and what they can do, in positive, direct language. Read it at a calm time, before the situation.',id:'A simplified story: one step per scene and very short sentences. Read it and practise it with a real object or picture every day.'},copied:'Copied',pc:'Prompt copied'}};
 const HK={'\u064E':'fa','\u064F':'da','\u0650':'ki','\u0652':'su','\u0651':'sh','\u064B':'tn','\u064C':'tn','\u064D':'tn'};
 function colored(t){const f=document.createDocumentFragment();let buf='';
   const flush=()=>{if(buf){f.append(document.createTextNode(buf));buf=''}};
@@ -266,6 +266,49 @@ function printStory(node){
   toData().then(L=>{const html=build(L);
     if(w&&w.document){w.document.open();w.document.write(html);w.document.close();const go=()=>{try{w.focus();w.print()}catch(e){}};const im=w.document.getElementById('plogo');setTimeout(go,700);return}
     try{const bl=new Blob([html],{type:'text/html'});const u=URL.createObjectURL(bl);location.href=u}catch(e){window.print()}})}
+
+/* ---- save as PDF without the browser print dialog (the Android print preview hangs) ---- */
+async function saveStoryPdf(node){
+  const en=SL()==='en';
+  const LOGOURL=new URL(en?'logo-en.webp':'logo.webp',location.href).href;
+  let logo=LOGOURL;try{const b=await (await fetch(LOGOURL)).blob();logo=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok(LOGOURL);fr.readAsDataURL(b)})}catch(e){}
+  const clone=node.cloneNode(true);clone.querySelectorAll('.noprint,input').forEach(n=>n.remove());
+  const css=(document.getElementById('storyCss')||{}).textContent||'';
+  const W=640;
+  const wrap=document.createElement('div');wrap.setAttribute('dir',en?'ltr':'rtl');
+  wrap.style.cssText='width:'+W+'px;box-sizing:border-box;padding:28px;background:#fff;color:#1b1b1b;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif';
+  const head=document.createElement('div');head.style.cssText='text-align:center;border-bottom:2px solid #1f6f8b;padding-bottom:10px;margin-bottom:12px';
+  head.innerHTML='<img src="'+logo+'" style="height:110px;width:auto;max-width:70%;display:block;margin:0 auto 6px"/><b style="font-size:20px">'+(en?'Smart Inclusion Advisor':'مستشار الدمج الذكي')+'</b>';
+  wrap.append(head,clone);
+  const stage=document.createElement('div');stage.style.cssText='position:fixed;left:-9999px;top:0';const st=document.createElement('style');st.textContent=css;stage.append(st,wrap);document.body.append(stage);
+  try{
+    await new Promise(r=>setTimeout(r,150));
+    const H=Math.ceil(wrap.getBoundingClientRect().height);
+    const xml=new XMLSerializer().serializeToString(wrap);
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><style xmlns="http://www.w3.org/1999/xhtml">'+css.replace(/</g,'&lt;')+'</style>'+xml+'</foreignObject></svg>';
+    const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    const k=2,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+    const jpg=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.88));if(!jpg)throw new Error('canvas');
+    const bytes=new Uint8Array(await jpg.arrayBuffer());
+    const pw=595,ph=842,m=20,sc=Math.min((pw-2*m)/W,(ph-2*m)/H),dw=W*sc,dh=H*sc,dx=(pw-dw)/2,dy=ph-m-dh;
+    const enc=new TextEncoder();const parts=[];let len=0;const offs=[];const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+    push('%PDF-1.4\n');
+    const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n');if(typeof body==='string')push(body);else body();push('\nendobj\n')};
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+    obj(4,()=>{push('<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');push(bytes);push('\nendstream')});
+    const cs='q '+dw.toFixed(2)+' 0 0 '+dh.toFixed(2)+' '+dx.toFixed(2)+' '+dy.toFixed(2)+' cm /Im0 Do Q';
+    obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    const xo=len;push('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+    push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+    const out=new Blob(parts,{type:'application/pdf'});
+    const name=(en?'story':'قصة-اجتماعية')+'.pdf';
+    const file=new File([out],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=name;document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);
+  }finally{stage.remove()}
+}
 function ensureCss(){if(document.getElementById('storyCss'))return;const c=document.createElement('style');c.id='storyCss';c.textContent=`
 .story{border:1px solid var(--line,#d5dde1);border-radius:16px;padding:14px;margin:12px 0;background:var(--surface,#fff)}
 .story h3{margin:0 0 4px}.story .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
@@ -311,7 +354,7 @@ function storyNode(key,origin,fixed,opts){opts=opts||{};
   rb.addEventListener('click',()=>{stopRead();speak(all,0,true)});
   node.append(grid,h('div',{class:'row noprint'},rb,
     h('button',{type:'button',class:'btn sm ghost',onclick:stopRead},u.stop),
-    h('button',{type:'button',class:'btn sm ghost',onclick:()=>printStory(node)},u.print),
+    h('button',{type:'button',class:'btn sm ghost',onclick:async()=>{try{toast(u.making);await saveStoryPdf(node)}catch(e){printStory(node)}}},u.print),
     h('button',{type:'button',class:'btn sm ghost',onclick:()=>{copyText(st.title+'\n\n'+st.scenes.map(s=>s.n+'. '+s.text).join('\n'));toast(u.copied)}},u.copy),
     h('button',{type:'button',class:'btn sm ghost',onclick:()=>{copyText(promptText(st));toast(u.pc)}},u.prompt)),
     h('p',{class:'muted small noprint'},u.note));
