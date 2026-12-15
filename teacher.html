@@ -1447,7 +1447,7 @@ RENDER.family=()=>{
 /* ---------- coordinator tab: send a case to the inclusion teacher (Supabase), follow it by code, rate the advisor ---------- */
 const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co';
 const SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
-async function rpc(name,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+async function rpc(name,args){if(name==='log_event'||name==='create_case'){const o=ownerCode();if(o)args=Object.assign({},args,{p_owner:o})}const r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   if(!r.ok)throw new Error(name+' '+r.status);const t=await r.text();return t?JSON.parse(t):null}
 let TNAME='';try{TNAME=(localStorage.getItem('tname')||'').trim()}catch(e){}
 const logEv=(e,prob)=>{rpc('log_event',{p_source:'teacher',p_event:e,p_teacher:TNAME||null,p_problem:prob||null}).catch(()=>{})};
@@ -1877,5 +1877,29 @@ function storyNode(key){
     h('p',{class:'muted small noprint'},u.note));
   return node}
 window.STORY={has:id=>!!storyKey(id),key:storyKey,node:id=>storyNode(storyKey(id)),nodeByKey:storyNode,keys:()=>Object.keys(ST),_svgs:key=>story(key).scenes.map(s=>s.svg),label:()=>tt().title};
+})();
+/* Responsible inclusion teacher (owner) code: usage is linked to this teacher */
+function ownerCode(){try{const u=new URLSearchParams(location.search).get('t');if(u&&/^[A-Za-z0-9-]{4,16}$/.test(u))localStorage.setItem('ownerCode',u.toUpperCase())}catch(e){}
+  try{return localStorage.getItem('ownerCode')||''}catch(e){return ''}}
+(function(){
+  const lg=()=>typeof TL!=='undefined'?TL:(typeof lang!=='undefined'?lang:'ar');
+  const box=document.createElement('div');box.id='ownerBar';box.className='noprint';
+  box.style.cssText='margin:8px auto;max-width:58rem;padding:6px 12px;border-radius:12px;font-size:.9rem;background:var(--soft,#dcf0f1);color:var(--ink,#12303b);display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+  let name='',code=ownerCode(),open=false,msg='';
+  const T=(a,e)=>lg()==='en'?e:a;
+  async function check(c){try{const r=await fetch(SB_URL+'/rest/v1/rpc/owner_info',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c})});const t=await r.text();return t?JSON.parse(t):null}catch(e){return null}}
+  function draw(){box.replaceChildren();
+    const sp=(t)=>{const s=document.createElement('span');s.textContent=t;return s};
+    const bt=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='font:inherit;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:2px 10px;cursor:pointer';b.addEventListener('click',f);return b};
+    if(name){box.append(sp(T('المعلم المسؤول عن المتابعة: ','Responsible inclusion teacher: ')+name),bt(T('تغيير','Change'),()=>{open=true;name='';draw()}));return}
+    if(!open){box.append(bt(T('لديّ رمز معلم الدمج','I have an inclusion-teacher code'),()=>{open=true;draw()}));return}
+    const i=document.createElement('input');i.placeholder=T('رمز المعلم','Teacher code');i.dir='ltr';i.maxLength=16;i.style.cssText='font:inherit;padding:3px 8px;border-radius:8px;border:1px solid #999;width:9rem';i.setAttribute('aria-label',T('رمز معلم الدمج','Inclusion teacher code'));
+    const m=sp(msg);
+    box.append(i,bt(T('تأكيد','Confirm'),async()=>{const c=i.value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,16}$/.test(c)){msg=T('الرمز غير صحيح','Invalid code');m.textContent=msg;return}
+      const n=await check(c);if(n){try{localStorage.setItem('ownerCode',c)}catch(e){};code=c;name=n;msg='';open=false;draw()}else{msg=T('لم أجد معلماً بهذا الرمز','No teacher with this code');m.textContent=msg}}),m)}
+  async function init(){if(code){const n=await check(code);if(n)name=n;else{try{localStorage.removeItem('ownerCode')}catch(e){}code=''}}draw();
+    const host=document.querySelector('.wrap')||document.body;host.insertBefore(box,host.children[1]||null);
+    let last=lg();setInterval(()=>{if(lg()!==last){last=lg();draw()}},700)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script></body></html>

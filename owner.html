@@ -1,0 +1,56 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة معلم الدمج</title><meta name="robots" content="noindex"><link rel="icon" href="logo-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap">
+<style>
+:root{--bg:#F2F5F6;--surface:#fff;--ink:#12303B;--muted:#587480;--line:#D3DFE3;--accent:#0E7C86;--accent-ink:#fff;--soft:#DCF0F1;--warn:#FBEFD6;--good:#DDF1E5;--bad:#FBE3DF}
+@media(prefers-color-scheme:dark){:root{--bg:#0D1A1F;--surface:#14262D;--ink:#E5F0F2;--muted:#9BB3BB;--line:#294249;--accent:#4FC3CC;--accent-ink:#06262A;--soft:#12393F;--warn:#352C12;--good:#12301F;--bad:#3A1B17;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding:0 max(16px,env(safe-area-inset-left)) 40px}
+h1,h2,h3{font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;margin:0;line-height:1.4}h1{font-size:1.35rem}h2{font-size:1.15rem}h3{font-size:1rem}
+.wrap{max-width:58rem;margin:auto;padding-block:16px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.muted{color:var(--muted)}.small{font-size:.9rem}
+input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+button{cursor:pointer;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:8px 16px;min-height:40px;font-weight:600}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.row>*{flex:1 1 10rem;min-width:0}.row>button{flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:10px;margin-top:12px}.stat{background:var(--soft);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.6rem;font-family:"Noto Kufi Arabic",sans-serif}
+.case{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}.tag{display:inline-block;border-radius:99px;padding:0 10px;font-size:.85rem;background:var(--soft);margin-inline-end:6px}
+.note{padding:6px 10px;border-radius:10px;margin-top:6px;background:var(--surface);border:1px solid var(--line)}.note.t{background:var(--good)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line)}.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.err{background:var(--bad);padding:8px 12px;border-radius:10px;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>لوحة معلم الدمج</h1><p class="muted small">مستشار الدمج الذكي · تعرض الحالات والاستخدام المرتبط برمزك فقط</p>
+<div id="login" class="panel"><h2>الدخول</h2>
+<div class="row"><input id="cd" placeholder="رمز المعلم" dir="ltr" autocomplete="username"><input id="pn" type="password" placeholder="الرقم السري" dir="ltr" autocomplete="current-password"></div>
+<div class="row"><button id="bin">دخول</button></div><p id="lmsg" class="muted small" role="status"></p></div>
+<div id="dash" hidden></div></div>
+<script>
+const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co',SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
+const $=s=>document.querySelector(s);let CD='',PN='',D=null;
+const H=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='text')e.textContent=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else e.setAttribute(n,v)}k.flat().forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+async function rpc(n,a){const r=await fetch(SB_URL+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+const ST={new:'جديدة',follow:'قيد المتابعة',improved:'تحسّن',closed:'مغلقة'};
+async function load(){D=await rpc('owner_dashboard',{p_code:CD,p_pin:PN});draw()}
+$('#bin').onclick=async()=>{CD=$('#cd').value.trim().toUpperCase();PN=$('#pn').value.trim();$('#lmsg').textContent='...';
+  try{await load();try{sessionStorage.setItem('own',JSON.stringify({CD,PN}))}catch(e){}$('#login').hidden=true;$('#dash').hidden=false}catch(e){$('#lmsg').textContent='الرمز أو الرقم السري غير صحيح.'}};
+try{const s=JSON.parse(sessionStorage.getItem('own')||'null');if(s){CD=s.CD;PN=s.PN;load().then(()=>{$('#login').hidden=true;$('#dash').hidden=false}).catch(()=>{})}}catch(e){}
+function draw(){const ev=D.events,cs=D.cases,c=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
+  const link=location.origin+'/?t='+D.code;const msg=H('span',{class:'muted small'});
+  const probs={};cs.forEach(x=>probs[x.problem]=(probs[x.problem]||0)+1);ev.filter(x=>x.problem).forEach(x=>probs[x.problem]=(probs[x.problem]||0)+1);
+  const top=Object.entries(probs).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $('#dash').replaceChildren(
+    H('div',{class:'panel'},H('b',{text:D.name}),D.school?H('span',{class:'muted small',text:' · '+D.school}):'',
+      H('p',{class:'small',text:'رابط تعطيه للأسر والمعلمين (يربط استخدامهم بك تلقائياً):'}),
+      H('input',{value:link,readonly:'',dir:'ltr',onclick:e=>e.target.select()}),
+      H('div',{class:'row'},H('button',{onclick:async()=>{try{await navigator.clipboard.writeText(link);msg.textContent='نُسخ الرابط'}catch(e){msg.textContent='انسخي الرابط يدوياً'}}},'نسخ الرابط'),H('span',{class:'small'},'رمزك: ',H('b',{text:D.code,dir:'ltr'})),msg),
+      H('div',{class:'row'},H('button',{class:'ghost',onclick:()=>load()},'تحديث'),H('button',{class:'ghost',onclick:()=>{try{sessionStorage.removeItem('own')}catch(e){}location.reload()}},'خروج'))),
+    H('div',{class:'stats'},...[['فتح صفحة الأسرة',c('parent','open')],['وصلت لنتيجة (أسر)',c('parent','result')],['فتح صفحة المعلمين',c('teacher','open')],['وصلت لنتيجة (معلمون)',c('teacher','result')],['حالات مرسلة',cs.length],['قيد المتابعة',cs.filter(x=>x.status==='follow').length]].map(([t,n])=>H('div',{class:'stat'},H('b',{text:String(n)}),t))),
+    top.length?H('div',{class:'panel'},H('h3',{text:'أكثر المشكلات'}),top.map(([p,n])=>H('div',{class:'small',text:p+' — '+n}))):'',
+    H('h2',{style:'margin-top:16px',text:'الحالات'}),
+    cs.length?cs.map(caseView):H('p',{class:'muted',text:'لا توجد حالات مرتبطة برمزك بعد. أعطي الرابط للأسر والمعلمين.'}))}
+function caseView(c){const sel=H('select',{},Object.entries(ST).map(([k,t])=>H('option',{value:k,...(k===c.status?{selected:''}:{})},t)));
+  const due=H('input',{type:'date',value:c.follow_up_due||''});const reply=H('textarea',{rows:2,placeholder:'ردّ على الأسرة أو المعلم (يظهر لهم برمز المتابعة)'});const m=H('span',{class:'muted small'});
+  const notes=H('div',{},c.notes.map(n=>H('div',{class:'note '+(n.author==='teacher'?'t':''),text:(n.author==='teacher'?'أنت: ':'الأسرة/المعلم: ')+n.body})));
+  return H('div',{class:'case'},H('div',{},H('span',{class:'tag',text:c.source==='parent'?'ولي أمر':'معلم'}),H('b',{text:c.problem}),H('span',{class:'muted small',text:' · '+new Date(c.created_at).toLocaleString('ar')+' · رمز المتابعة: '+c.code})),
+    H('div',{class:'small muted',text:[c.student_name&&('الاسم: '+c.student_name),c.student_code&&('رمز الطالب: '+c.student_code),c.grade,c.fn&&('الوظيفة المرجّحة: '+c.fn),c.contact&&('تواصل: '+c.contact)].filter(Boolean).join(' · ')}),
+    H('div',{class:'row'},sel,due,H('button',{onclick:async()=>{try{await rpc('owner_set_status',{p_code:CD,p_pin:PN,p_case:c.code,p_status:sel.value,p_due:due.value||null});m.textContent='حُفظ'}catch(e){m.textContent='تعذّر الحفظ'}}},'حفظ'),m),
+    notes,reply,H('div',{class:'row'},H('button',{onclick:async()=>{if(!reply.value.trim())return;try{await rpc('owner_add_note',{p_code:CD,p_pin:PN,p_case:c.code,p_body:reply.value.trim()});notes.append(H('div',{class:'note t',text:'أنت: '+reply.value.trim()}));reply.value=''}catch(e){m.textContent='تعذّر الإرسال'}}},'إرسال الرد')))}
+</script></body></html>

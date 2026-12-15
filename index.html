@@ -95,6 +95,7 @@ h1{font-family:var(--f-head);font-size:1.6rem;line-height:1.4;margin:8px 0 4px;t
     <p class="tag" id="t2">مساعد عربي يفهم سلوك الطلاب معك، ويقترح خطوات وأنشطة علمية بسيطة، ويساعدك على المتابعة.</p>
   </header>
   <div class="school"><b id="s1">مدرسة عبدالجليل الفهيم - قسم التعليم الدامج</b><span id="s2">إعداد معلمة التعليم الدامج: مي صبحي</span></div>
+  <p style="text-align:center;margin:10px 0"><a href="owner.html" id="ownLink" style="font-size:.85rem;opacity:.75">لوحة معلم الدمج</a></p>
   <div class="video" id="videoBox" hidden></div>
   <h2 id="t3" style="font-family:var(--f-head);font-size:1.15rem;margin:18px 0 0">اختاري صفحتك</h2>
   <nav class="cards" aria-labelledby="t3">
@@ -117,6 +118,8 @@ const $=id=>document.getElementById(id);
 function apply(){const d=D[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';document.title=d.title;
   ['t1','t2','s1','s2','t3','fa1','fa2','te1','te2','p1','p2','p3','foot'].forEach(k=>$(k).textContent=d[k]);
   $('langBtn').textContent=d.btn;$('langBtn').lang=lang==='en'?'ar':'en';$('ar1').textContent=$('ar2').textContent=d.ar;
+  try{const t=new URLSearchParams(location.search).get('t');if(t&&/^[A-Za-z0-9-]{4,16}$/.test(t))localStorage.setItem('ownerCode',t.toUpperCase())}catch(e){}
+  $('ownLink').textContent=lang==='en'?'Inclusion teacher dashboard':'لوحة معلم الدمج';
   $('cFam').href='family.html'+(lang==='en'?'?lang=en':'');
   $('cTea').href='teacher.html'+(lang==='en'?'?lang=en':'');
   const vb=$('videoBox');const VIDEO_URL=VIDEOS[lang]||VIDEOS.ar;if(VIDEO_URL){vb.hidden=false;vb.replaceChildren();const v=document.createElement('video');v.controls=true;v.preload='metadata';v.playsInline=true;v.src=VIDEO_URL;v.setAttribute('aria-label',d.vid);vb.append(v)}}

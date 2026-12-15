@@ -36,19 +36,29 @@ async function start(){
   try{const ok=await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'});if(!ok){$('#lmsg').textContent='هذا الحساب ('+who+') غير مصرّح له بالدخول إلى اللوحة.';tok=null;try{sessionStorage.removeItem('adm')}catch(e){}return}}
   catch(e){tok=null;try{sessionStorage.removeItem('adm')}catch(x){}$('#lmsg').textContent='انتهت الجلسة، سجّل الدخول من جديد.';return}
   $('#login').hidden=true;$('#dash').hidden=false;load()}
-let tab='cases',D={};
+let tab='cases',D={},RAW=null,OF='';
+function applyF(){const f=x=>OF===''||(OF==='none'?!x.owner_code:x.owner_code===OF);D={cs:RAW.cs.filter(f),nt:RAW.nt,rt:RAW.rt,ev:RAW.ev.filter(f),ow:RAW.ow}}
+function rnd(n,al){let r='';const a=new Uint32Array(n);crypto.getRandomValues(a);for(const v of a)r+=al[v%al.length];return r}
+function ownersView(){const w=H('div'),ow=RAW.ow;const nm=H('input',{placeholder:'اسم المعلم'}),sc=H('input',{placeholder:'المدرسة'}),mg=H('span',{class:'muted small'});
+  w.append(H('div',{class:'panel'},H('h3',{text:'إضافة معلم دمج'}),H('div',{class:'row'},nm,sc,H('button',{onclick:async()=>{if(nm.value.trim().length<2){mg.textContent='اكتبي اسم المعلم';return}const code=rnd(3,'ABCDEFGHJKLMNPQRSTUVWXYZ')+'-'+rnd(3,'23456789'),pin=rnd(8,'23456789ABCDEFGHJKLMNPQRSTUVWXYZ');try{await api('/rest/v1/owners',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code,pin,name:nm.value.trim(),school:sc.value.trim()||null})});load()}catch(e){mg.textContent='تعذّرت الإضافة: '+e.message}}},'إضافة'),mg)));
+  if(!ow.length)w.append(H('p',{class:'muted',text:'لا يوجد معلمو دمج بعد.'}));
+  ow.forEach(o=>{const link=location.origin+'/?t='+o.code,ca=RAW.cs.filter(c=>c.owner_code===o.code).length,ea=RAW.ev.filter(e=>e.owner_code===o.code&&e.event==='open').length;
+    w.append(H('div',{class:'case'},H('div',{},H('b',{text:o.name}),H('span',{class:'muted small',text:(o.school?' · '+o.school:'')+(o.active?'':' · (موقوف)')})),
+      H('div',{class:'small',dir:'ltr',style:'text-align:right',text:'code: '+o.code+'   pin: '+o.pin}),H('div',{class:'small muted',text:'حالات: '+ca+' · مرات فتح: '+ea}),
+      H('div',{class:'row'},H('input',{value:link,readonly:'',dir:'ltr',onclick:e=>e.target.select()}),H('button',{class:'ghost',onclick:async()=>{try{await api('/rest/v1/owners?id=eq.'+o.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:!o.active})});load()}catch(e){}}},o.active?'إيقاف':'تفعيل'))))});return w}
 async function load(){
-  try{const[cs,nt,rt,ev]=await Promise.all([api('/rest/v1/cases?select=*&order=created_at.desc&limit=500'),api('/rest/v1/case_notes?select=*&order=created_at.asc&limit=2000'),api('/rest/v1/ratings?select=*&order=created_at.desc&limit=500'),api('/rest/v1/events?select=source,event,created_at,teacher_name,problem&order=created_at.desc&limit=10000')]);D={cs,nt,rt,ev};draw()}
+  try{const[cs,nt,rt,ev,ow]=await Promise.all([api('/rest/v1/cases?select=*&order=created_at.desc&limit=500'),api('/rest/v1/case_notes?select=*&order=created_at.asc&limit=2000'),api('/rest/v1/ratings?select=*&order=created_at.desc&limit=500'),api('/rest/v1/events?select=source,event,created_at,teacher_name,problem,owner_code&order=created_at.desc&limit=10000'),api('/rest/v1/owners?select=*&order=created_at.asc')]);RAW={cs,nt,rt,ev,ow};draw()}
   catch(e){$('#dash').replaceChildren(H('div',{class:'err',text:'تعذّر تحميل البيانات: '+e.message}))}}
 function draw(){
-  const {cs,nt,rt,ev}=D,cnt=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
+  applyF();const {cs,nt,rt,ev}=D,cnt=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
   const avg=rt.length?(rt.reduce((a,b)=>a+(b.stars||0),0)/rt.filter(r=>r.stars).length).toFixed(1):'-';
   const d=$('#dash');d.replaceChildren(
     H('div',{class:'row'},H('span',{class:'muted small',text:'الحساب: '+who}),H('button',{class:'ghost',onclick:load},'تحديث'),H('button',{class:'ghost',onclick:()=>{tok=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}},'خروج')),
     H('div',{class:'stats'},
       ...[['فتح صفحة الأسرة',cnt('parent','open')],['وصل إلى نتيجة (أسر)',cnt('parent','result')],['أرسل حالة (أسر)',cnt('parent','send')],['حالات جديدة',cs.filter(c=>c.status==='new').length],['حالات قيد المتابعة',cs.filter(c=>c.status==='follow').length],['إجمالي الحالات',cs.length],['متوسط التقييم',avg],['عدد التقييمات',rt.length]].map(([t,n])=>H('div',{class:'stat'},H('b',{text:n}),t))),
-    H('div',{class:'tabs'},...[['cases','الحالات'],['ratings','التقييمات والملاحظات'],['teachers','المعلمون المستخدمون'],['problems','المشكلات الأكثر تكراراً']].map(([k,t])=>H('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},t))),
-    tab==='cases'?casesView():tab==='ratings'?ratingsView():tab==='teachers'?teachersView():problemsView())}
+    H('div',{class:'row'},H('span',{class:'small'},'عرض بيانات: '),H('select',{onchange:e=>{OF=e.target.value;draw()}},H('option',{value:'',...(OF===''?{selected:''}:{})},'كل المعلمين'),RAW.ow.map(o=>H('option',{value:o.code,...(OF===o.code?{selected:''}:{})},o.name)),H('option',{value:'none',...(OF==='none'?{selected:''}:{})},'بدون رمز معلم'))),
+    H('div',{class:'tabs'},...[['cases','الحالات'],['owners','معلمو الدمج'],['ratings','التقييمات والملاحظات'],['teachers','المعلمون المستخدمون'],['problems','المشكلات الأكثر تكراراً']].map(([k,t])=>H('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},t))),
+    tab==='owners'?ownersView():tab==='cases'?casesView():tab==='ratings'?ratingsView():tab==='teachers'?teachersView():problemsView())}
 function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('p',{class:'muted',text:'لا توجد حالات بعد.'}));
   cs.forEach(c=>{const ns=nt.filter(n=>n.case_id===c.id);
     const sel=H('select',{},Object.entries(ST).map(([k,t])=>H('option',{value:k,...(k===c.status?{selected:''}:{})},t)));
