@@ -1757,62 +1757,62 @@ const svgOf=(k,inner,m)=>`<svg viewBox="0 0 400 300" role="img" aria-hidden="tru
 const FL=252;
 /* ---- the stories ---- */
 const ST={
- calm:{t:['عندما أغضب','When I feel angry'],
+ calm:{t:['عِنْدَمَا أَغْضَبُ','When I feel angry'],
   s:[
-   {a:'أحياناً لا أحصل على ما أريد.',e:'Sometimes I do not get what I want.',d:'a boy reaches for a toy on a high shelf while an adult shakes her head',f:B=>[B,toy(46,150)+person(180,FL,'neutral','reach')+person(320,FL,'neutral','stop',{kind:'adult',hijab:'#6b5bb5'})+bubble(250,70,'✋',1)]},
-   {a:'أشعر بالغضب، وقلبي يخفق بسرعة.',e:'I feel angry, and my heart beats fast.',d:'the boy looks angry with red cheeks',f:B=>[B,person(200,FL,'angry','down',{s:1.05})+anger(200,92)]},
-   {a:'إذا صرخت أو بكيت بشدة، لا يفهمني أحد جيداً.',e:'If I scream or cry hard, nobody can understand me well.',d:'the boy screams loudly, shown as the wrong choice',m:'x',f:B=>[B,person(190,FL,'shout','cry',{s:1.05})+noise(232,176,1)+noise(148,176,-1)]},
-   {a:'أستطيع أن أتنفس بهدوء، وأطلب المساعدة.',e:'I can breathe calmly and ask for help.',d:'the boy breathes calmly with hands on chest and asks for help',m:'v',f:B=>[B,person(160,FL,'calm','chest',{s:1.05})+bubble(250,96,'🙋',-1)+person(335,FL,'neutral','down',{kind:'adult',hijab:'#6b5bb5'})]},
-   {a:'ثم يساعدني الكبار، وأشعر بالفخر.',e:'Then the adults help me, and I feel proud.',d:'the boy and the adult smile together under a gold star',m:'v',f:B=>[B,person(150,FL,'happy','down')+person(270,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})+star(210,74,30)]}]},
- hands:{t:['يداي للّعب لا للضرب','My hands are for playing, not hitting'],place:'play',
+   {a:'أَحْيَاناً لَا أَحْصُلُ عَلَى مَا أُرِيدُ.',e:'Sometimes I do not get what I want.',d:'a boy reaches for a toy on a high shelf while an adult shakes her head',f:B=>[B,toy(46,150)+person(180,FL,'neutral','reach')+person(320,FL,'neutral','stop',{kind:'adult',hijab:'#6b5bb5'})+bubble(250,70,'✋',1)]},
+   {a:'أَشْعُرُ بِالْغَضَبِ، وَقَلْبِي يَخْفِقُ بِسُرْعَةٍ.',e:'I feel angry, and my heart beats fast.',d:'the boy looks angry with red cheeks',f:B=>[B,person(200,FL,'angry','down',{s:1.05})+anger(200,92)]},
+   {a:'إِذَا صَرَخْتُ أَوْ بَكَيْتُ بِشِدَّةٍ، لَا يَفْهَمُنِي أَحَدٌ جَيِّداً.',e:'If I scream or cry hard, nobody can understand me well.',d:'the boy screams loudly, shown as the wrong choice',m:'x',f:B=>[B,person(190,FL,'shout','cry',{s:1.05})+noise(232,176,1)+noise(148,176,-1)]},
+   {a:'أَسْتَطِيعُ أَنْ أَتَنَفَّسَ بِهُدُوءٍ، وَأَطْلُبَ الْمُسَاعَدَةَ.',e:'I can breathe calmly and ask for help.',d:'the boy breathes calmly with hands on chest and asks for help',m:'v',f:B=>[B,person(160,FL,'calm','chest',{s:1.05})+bubble(250,96,'🙋',-1)+person(335,FL,'neutral','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'ثُمَّ يُسَاعِدُنِي الْكِبَارُ، وَأَشْعُرُ بِالْفَخْرِ.',e:'Then the adults help me, and I feel proud.',d:'the boy and the adult smile together under a gold star',m:'v',f:B=>[B,person(150,FL,'happy','down')+person(270,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})+star(210,74,30)]}]},
+ hands:{t:['يَدَايَ لِلَّعِبِ لَا لِلضَّرْبِ','My hands are for playing, not hitting'],place:'play',
   s:[
-   {a:'أحب اللعب مع أصدقائي.',e:'I love playing with my friends.',d:'two children play happily with blocks',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0'})+toy(176,FL)]},
-   {a:'أحياناً يأخذ صديقي لعبتي، فأغضب.',e:'Sometimes my friend takes my toy, and I get angry.',d:'the friend grabs the toy and the boy is angry',f:B=>[B,person(130,FL,'angry','down')+person(285,FL,'neutral','grab',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+anger(130,92)]},
-   {a:'إذا ضربت صديقي، يتألم ويحزن.',e:'If I hit my friend, he gets hurt and sad.',d:'the boy raises his hand to hit and the friend cries',m:'x',f:B=>[B,person(130,FL,'angry','raise')+person(290,FL,'cry','cry',{shirt:'#4aa8e0',flip:true})]},
-   {a:'أستطيع أن أقول: «توقّف!» أو أطلب المعلمة.',e:'I can say "Stop!" or ask the teacher.',d:'the boy holds up a stop hand and calmly says stop',m:'v',f:B=>[B,person(140,FL,'calm','stop')+bubble(222,92,'✋',1)+person(285,FL,'neutral','down',{shirt:'#4aa8e0',flip:true})]},
-   {a:'فيعود اللعب جميلاً، ويفرح الجميع.',e:'Then the game is fun again, and everyone is happy.',d:'both children play happily with a star above',m:'v',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0'})+toy(176,FL)+star(205,68,28)]}]},
- transition:{t:['حان وقت الانتقال','Time to change activity'],place:'both',
+   {a:'أُحِبُّ اللَّعِبَ مَعَ أَصْدِقَائِي.',e:'I love playing with my friends.',d:'two children play happily with blocks',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0'})+toy(176,FL)]},
+   {a:'أَحْيَاناً يَأْخُذُ صَدِيقِي لُعْبَتِي، فَأَغْضَبُ.',e:'Sometimes my friend takes my toy, and I get angry.',d:'the friend grabs the toy and the boy is angry',f:B=>[B,person(130,FL,'angry','down')+person(285,FL,'neutral','grab',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+anger(130,92)]},
+   {a:'إِذَا ضَرَبْتُ صَدِيقِي، يَتَأَلَّمُ وَيَحْزَنُ.',e:'If I hit my friend, he gets hurt and sad.',d:'the boy raises his hand to hit and the friend cries',m:'x',f:B=>[B,person(130,FL,'angry','raise')+person(290,FL,'cry','cry',{shirt:'#4aa8e0',flip:true})]},
+   {a:'أَسْتَطِيعُ أَنْ أَقُولَ: «تَوَقَّفْ!» أَوْ أَطْلُبَ الْمُعَلِّمَةَ.',e:'I can say "Stop!" or ask the teacher.',d:'the boy holds up a stop hand and calmly says stop',m:'v',f:B=>[B,person(140,FL,'calm','stop')+bubble(222,92,'✋',1)+person(285,FL,'neutral','down',{shirt:'#4aa8e0',flip:true})]},
+   {a:'فَيَعُودُ اللَّعِبُ جَمِيلاً، وَيَفْرَحُ الْجَمِيعُ.',e:'Then the game is fun again, and everyone is happy.',d:'both children play happily with a star above',m:'v',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0'})+toy(176,FL)+star(205,68,28)]}]},
+ transition:{t:['حَانَ وَقْتُ الِانْتِقَالِ','Time to change activity'],place:'both',
   s:[
-   {a:'أستمتع باللعب.',e:'I enjoy playing.',d:'the boy plays happily with blocks',f:B=>[B,person(150,FL,'happy','hold')+toy(206,FL)]},
-   {a:'تقول المعلمة: «انتهى الوقت».',e:'The teacher says, "Time is up."',d:'the adult points to a clock to show playtime is over',f:B=>[B,person(130,FL,'neutral','down')+toy(176,FL)+person(318,FL,'neutral','point',{kind:'adult',hijab:'#6b5bb5'})+clock(260,92,28)]},
-   {a:'إذا رفضت أو بكيت، يتأخر النشاط التالي.',e:'If I refuse or cry, the next activity is delayed.',d:'the boy cries and refuses while the clock keeps going',m:'x',f:B=>[B,person(160,FL,'cry','cry')+clock(290,92,32)]},
-   {a:'أنظر إلى الجدول، وأقول: «حسناً، سأنتقل».',e:'I look at my schedule and say, "OK, I will move on."',d:'the boy looks at a visual schedule and agrees calmly',m:'v',f:B=>[B,board(170,44)+person(110,FL,'calm','reach')+bubble(320,160,'👍',-1)]},
-   {a:'أبدأ نشاطاً جديداً، وأحصل على نجمة.',e:'I start a new activity and get a star.',d:'the boy happily starts a new activity and gets a star',m:'v',f:B=>[B,person(170,FL,'happy','hold')+E(236,200,'📖',44)+star(260,86,30)]}]},
- help:{t:['أطلب المساعدة','I ask for help'],place:'both',
+   {a:'أَسْتَمْتِعُ بِاللَّعِبِ.',e:'I enjoy playing.',d:'the boy plays happily with blocks',f:B=>[B,person(150,FL,'happy','hold')+toy(206,FL)]},
+   {a:'تَقُولُ الْمُعَلِّمَةُ: «انْتَهَى الْوَقْتُ».',e:'The teacher says, "Time is up."',d:'the adult points to a clock to show playtime is over',f:B=>[B,person(130,FL,'neutral','down')+toy(176,FL)+person(318,FL,'neutral','point',{kind:'adult',hijab:'#6b5bb5'})+clock(260,92,28)]},
+   {a:'إِذَا رَفَضْتُ أَوْ بَكَيْتُ، يَتَأَخَّرُ النَّشَاطُ التَّالِي.',e:'If I refuse or cry, the next activity is delayed.',d:'the boy cries and refuses while the clock keeps going',m:'x',f:B=>[B,person(160,FL,'cry','cry')+clock(290,92,32)]},
+   {a:'أَنْظُرُ إِلَى الْجَدْوَلِ، وَأَقُولُ: «حَسَناً، سَأَنْتَقِلُ».',e:'I look at my schedule and say, "OK, I will move on."',d:'the boy looks at a visual schedule and agrees calmly',m:'v',f:B=>[B,board(170,44)+person(110,FL,'calm','reach')+bubble(320,160,'👍',-1)]},
+   {a:'أَبْدَأُ نَشَاطاً جَدِيداً، وَأَحْصُلُ عَلَى نَجْمَةٍ.',e:'I start a new activity and get a star.',d:'the boy happily starts a new activity and gets a star',m:'v',f:B=>[B,person(170,FL,'happy','hold')+E(236,200,'📖',44)+star(260,86,30)]}]},
+ help:{t:['أَطْلُبُ الْمُسَاعَدَةَ','I ask for help'],place:'both',
   s:[
-   {a:'تعطيني المعلمة مهمة.',e:'My teacher gives me a task.',d:'the adult hands the boy a worksheet at a desk',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'neutral','hold')+person(320,FL,'neutral','reach',{kind:'adult',hijab:'#6b5bb5'})]},
-   {a:'أحياناً تبدو المهمة صعبة، فأتعب.',e:'Sometimes the task looks hard, and I get tired.',d:'the boy looks sad at the desk',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'sad','down')]},
-   {a:'إذا رميت الورقة، لا أستطيع أن أتعلم.',e:'If I throw the paper, I cannot learn.',d:'the boy angrily throws the worksheet',m:'x',f:B=>[B,desk(120,196,130)+paper(250,100,60,44,-25)+person(92,FL,'angry','raise')]},
-   {a:'أرفع يدي وأقول: «أحتاج إلى مساعدة».',e:'I raise my hand and say, "I need help."',d:'the boy raises his hand and asks for help',m:'v',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'calm','up')+bubble(230,92,'🙋',1)+person(330,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})]},
-   {a:'تساعدني المعلمة، فأُنهي المهمة وأفرح.',e:'The teacher helps me, I finish the task, and I feel happy.',d:'the adult helps; the finished paper has a check mark and a star',m:'v',f:B=>[B,desk(110,196,150)+paper(150,172,60,30,0,true)+person(92,FL,'happy','down')+person(318,FL,'happy','point',{kind:'adult',hijab:'#6b5bb5'})+star(220,84,28)]}]},
- sit:{t:['أجلس في مقعدي','I stay in my seat'],place:'class',
+   {a:'تُعْطِينِي الْمُعَلِّمَةُ مُهِمَّةً.',e:'My teacher gives me a task.',d:'the adult hands the boy a worksheet at a desk',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'neutral','hold')+person(320,FL,'neutral','reach',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'أَحْيَاناً تَبْدُو الْمُهِمَّةُ صَعْبَةً، فَأَتْعَبُ.',e:'Sometimes the task looks hard, and I get tired.',d:'the boy looks sad at the desk',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'sad','down')]},
+   {a:'إِذَا رَمَيْتُ الْوَرَقَةَ، لَا أَسْتَطِيعُ أَنْ أَتَعَلَّمَ.',e:'If I throw the paper, I cannot learn.',d:'the boy angrily throws the worksheet',m:'x',f:B=>[B,desk(120,196,130)+paper(250,100,60,44,-25)+person(92,FL,'angry','raise')]},
+   {a:'أَرْفَعُ يَدِي وَأَقُولُ: «أَحْتَاجُ إِلَى مُسَاعَدَةٍ».',e:'I raise my hand and say, "I need help."',d:'the boy raises his hand and asks for help',m:'v',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'calm','up')+bubble(230,92,'🙋',1)+person(330,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'تُسَاعِدُنِي الْمُعَلِّمَةُ، فَأُنْهِي الْمُهِمَّةَ وَأَفْرَحُ.',e:'The teacher helps me, I finish the task, and I feel happy.',d:'the adult helps; the finished paper has a check mark and a star',m:'v',f:B=>[B,desk(110,196,150)+paper(150,172,60,30,0,true)+person(92,FL,'happy','down')+person(318,FL,'happy','point',{kind:'adult',hijab:'#6b5bb5'})+star(220,84,28)]}]},
+ sit:{t:['أَجْلِسُ فِي مَقْعَدِي','I stay in my seat'],place:'class',
   s:[
-   {a:'أجلس على مقعدي في الصف.',e:'I sit on my chair in class.',d:'the boy sits at his desk and listens happily',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'happy','hold',{sit:true})]},
-   {a:'أحياناً أشعر بالرغبة في الحركة.',e:'Sometimes I feel like moving around.',d:'the boy looks restless',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'neutral','down',{sit:true})+E(150,70,'〰️',26)]},
-   {a:'إذا تركت مقعدي دون إذن، أفوّت الدرس.',e:'If I leave my seat without permission, I miss the lesson.',d:'the boy walks away leaving an empty chair',m:'x',f:B=>[B,desk(165,182,150)+chair(100,208)+person(340,FL,'neutral','down',{flip:true})+E(240,150,'📖',34)]},
-   {a:'أرفع يدي وأقول: «هل أستطيع أن أستريح؟»',e:'I raise my hand and ask, "May I take a break?"',d:'the boy raises his hand and asks for a short break',m:'v',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'calm','up',{sit:true})+bubble(215,86,'⏸️',1)+person(345,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})]},
-   {a:'ثم أعود إلى مقعدي وأتعلم مع أصدقائي.',e:'Then I go back to my seat and learn with my friends.',d:'the boy sits back at his desk and gets a star',m:'v',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'happy','hold',{sit:true})+paper(196,176,56,22,0,true)+star(270,84,28)]}]},
- kind:{t:['كلماتي هادئة ولطيفة','My words are calm and kind'],place:'both',
+   {a:'أَجْلِسُ عَلَى مَقْعَدِي فِي الصَّفِّ.',e:'I sit on my chair in class.',d:'the boy sits at his desk and listens happily',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'happy','hold',{sit:true})]},
+   {a:'أَحْيَاناً أَشْعُرُ بِالرَّغْبَةِ فِي الْحَرَكَةِ.',e:'Sometimes I feel like moving around.',d:'the boy looks restless',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'neutral','down',{sit:true})+E(150,70,'〰️',26)]},
+   {a:'إِذَا تَرَكْتُ مَقْعَدِي دُونَ إِذْنٍ، أُفَوِّتُ الدَّرْسَ.',e:'If I leave my seat without permission, I miss the lesson.',d:'the boy walks away leaving an empty chair',m:'x',f:B=>[B,desk(165,182,150)+chair(100,208)+person(340,FL,'neutral','down',{flip:true})+E(240,150,'📖',34)]},
+   {a:'أَرْفَعُ يَدِي وَأَقُولُ: «هَلْ أَسْتَطِيعُ أَنْ أَسْتَرِيحَ؟»',e:'I raise my hand and ask, "May I take a break?"',d:'the boy raises his hand and asks for a short break',m:'v',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'calm','up',{sit:true})+bubble(215,86,'⏸️',1)+person(345,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'ثُمَّ أَعُودُ إِلَى مَقْعَدِي وَأَتَعَلَّمُ مَعَ أَصْدِقَائِي.',e:'Then I go back to my seat and learn with my friends.',d:'the boy sits back at his desk and gets a star',m:'v',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'happy','hold',{sit:true})+paper(196,176,56,22,0,true)+star(270,84,28)]}]},
+ kind:{t:['كَلِمَاتِي هَادِئَةٌ وَلَطِيفَةٌ','My words are calm and kind'],place:'both',
   s:[
-   {a:'أتحدث مع الآخرين كل يوم.',e:'I talk with other people every day.',d:'two children chat happily',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+bubble(155,86,'💬',1)]},
-   {a:'أحياناً أغضب، فأريد أن أصرخ.',e:'Sometimes I get angry and want to shout.',d:'the boy feels angry',f:B=>[B,person(200,FL,'angry','down',{s:1.05})+anger(200,92)]},
-   {a:'الصراخ والكلمات المؤذية تُحزن من حولي.',e:'Shouting and hurtful words make people around me sad.',d:'the boy shouts and the friend covers his ears sadly',m:'x',f:B=>[B,person(120,FL,'shout','down')+noise(166,176,1)+person(290,FL,'sad','cry',{shirt:'#4aa8e0',flip:true})]},
-   {a:'أستطيع أن أقول بصوت هادئ: «أنا غاضب».',e:'I can say in a calm voice, "I am angry."',d:'the boy says in a calm voice that he is angry',m:'v',f:B=>[B,person(140,FL,'calm','chest')+bubble(232,92,'😠',1)+person(290,FL,'happy','down',{shirt:'#4aa8e0',flip:true})]},
-   {a:'فيفهمني الجميع، ويحبون الحديث معي.',e:'Then everyone understands me and likes talking with me.',d:'both children smile with a heart',m:'v',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+E(205,84,'💛',44)]}]},
- turns:{t:['أنتظر دوري','I wait for my turn'],place:'both',
+   {a:'أَتَحَدَّثُ مَعَ الْآخَرِينَ كُلَّ يَوْمٍ.',e:'I talk with other people every day.',d:'two children chat happily',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+bubble(155,86,'💬',1)]},
+   {a:'أَحْيَاناً أَغْضَبُ، فَأُرِيدُ أَنْ أَصْرُخَ.',e:'Sometimes I get angry and want to shout.',d:'the boy feels angry',f:B=>[B,person(200,FL,'angry','down',{s:1.05})+anger(200,92)]},
+   {a:'الصُّرَاخُ وَالْكَلِمَاتُ الْمُؤْذِيَةُ تُحْزِنُ مَنْ حَوْلِي.',e:'Shouting and hurtful words make people around me sad.',d:'the boy shouts and the friend covers his ears sadly',m:'x',f:B=>[B,person(120,FL,'shout','down')+noise(166,176,1)+person(290,FL,'sad','cry',{shirt:'#4aa8e0',flip:true})]},
+   {a:'أَسْتَطِيعُ أَنْ أَقُولَ بِصَوْتٍ هَادِئٍ: «أَنَا غَاضِبٌ».',e:'I can say in a calm voice, "I am angry."',d:'the boy says in a calm voice that he is angry',m:'v',f:B=>[B,person(140,FL,'calm','chest')+bubble(232,92,'😠',1)+person(290,FL,'happy','down',{shirt:'#4aa8e0',flip:true})]},
+   {a:'فَيَفْهَمُنِي الْجَمِيعُ، وَيُحِبُّونَ الْحَدِيثَ مَعِي.',e:'Then everyone understands me and likes talking with me.',d:'both children smile with a heart',m:'v',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+E(205,84,'💛',44)]}]},
+ turns:{t:['أَنْتَظِرُ دَوْرِي','I wait for my turn'],place:'both',
   s:[
-   {a:'يلعب صديقي بلعبة أحبها.',e:'My friend is playing with a toy I like.',d:'the friend holds a toy while the boy watches',f:B=>[B,person(120,FL,'neutral','down')+person(280,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})+toy(176,FL)]},
-   {a:'أريدها الآن، فأنزعج.',e:'I want it now, so I feel upset.',d:'the boy looks upset and wants the toy',f:B=>[B,person(120,FL,'angry','reach')+person(280,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+anger(120,92)]},
-   {a:'إذا أخذتها بسرعة، يحزن صديقي.',e:'If I grab it fast, my friend gets sad.',d:'the boy grabs the toy and the friend cries',m:'x',f:B=>[B,person(130,FL,'angry','grab')+person(285,FL,'cry','cry',{shirt:'#4aa8e0',flip:true})+toy(190,FL)]},
-   {a:'أقول: «هل أستطيع اللعب بعدك؟» وأنتظر دوري.',e:'I say, "Can I play after you?" and I wait my turn.',d:'the boy asks politely and waits',m:'v',f:B=>[B,person(120,FL,'calm','up')+bubble(196,92,'🙋',1)+E(160,70,'⏳',30)+person(285,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})]},
-   {a:'ثم يأتي دوري، ونلعب معاً بسعادة.',e:'Then it is my turn, and we play together happily.',d:'both children play together and a star shines above',m:'v',f:B=>[B,person(130,FL,'happy','hold')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+star(205,68,28)]}]},
- screenoff:{t:['أُنهي وقت الشاشة','I finish my screen time'],place:'home',
+   {a:'يَلْعَبُ صَدِيقِي بِلُعْبَةٍ أُحِبُّهَا.',e:'My friend is playing with a toy I like.',d:'the friend holds a toy while the boy watches',f:B=>[B,person(120,FL,'neutral','down')+person(280,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})+toy(176,FL)]},
+   {a:'أُرِيدُهَا الْآنَ، فَأَنْزَعِجُ.',e:'I want it now, so I feel upset.',d:'the boy looks upset and wants the toy',f:B=>[B,person(120,FL,'angry','reach')+person(280,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+anger(120,92)]},
+   {a:'إِذَا أَخَذْتُهَا بِسُرْعَةٍ، يَحْزَنُ صَدِيقِي.',e:'If I grab it fast, my friend gets sad.',d:'the boy grabs the toy and the friend cries',m:'x',f:B=>[B,person(130,FL,'angry','grab')+person(285,FL,'cry','cry',{shirt:'#4aa8e0',flip:true})+toy(190,FL)]},
+   {a:'أَقُولُ: «هَلْ أَسْتَطِيعُ اللَّعِبَ بَعْدَكَ؟» وَأَنْتَظِرُ دَوْرِي.',e:'I say, "Can I play after you?" and I wait my turn.',d:'the boy asks politely and waits',m:'v',f:B=>[B,person(120,FL,'calm','up')+bubble(196,92,'🙋',1)+E(160,70,'⏳',30)+person(285,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})]},
+   {a:'ثُمَّ يَأْتِي دَوْرِي، وَنَلْعَبُ مَعاً بِسَعَادَةٍ.',e:'Then it is my turn, and we play together happily.',d:'both children play together and a star shines above',m:'v',f:B=>[B,person(130,FL,'happy','hold')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+star(205,68,28)]}]},
+ screenoff:{t:['أُنْهِي وَقْتَ الشَّاشَةِ','I finish my screen time'],place:'home',
   s:[
-   {a:'أحب مشاهدة الشاشة.',e:'I like watching the screen.',d:'the boy happily watches a tablet on the sofa',f:B=>[B,sofa(110,250)+person(185,FL-6,'happy','hold',{sit:true})+tablet(232,176)]},
-   {a:'تقول أمي: «انتهى الوقت».',e:'Mom says, "Time is up."',d:'the mother points to the clock',f:B=>[B,person(120,FL,'neutral','hold')+tablet(150,166)+person(310,FL,'neutral','point',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})+clock(250,90,28)]},
-   {a:'إذا صرخت أو تمسكت بالجهاز، يحزن أهلي.',e:'If I scream or hold on to the device, my family gets sad.',d:'the boy cries holding the tablet tightly',m:'x',f:B=>[B,person(150,FL,'cry','grab')+tablet(206,160)+person(320,FL,'sad','down',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})]},
-   {a:'أُطفئ الجهاز وأقول: «حسناً».',e:'I turn the device off and say, "OK."',d:'the boy calmly puts the tablet down',m:'v',f:B=>[B,desk(220,206,120)+tablet(250,172)+person(140,FL,'calm','reach')+bubble(300,92,'👍',-1)]},
-   {a:'ثم أرسم أو ألعب، ويفخر بي أهلي.',e:'Then I draw or play, and my family is proud of me.',d:'the boy draws happily while his mother smiles',m:'v',f:B=>[B,person(140,FL,'happy','hold')+paper(190,196,60,40,-8)+person(310,FL,'happy','down',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})+star(215,82,28)]}]}
+   {a:'أُحِبُّ مُشَاهَدَةَ الشَّاشَةِ.',e:'I like watching the screen.',d:'the boy happily watches a tablet on the sofa',f:B=>[B,sofa(110,250)+person(185,FL-6,'happy','hold',{sit:true})+tablet(232,176)]},
+   {a:'تَقُولُ أُمِّي: «انْتَهَى الْوَقْتُ».',e:'Mom says, "Time is up."',d:'the mother points to the clock',f:B=>[B,person(120,FL,'neutral','hold')+tablet(150,166)+person(310,FL,'neutral','point',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})+clock(250,90,28)]},
+   {a:'إِذَا صَرَخْتُ أَوْ تَمَسَّكْتُ بِالْجِهَازِ، يَحْزَنُ أَهْلِي.',e:'If I scream or hold on to the device, my family gets sad.',d:'the boy cries holding the tablet tightly',m:'x',f:B=>[B,person(150,FL,'cry','grab')+tablet(206,160)+person(320,FL,'sad','down',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})]},
+   {a:'أُطْفِئُ الْجِهَازَ وَأَقُولُ: «حَسَناً».',e:'I turn the device off and say, "OK."',d:'the boy calmly puts the tablet down',m:'v',f:B=>[B,desk(220,206,120)+tablet(250,172)+person(140,FL,'calm','reach')+bubble(300,92,'👍',-1)]},
+   {a:'ثُمَّ أَرْسُمُ أَوْ أَلْعَبُ، وَيَفْخَرُ بِي أَهْلِي.',e:'Then I draw or play, and my family is proud of me.',d:'the boy draws happily while his mother smiles',m:'v',f:B=>[B,person(140,FL,'happy','hold')+paper(190,196,60,40,-8)+person(310,FL,'happy','down',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})+star(215,82,28)]}]}
 };
 /* which problem uses which story (family / teacher use different problem ids) */
 const MAP_FAM={tantrum:'calm',aggr:'hands',trans:'transition',screen:'screenoff',sib:'turns',words:'kind',home:'help',chores:'help',takes:'turns',selfinj:null};
@@ -1820,6 +1820,14 @@ const MAP_TEA={tantrum:'calm',aggr:'hands',peer:'hands',trans:'transition',seat:
 const storyKey=id=>(IS_FAM?MAP_FAM:MAP_TEA)[id]||null;
 const U={ar:{title:'قصة اجتماعية',intro:'قصة من خمسة مشاهد بجمل قصيرة. اقرأها مع الطفل في وقت هادئ وقبل الموقف، وليس أثناء الغضب.',read:'🔊 اقرأ القصة',stop:'⏹ إيقاف',print:'🖨 طباعة',copy:'نسخ النص',prompt:'برومت لتوليد الصور',img:'غيّر الصورة',note:'الرسومات داخل المنصة بسيطة. يمكنك استبدال أي مشهد بصورة تولّدها أنت بزر «غيّر الصورة»، أو استخدم البرومت لتوليد صور مناسبة.',cap:['الموقف','الشعور','ما يحدث','ما أفعله','النتيجة'],copied:'تم النسخ',pc:'تم نسخ البرومت'},
  en:{title:'Social story',intro:'A five-scene story with short sentences. Read it with the child at a calm time, before the situation, not during anger.',read:'🔊 Read the story',stop:'⏹ Stop',print:'🖨 Print',copy:'Copy text',prompt:'Image prompt',img:'Change picture',note:'The built-in drawings are simple. You can replace any scene with an image you generate using "Change picture", or use the prompt to generate better ones.',cap:['Situation','Feeling','What happens','What I do','Result'],copied:'Copied',pc:'Prompt copied'}};
+const HK={'\u064E':'fa','\u064F':'da','\u0650':'ki','\u0652':'su','\u0651':'sh','\u064B':'tn','\u064C':'tn','\u064D':'tn'};
+function colored(t){const f=document.createDocumentFragment();let buf='';
+  const flush=()=>{if(buf){f.append(document.createTextNode(buf));buf=''}};
+  for(const ch of t){const c=HK[ch];if(c){flush();const sp=document.createElement('span');sp.className='hk '+c;sp.textContent=ch;f.append(sp)}else buf+=ch}
+  flush();return f}
+const hasTashkeel=t=>/[\u064B-\u0652]/.test(t);
+const LEG=[['fa','فَتْحَة'],['da','ضَمَّة'],['ki','كَسْرَة'],['su','سُكُون'],['sh','شَدَّة'],['tn','تَنْوِين']];
+function legend(){const d=document.createElement('div');d.className='legend noprint';d.append(document.createTextNode('ألوان الحركات: '));LEG.forEach(([c,n])=>{const s=document.createElement('span');s.className='lg';const m=document.createElement('span');m.className='hk '+c;m.textContent='\u25CF';s.append(m,document.createTextNode(' '+n));d.append(s)});return d}
 const tt=()=>U[SL()==='en'?'en':'ar'];
 function story(key){const s=ST[key];const L=SL()==='en'?1:0;const place=s.place==='both'?(IS_FAM?'home':'class'):(s.place||(IS_FAM?'home':'class'));
   return{key,title:s.t[L],place,scenes:s.s.map((x,i)=>({n:i+1,text:L?x.e:x.a,d:x.d,m:x.m,svg:(()=>{const r=x.f(place);return svgOf(r[0],r[1],x.m)})()}))}}
@@ -1835,6 +1843,9 @@ function ensureCss(){if(document.getElementById('storyCss'))return;const c=docum
 .story{border:1px solid var(--line,#d5dde1);border-radius:16px;padding:14px;margin:12px 0;background:var(--surface,#fff)}
 .story h3{margin:0 0 4px}.story .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
 .story .sc{border:1px solid var(--line,#d5dde1);border-radius:14px;padding:8px;background:var(--bg,#fff)}
+.story .hk{font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}.story .fa{color:#d62828}.story .da{color:#1f9d3a}.story .ki{color:#1f6fe0}.story .su{color:#8a3fc7}.story .sh{color:#e07b00}.story .tn{color:#d81b78}
+.story .legend{font-size:.85rem;margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.story .lg{white-space:nowrap}
+.story .tx{font-size:1.25rem;line-height:2.2}
 .story .cap{font-size:.78rem;opacity:.75;margin:6px 2px 0;font-weight:700}.story .tx{font-size:1.12rem;line-height:1.9;margin:4px 2px;font-weight:600}
 .story .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.story .mini{padding:4px 12px;border-radius:99px;border:1px solid var(--line,#c8d2d7);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
 .story .sc img.up{width:100%;height:auto;display:block;border-radius:14px;border:4px solid #d5dde1}
@@ -1845,12 +1856,12 @@ html.printing .story{border:0}html.printing .story .grid{grid-template-columns:1
 function storyNode(key){
   ensureCss();const st=story(key),u=tt();
   const node=h('div',{class:'story',id:'story-'+key});
-  node.append(h('h3',{},u.title+': '+st.title),h('p',{class:'muted small'},u.intro));
+  node.append(h('h3',{},u.title+': '+st.title),h('p',{class:'muted small'},u.intro));if(SL()!=='en')node.append(legend());
   const grid=h('div',{class:'grid'});
   st.scenes.forEach((sc,i)=>{const cell=h('div',{class:'sc'});const pic=h('div',{class:'pic'});pic.innerHTML=sc.svg;
     const file=h('input',{type:'file',accept:'image/*',class:'noprint',hidden:true});
     file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{pic.replaceChildren();const im=document.createElement('img');im.className='up';im.alt='';im.src=r.result;pic.append(im)};r.readAsDataURL(f)});
-    cell.append(pic,h('div',{class:'cap'},sc.n+'. '+u.cap[i]),h('div',{class:'tx'},sc.text),
+    cell.append(pic,h('div',{class:'cap'},sc.n+'. '+u.cap[i]),h('div',{class:'tx'},hasTashkeel(sc.text)?colored(sc.text):sc.text),
       h('div',{class:'row noprint'},h('button',{type:'button',class:'mini',onclick:()=>{stopRead();speak(sc.text,0,true)}},'🔊'),h('button',{type:'button',class:'mini',onclick:()=>file.click()},u.img),file));
     grid.append(cell)});
   const all=st.scenes.map(s=>s.text).join(' ');
