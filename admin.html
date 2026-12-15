@@ -92,7 +92,7 @@ function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('
       ns.map(n=>H('div',{class:'note '+(n.author==='teacher'?'t':''),text:(n.author==='teacher'?'أنتِ: ':'الأسرة/المعلم: ')+n.body})),
       reply,H('div',{class:'row'},H('button',{onclick:async()=>{if(!reply.value.trim())return;try{await api('/rest/v1/case_notes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({case_id:c.id,author:'teacher',body:reply.value.trim()})});load()}catch(e){msg.textContent='تعذّر الإرسال: '+e.message}}},'إرسال الردّ')))) });return w}
 function storyBox(c){const cat=STORY.catalog(),G={gen:'عام',asd:'اضطراب طيف التوحد',id:'إعاقة ذهنية (مبسّط)'};
-  const sel=H('select',{},H('option',{value:''},'— بدون قصة —'),['gen','asd','id'].map(g=>H('optgroup',{label:G[g]},cat.filter(x=>x.g===g).map(x=>H('option',{value:x.key,...(x.key===c.story_key?{selected:''}:{})},x.title)))));
+  const sel=H('select',{},H('option',{value:''},'— بدون قصة —'),[['عام · المدرسة',x=>x.g==='gen'&&x.p==='school'],['عام · المنزل',x=>x.g==='gen'&&x.p==='home'],[G.asd,x=>x.g==='asd'],[G.id,x=>x.g==='id']].map(([lb,fl])=>H('optgroup',{label:lb},cat.filter(fl).map(x=>H('option',{value:x.key,...(x.key===c.story_key?{selected:''}:{})},x.title)))));
   const m=H('span',{class:'muted small'}),pv=H('div');
   const lab=H('div',{class:'small',text:c.story_key?'القصة المعيّنة: '+((cat.find(x=>x.key===c.story_key)||{}).title||c.story_key):'لم تُعيَّن قصة بعد'});
   return H('div',{style:'margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:10px'},H('b',{class:'small',text:'القصة الاجتماعية'}),lab,

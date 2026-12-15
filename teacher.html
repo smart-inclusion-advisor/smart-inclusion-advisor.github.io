@@ -1867,6 +1867,73 @@ const ST={
    {a:'أَقِفُ خَلْفَ صَدِيقِي.',e:'I stand behind my friend.',d:'the child stands right behind a friend in line',m:'v',f:B=>[B,person(230,FL,'neutral','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})+person(130,FL,'happy','down',{flip:true})]},
    {a:'أَنْتَظِرُ بِهُدُوءٍ.',e:'I wait quietly.',d:'three children wait calmly in line, one star above',m:'v',f:B=>[B,person(110,FL,'calm','down',{flip:true})+person(210,FL,'calm','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})+person(305,FL,'calm','down',{flip:true,shirt:'#2e9e5b',hair:'#222'})+star(200,60,26)]}]}
 };
+/* ---- school library, batch 1 (general level) ---- */
+const KD=(x,emo,pose,o)=>person(x,FL,emo,pose,o);
+const FR=(x,emo,pose,o)=>person(x,FL,emo,pose,Object.assign({flip:true,shirt:'#4aa8e0',hair:'#222'},o||{}));
+const TC=(x,emo,pose,o)=>person(x,FL,emo,pose,Object.assign({kind:'adult',hijab:'#6b5bb5'},o||{}));
+const S=(a,e,d,m,f)=>{const r={a,e,d,f};if(m)r.m=m;return r};
+Object.assign(ST,{
+ raise:{t:['أَرْفَعُ يَدِي قَبْلَ الْكَلَامِ','I raise my hand before I talk'],place:'class',s:[
+  S('أَنَا أُرِيدُ أَنْ أَتَكَلَّمَ فِي الصَّفِّ.','I want to say something in class.','the boy thinks of something to say in class',0,B=>[B,KD(200,'happy','down',{s:1.05})+bubble(280,70,'💭',-1)]),
+  S('الْمُعَلِّمَةُ تَشْرَحُ، وَزُمَلَائِي يَسْتَمِعُونَ.','The teacher is explaining and my classmates are listening.','the teacher explains and a friend listens',0,B=>[B,TC(300,'neutral','point')+FR(150,'calm','down')+board(30,40)]),
+  S('إِذَا تَكَلَّمْتُ دُونَ إِذْنٍ، لَا نَسْمَعُ الدَّرْسَ جَيِّداً.','If I talk without permission, we cannot hear the lesson well.','the boy shouts out in class',  'x',B=>[B,KD(190,'shout','cry')+noise(232,176,1)+noise(148,176,-1)+TC(335,'sad','down')]),
+  S('أَرْفَعُ يَدِي وَأَنْتَظِرُ بِهُدُوءٍ.','I raise my hand and wait quietly.','the boy raises his hand calmly','v',B=>[B,KD(160,'calm','raise')+TC(320,'neutral','down')]),
+  S('تُعْطِينِي الْمُعَلِّمَةُ الْفُرْصَةَ، فَأَتَكَلَّمُ.','The teacher gives me a turn, and I speak.','the teacher nods and the boy speaks happily','v',B=>[B,KD(150,'happy','down')+bubble(230,90,'💬',1)+TC(320,'happy','point')+star(215,40,24)])]},
+ listen:{t:['أَسْتَمِعُ إِلَى الْمُعَلِّمَةِ','I listen to the teacher'],place:'class',s:[
+  S('الْمُعَلِّمَةُ تَقِفُ أَمَامَ الصَّفِّ لِتَشْرَحَ.','The teacher stands in front of the class to explain.','the teacher stands by the board',0,B=>[B,TC(250,'happy','point')+board(60,50)]),
+  S('أَنْظُرُ إِلَيْهَا وَأُصْغِي بِأُذُنَيَّ.','I look at her and listen with my ears.','the boy looks toward the teacher and listens',0,B=>[B,KD(120,'calm','down')+TC(300,'neutral','point')+E(120,54,'👂',30)]),
+  S('إِذَا لَعِبْتُ بِأَدَوَاتِي، يَفُوتُنِي الشَّرْحُ.','If I play with my things, I miss the explanation.','the boy plays with toys while the teacher talks','x',B=>[B,toy(60,200)+KD(150,'neutral','hold')+TC(320,'sad','point')]),
+  S('أُبْقِي يَدَيَّ عَلَى الطَّاوِلَةِ وَأَنْظُرُ إِلَى السَّبُّورَةِ.','I keep my hands on the desk and look at the board.','the boy sits calmly with hands still','v',B=>[B,desk(70,176,150)+KD(150,'calm','down')+board(240,60)]),
+  S('أَفْهَمُ الدَّرْسَ، وَتَفْرَحُ الْمُعَلِّمَةُ بِي.','I understand the lesson and the teacher is happy with me.','the boy and teacher smile under a star','v',B=>[B,KD(150,'happy','down')+TC(270,'happy','down')+star(210,70,28)])]},
+ tidy:{t:['أُرَتِّبُ أَدَوَاتِي','I tidy my things'],place:'class',s:[
+  S('انْتَهَتِ الْحِصَّةُ.','The lesson is over.','a bell rings, the lesson ends',0,B=>[B,bell(200,60)+KD(130,'neutral','down')]),
+  S('أَدَوَاتِي وَكُتُبِي عَلَى الطَّاوِلَةِ.','My things and books are on the desk.','books and a paper on the desk',0,B=>[B,desk(90,176,220)+book(120,124,'#e5534b')+book(170,124,'#3b82c4')+paper(240,138,38,38,0)+KD(60,'neutral','down')]),
+  S('أَضَعُ كُلَّ شَيْءٍ فِي حَقِيبَتِي.','I put everything in my bag.','the boy puts books into an open bag',0,B=>[B,bag(240,190,true)+KD(150,'neutral','reach')+book(190,150,'#e5534b')]),
+  S('أُغْلِقُ الْحَقِيبَةَ وَأَتَأَكَّدُ أَنَّ الطَّاوِلَةَ نَظِيفَةٌ.','I close the bag and check that the desk is clean.','the boy closes the bag, the desk is clear','v',B=>[B,desk(90,176,220)+bag(240,190,false)+KD(150,'calm','down')]),
+  S('أَجِدُ أَدَوَاتِي بِسُهُولَةٍ فِي الْيَوْمِ التَّالِي.','I find my things easily the next day.','the boy smiles holding his bag','v',B=>[B,KD(170,'happy','down')+bag(220,190,false)+star(210,60,26)])]},
+ bellst:{t:['عِنْدَمَا يَرِنُّ الْجَرَسُ','When the bell rings'],place:'class',s:[
+  S('فِي الْمَدْرَسَةِ جَرَسٌ يَرِنُّ فِي أَوْقَاتٍ مُحَدَّدَةٍ.','At school there is a bell that rings at set times.','a school bell',0,B=>[B,bell(200,80)+noise(236,96,1)+noise(164,96,-1)]),
+  S('الْجَرَسُ يُخْبِرُنَا أَنَّ الْوَقْتَ قَدْ تَغَيَّرَ.','The bell tells us that it is time for something new.','a clock and a bell',0,B=>[B,clock(140,110,44)+bell(270,90)]),
+  S('قَدْ يَكُونُ صَوْتُهُ عَالِياً، وَيُمْكِنُنِي أَنْ أَضَعَ يَدَيَّ عَلَى أُذُنَيَّ.','It may be loud, and I can put my hands on my ears.','the boy covers his ears',0,B=>[B,KD(200,'sad','ears')+noise(250,176,1)]),
+  S('أَتَوَقَّفُ عَمَّا أَفْعَلُهُ وَأُرَتِّبُ أَغْرَاضِي.','I stop what I am doing and put my things away.','the boy stops and tidies his bag','v',B=>[B,KD(130,'calm','down')+bag(220,190,true)]),
+  S('أَمْشِي مَعَ زُمَلَائِي إِلَى مَكَانِي التَّالِي.','I walk with my classmates to the next place.','children walk together','v',B=>[B,KD(110,'happy','point')+FR(230,'happy','down')+FR(320,'happy','down',{shirt:'#2e9e5b'})])]},
+ sched:{t:['عِنْدَمَا يَتَغَيَّرُ الْجَدْوَلُ','When the schedule changes'],place:'class',s:[
+  S('أَعْرِفُ جَدْوَلِي، وَأُحِبُّ أَنْ أَعْرِفَ مَاذَا سَيَحْدُثُ.','I know my schedule, and I like to know what will happen.','a schedule board',0,B=>[B,board(130,60)+KD(80,'happy','point')]),
+  S('أَحْيَاناً يَتَغَيَّرُ الْجَدْوَلُ، وَهَذَا يَحْدُثُ لِلْجَمِيعِ.','Sometimes the schedule changes, and this happens to everyone.','a question mark over the board',0,B=>[B,board(130,60)+qmark(300,70)]),
+  S('قَدْ أَشْعُرُ بِالْقَلَقِ.','I might feel worried.','the boy looks worried',0,B=>[B,KD(200,'sad','down',{s:1.05})]),
+  S('أَتَنَفَّسُ بِهُدُوءٍ وَأَسْأَلُ الْمُعَلِّمَةَ: مَاذَا سَنَفْعَلُ الْآنَ؟','I breathe calmly and ask the teacher: what are we doing now?','the boy breathes and asks the teacher','v',B=>[B,KD(130,'calm','chest')+bubble(210,90,'🙋',-1)+TC(320,'neutral','down')]),
+  S('تُخْبِرُنِي الْمُعَلِّمَةُ، وَأَسْتَطِيعُ أَنْ أُجَرِّبَ.','The teacher tells me, and I can try.','the teacher explains and the boy is calm','v',B=>[B,KD(140,'happy','down')+TC(280,'happy','point')+star(210,60,24)])]},
+ brk:{t:['أَطْلُبُ اسْتِرَاحَةً','I ask for a break'],place:'class',s:[
+  S('أَحْيَاناً أَشْعُرُ بِالتَّعَبِ أَوْ بِالضِّيقِ فِي الصَّفِّ.','Sometimes I feel tired or upset in class.','the boy looks upset',0,B=>[B,KD(200,'sad','down',{s:1.05})]),
+  S('لَا أُرِيدُ أَنْ أَصْرُخَ أَوْ أَهْرُبَ.','I do not want to scream or run away.','the boy wants to stay calm','x',B=>[B,KD(200,'shout','cry')+noise(250,176,1)]),
+  S('أَرْفَعُ بِطَاقَةَ الِاسْتِرَاحَةِ أَوْ أَقُولُ: «أُرِيدُ اسْتِرَاحَةً».','I hold up the break card or say: "I need a break."','the boy raises a card and asks the teacher','v',B=>[B,KD(140,'calm','raise')+bubble(215,84,'✋',1)+TC(320,'neutral','down')]),
+  S('أَجْلِسُ فِي الرُّكْنِ الْهَادِئِ وَأَتَنَفَّسُ.','I sit in the quiet corner and breathe.','the boy breathes in a quiet corner','v',B=>[B,KD(200,'calm','chest',{s:1.05})]),
+  S('أَعُودُ إِلَى مَكَانِي، وَأَشْعُرُ بِالْهُدُوءِ.','I go back to my place, and I feel calm.','the boy returns smiling','v',B=>[B,KD(170,'happy','down')+star(210,70,26)])]},
+ sayno:{t:['أَقُولُ «لَا» بِلُطْفٍ','I say "no" kindly'],place:'class',s:[
+  S('أَحْيَاناً يَطْلُبُ مِنِّي زَمِيلِي شَيْئاً لَا أُرِيدُهُ.','Sometimes a classmate asks for something I do not want to give.','a friend reaches for the boy\'s toy',0,B=>[B,toy(140,200)+KD(110,'neutral','hold')+FR(320,'neutral','reach')]),
+  S('يَحِقُّ لِي أَنْ أَقُولَ «لَا».','I am allowed to say "no".','the boy thinks',0,B=>[B,KD(200,'calm','down',{s:1.05})+bubble(280,70,'💭',-1)]),
+  S('لَا أَدْفَعُهُ وَلَا أَصْرُخُ.','I do not push him or shout.','the boy shouts and pushes','x',B=>[B,KD(150,'angry','grab')+anger(150,90)+FR(300,'sad','down')]),
+  S('أَقُولُ بِصَوْتٍ هَادِئٍ: «لَا، شُكْراً».','I say in a calm voice: "No, thank you."','the boy says no calmly','v',B=>[B,KD(130,'calm','stop')+bubble(215,88,'✋',1)+FR(320,'neutral','down')]),
+  S('يَفْهَمُنِي زَمِيلِي، وَنَبْقَى أَصْدِقَاءَ.','My classmate understands me, and we stay friends.','both children smile','v',B=>[B,KD(150,'happy','down')+FR(260,'happy','down')+star(205,70,26)])]},
+ joinplay:{t:['أَلْعَبُ مَعَ أَصْدِقَائِي','I play with my friends'],place:'play',s:[
+  S('فِي الْفُرْصَةِ أَرَى أَطْفَالاً يَلْعَبُونَ.','At break I see children playing.','children play together',0,B=>[B,FR(240,'happy','down')+FR(330,'happy','down',{shirt:'#2e9e5b'})+toy(270,150)+KD(90,'neutral','down')]),
+  S('أُرِيدُ أَنْ أَلْعَبَ مَعَهُمْ.','I want to play with them.','the boy wants to join',0,B=>[B,KD(120,'neutral','point')+bubble(200,80,'💭',1)+FR(310,'happy','down')]),
+  S('أَقْتَرِبُ وَأَقُولُ: «هَلْ أَلْعَبُ مَعَكُمْ؟»','I walk up and say: "Can I play with you?"','the boy asks to join','v',B=>[B,KD(150,'happy','up')+bubble(225,84,'🙋',1)+FR(300,'neutral','down')]),
+  S('يَقُولُونَ نَعَمْ، فَأَنْتَظِرُ دَوْرِي.','They say yes, and I wait for my turn.','the children welcome him',0,B=>[B,KD(150,'happy','down')+FR(270,'happy','down')+FR(340,'happy','down',{shirt:'#2e9e5b'})]),
+  S('نَلْعَبُ مَعاً وَنَضْحَكُ.','We play together and laugh.','they play and smile','v',B=>[B,KD(130,'happy','up')+FR(250,'happy','up')+star(190,60,26)])]},
+ lose:{t:['عِنْدَمَا أَخْسَرُ فِي اللَّعِبِ','When I lose a game'],place:'play',s:[
+  S('فِي اللَّعِبِ يَفُوزُ لَاعِبٌ، وَيَخْسَرُ لَاعِبٌ.','In a game one player wins and one player loses.','two children play a game',0,B=>[B,KD(120,'neutral','down')+FR(290,'happy','up')]),
+  S('أَحْيَاناً أَخْسَرُ أَنَا.','Sometimes I lose.','the boy lost',0,B=>[B,KD(200,'sad','down',{s:1.05})]),
+  S('أَشْعُرُ بِالْحُزْنِ، وَهَذَا طَبِيعِيٌّ.','I feel sad, and that is normal.','the boy is sad',0,B=>[B,KD(200,'sad','down',{s:1.05})+bubble(290,70,'💧',-1)]),
+  S('لَا أَضْرِبُ وَلَا أَرْمِي الْأَدَوَاتِ.','I do not hit or throw things.','the boy throws things angrily','x',B=>[B,KD(180,'angry','grab')+anger(180,90)+toy(260,200)]),
+  S('أَقُولُ: «لُعْبَةٌ جَمِيلَةٌ، سَأُحَاوِلُ مَرَّةً أُخْرَى».','I say: "Good game, I will try again."','the boy shakes his friend\'s hand and smiles','v',B=>[B,KD(140,'happy','reach')+FR(270,'happy','down')+star(205,60,26)])]},
+ sorry:{t:['أَعْتَذِرُ','I say sorry'],place:'play',s:[
+  S('أَحْيَاناً أُخْطِئُ، فَأُؤْذِي زَمِيلِي دُونَ قَصْدٍ.','Sometimes I make a mistake and hurt a classmate without meaning to.','the boy bumps into a friend',0,B=>[B,KD(130,'neutral','reach')+FR(260,'sad','down')]),
+  S('زَمِيلِي حَزِينٌ.','My classmate is sad.','the friend is sad',0,B=>[B,FR(200,'sad','down',{s:1.05})]),
+  S('أَقْتَرِبُ مِنْهُ بِهُدُوءٍ.','I walk up to him quietly.','the boy approaches calmly',0,B=>[B,KD(120,'calm','down')+FR(280,'sad','down')]),
+  S('أَقُولُ: «أَنَا آسِفٌ».','I say: "I am sorry."','the boy says sorry','v',B=>[B,KD(130,'calm','chest')+bubble(215,88,'💬',1)+FR(290,'sad','down')]),
+  S('يَبْتَسِمُ زَمِيلِي، وَنَعُودُ أَصْدِقَاءَ.','My classmate smiles, and we are friends again.','both smile','v',B=>[B,KD(150,'happy','down')+FR(260,'happy','down')+star(205,64,26)])]}
+});
 /* which problem uses which story (family / teacher use different problem ids) */
 const MAP_FAM={tantrum:'calm',aggr:'hands',trans:'transition',screen:'screenoff',sib:'turns',words:'kind',home:'help',chores:'help',takes:'turns',selfinj:null};
 const MAP_TEA={tantrum:'calm',aggr:'hands',peer:'hands',trans:'transition',seat:'sit',elope:'sit',refuse:'help',verbal:'kind',takes:'turns',depend:'help'};
@@ -1934,7 +2001,7 @@ function storyNode(key,origin,fixed){
     h('button',{type:'button',class:'btn sm ghost',onclick:()=>{copyText(promptText(st));toast(u.pc)}},u.prompt)),
     h('p',{class:'muted small noprint'},u.note));
   return node}
-window.STORY={has:id=>!!storyKey(id),key:storyKey,node:id=>storyNode(storyKey(id)),nodeByKey:storyNode,catalog:()=>Object.keys(ST).map(k=>({key:k,g:ST[k].g||'gen',title:ST[k].t[0]})),keys:()=>Object.keys(ST),_svgs:key=>story(key).scenes.map(s=>s.svg),label:()=>tt().title};
+window.STORY={has:id=>!!storyKey(id),key:storyKey,node:id=>storyNode(storyKey(id)),nodeByKey:storyNode,catalog:()=>Object.keys(ST).map(k=>({key:k,g:ST[k].g||'gen',p:ST[k].place==='home'?'home':'school',title:ST[k].t[0]})),keys:()=>Object.keys(ST),_svgs:key=>story(key).scenes.map(s=>s.svg),label:()=>tt().title};
 })();
 /* Responsible inclusion teacher (owner) code: usage is linked to this teacher */
 function ownerCode(){try{const u=new URLSearchParams(location.search).get('t');if(u&&/^[A-Za-z0-9-]{4,16}$/.test(u))localStorage.setItem('ownerCode',u.toUpperCase())}catch(e){}
