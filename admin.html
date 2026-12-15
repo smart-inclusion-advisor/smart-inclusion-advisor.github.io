@@ -25,6 +25,15 @@ button{cursor:pointer;background:var(--accent);color:var(--accent-ink);border:0;
 <p id="lmsg" class="muted small" role="status"></p></div>
 <div id="dash" hidden></div></div>
 <script>
+var PROBS={};var TL='ar';
+const h=(t,a,...k)=>H(t,a,...k);
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar';speechSynthesis.speak(u)}catch(e){}}
+function stopSpeaking(){try{speechSynthesis.cancel()}catch(e){}}
+function toast(m){}
+async function copyText(x){try{await navigator.clipboard.writeText(x)}catch(e){}}
+</script>
+<script src="story.js"></script>
+<script>
 const SB_URL='https://zgabncmzqzfndocuyvnr.supabase.co',SB_KEY='sb_publishable_Mr9_Cn5OyfScC7cDxSVFjw_ANo6Of13';
 let tok=null,who='';const $=s=>document.querySelector(s);
 const H=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='text')e.textContent=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else e.setAttribute(n,v)}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
@@ -79,8 +88,15 @@ function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('
       c.student_name?H('div',{class:'row'},H('button',{onclick:async function(){try{await api('/rest/v1/cases?id=eq.'+c.id,{method:'PATCH',body:JSON.stringify({student_name:null,name_consent:false})});c.student_name=null;this.textContent='تم حذف الاسم (حدّثي الصفحة)';this.disabled=true}catch(e){this.textContent='تعذّر الحذف'}}},'حذف اسم الطالب من هذه الحالة')):'',
       H('details',{},H('summary',{class:'small',text:'تفاصيل الإجابات'}),H('pre',{class:'small',style:'white-space:pre-wrap;overflow-wrap:anywhere',text:JSON.stringify(c.answers,null,1)})),
       H('div',{class:'row'},sel,due,H('button',{onclick:async()=>{try{await api('/rest/v1/cases?id=eq.'+c.id,{method:'PATCH',body:JSON.stringify({status:sel.value,follow_up_due:due.value||null})});msg.textContent='حُفظ';c.status=sel.value;c.follow_up_due=due.value||null}catch(e){msg.textContent='تعذّر الحفظ: '+e.message}}},'حفظ الحالة'),msg),
+      storyBox(c),
       ns.map(n=>H('div',{class:'note '+(n.author==='teacher'?'t':''),text:(n.author==='teacher'?'أنتِ: ':'الأسرة/المعلم: ')+n.body})),
       reply,H('div',{class:'row'},H('button',{onclick:async()=>{if(!reply.value.trim())return;try{await api('/rest/v1/case_notes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({case_id:c.id,author:'teacher',body:reply.value.trim()})});load()}catch(e){msg.textContent='تعذّر الإرسال: '+e.message}}},'إرسال الردّ')))) });return w}
+function storyBox(c){const cat=STORY.catalog(),G={gen:'عام',asd:'اضطراب طيف التوحد',id:'إعاقة ذهنية (مبسّط)'};
+  const sel=H('select',{},H('option',{value:''},'— بدون قصة —'),['gen','asd','id'].map(g=>H('optgroup',{label:G[g]},cat.filter(x=>x.g===g).map(x=>H('option',{value:x.key,...(x.key===c.story_key?{selected:''}:{})},x.title)))));
+  const m=H('span',{class:'muted small'}),pv=H('div');
+  const lab=H('div',{class:'small',text:c.story_key?'القصة المعيّنة: '+((cat.find(x=>x.key===c.story_key)||{}).title||c.story_key):'لم تُعيَّن قصة بعد'});
+  return H('div',{style:'margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:10px'},H('b',{class:'small',text:'القصة الاجتماعية'}),lab,
+    H('div',{class:'row'},sel,H('button',{class:'ghost',onclick:()=>{pv.replaceChildren();if(sel.value)pv.append(STORY.nodeByKey(sel.value,null,true))}},'معاينة'),H('button',{onclick:async()=>{try{await api('/rest/v1/cases?id=eq.'+c.id,{method:'PATCH',body:JSON.stringify({story_key:sel.value||null})});c.story_key=sel.value||null;lab.textContent=sel.value?'القصة المعيّنة: '+sel.options[sel.selectedIndex].text:'لم تُعيَّن قصة بعد';m.textContent='حُفظ'}catch(e){m.textContent='تعذّر الحفظ'}}},'اعتماد القصة'),m),pv)}
 function ratingsView(){const w=H('div');if(!D.rt.length)w.append(H('p',{class:'muted',text:'لا توجد تقييمات بعد.'}));
   const L={yes:'أفادني كثيراً',some:'نوعاً ما',no:'لم يفدني'};D.rt.forEach(r=>w.append(H('div',{class:'case'},H('span',{class:'tag',text:r.source==='parent'?'ولي أمر':'معلم'}),H('b',{text:'★'.repeat(r.stars||0)}),H('span',{class:'muted small',text:' '+(L[r.helpful]||'')+' · '+new Date(r.created_at).toLocaleDateString('ar')}),r.comment&&H('p',{text:r.comment}))));return w}
 function teachersView(){const m={};D.ev.filter(e=>e.source==='teacher').forEach(e=>{const n=e.teacher_name||'(بدون اسم)';const o=m[n]||(m[n]={open:0,result:0,send:0,rate:0,last:e.created_at,probs:{}});o[e.event]=(o[e.event]||0)+1;if(e.created_at>o.last)o.last=e.created_at;if(e.event==='result'&&e.problem)o.probs[e.problem]=(o.probs[e.problem]||0)+1});

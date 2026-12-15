@@ -1,0 +1,242 @@
+/* ---------- Social stories: 5 short scenes (modern standard Arabic / English) with built-in illustrations ---------- */
+(function(){
+const SL=()=>typeof TL!=='undefined'?TL:(typeof lang!=='undefined'?lang:'ar');
+const IS_FAM=typeof PROBS!=='undefined';
+const SKIN='#e9b58a',HAIR='#3b2a20',INK='#2b2b33';
+/* ---- drawing kit ---- */
+function face(cy,emo,r){
+  const ey=cy-2,ex=10;let s='';
+  if(emo==='calm')s+=`<path d="M${-ex-5} ${ey}q5 4 10 0M${ex-5} ${ey}q5 4 10 0" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  else s+=`<circle cx="${-ex}" cy="${ey}" r="3.3" fill="${INK}"/><circle cx="${ex}" cy="${ey}" r="3.3" fill="${INK}"/>`;
+  const b=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${HAIR}" stroke-width="2.6" stroke-linecap="round"/>`;
+  if(emo==='angry'||emo==='shout')s+=b(-ex-6,ey-11,-ex+4,ey-6)+b(ex+6,ey-11,ex-4,ey-6);
+  else if(emo==='sad'||emo==='cry')s+=b(-ex-6,ey-6,-ex+4,ey-11)+b(ex+6,ey-6,ex-4,ey-11);
+  else s+=b(-ex-5,ey-9,-ex+5,ey-9)+b(ex-5,ey-9,ex+5,ey-9);
+  const my=cy+13;
+  if(emo==='happy'||emo==='proud')s+=`<path d="M-9 ${my}q9 10 18 0" stroke="${INK}" stroke-width="2.6" fill="#fff" stroke-linecap="round"/>`;
+  else if(emo==='calm')s+=`<path d="M-6 ${my}q6 5 12 0" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  else if(emo==='angry')s+=`<path d="M-8 ${my+3}q8 -7 16 0" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`+`<circle cx="-17" cy="${cy+7}" r="6" fill="#e5534b" opacity=".35"/><circle cx="17" cy="${cy+7}" r="6" fill="#e5534b" opacity=".35"/>`;
+  else if(emo==='sad')s+=`<path d="M-7 ${my+3}q7 -6 14 0" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  else if(emo==='cry')s+=`<ellipse cx="0" cy="${my+3}" rx="7" ry="6" fill="#7a2c2c"/><path d="M-10 ${ey+5}v14M10 ${ey+5}v14" stroke="#4aa8e0" stroke-width="3.4" stroke-linecap="round"/>`;
+  else if(emo==='shout')s+=`<ellipse cx="0" cy="${my+3}" rx="8" ry="9" fill="#7a2c2c"/>`+`<circle cx="-17" cy="${cy+7}" r="6" fill="#e5534b" opacity=".35"/><circle cx="17" cy="${cy+7}" r="6" fill="#e5534b" opacity=".35"/>`;
+  else s+=`<path d="M-6 ${my+1}h12" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+  return s}
+const POSES={ears:[[-33,-126],[33,-126]],down:[[-34,-46],[34,-46]],up:[[-34,-46],[37,-152]],raise:[[-34,-46],[40,-150]],stop:[[-34,-46],[46,-114]],chest:[[-8,-76],[8,-76]],reach:[[-34,-46],[64,-96]],hold:[[-18,-64],[18,-64]],cry:[[-12,-114],[12,-114]],grab:[[-34,-46],[52,-80]],point:[[-34,-46],[58,-120]],both:[[-52,-96],[52,-96]]};
+function person(cx,fy,emo,pose,o){o=o||{};
+  const ad=o.kind==='adult',s=(o.s||1)*(ad?1.25:1.15),shirt=o.shirt||(ad?'#6b5bb5':'#f2994a'),pants=o.pants||'#3b4a7a',hj=o.hijab;
+  const hr=ad?26:28,cy=-128;let g=`<g transform="translate(${cx} ${fy}) scale(${o.flip?-s:s} ${s})">`;
+  const P=POSES[pose||'down'];
+  const arm=(sx,[ex,ey],big)=>`<path d="M${sx} -88L${ex} ${ey}" stroke="${shirt}" stroke-width="12" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="${big?9:6.5}" fill="${SKIN}"/>`;
+  if(!ad&&o.sit)g+=`<rect x="-20" y="-52" width="52" height="15" rx="6" fill="${pants}"/><rect x="20" y="-52" width="13" height="46" rx="5" fill="${pants}"/><ellipse cx="30" cy="-5" rx="13" ry="6" fill="#6b4a35"/>`;
+  else if(!ad){g+=`<rect x="-17" y="-42" width="13" height="34" rx="5" fill="${pants}"/><rect x="4" y="-42" width="13" height="34" rx="5" fill="${pants}"/><ellipse cx="-11" cy="-6" rx="13" ry="6" fill="#6b4a35"/><ellipse cx="11" cy="-6" rx="13" ry="6" fill="#6b4a35"/>`}
+  else{g+=`<path d="M-28 -60h56l8 52h-72z" fill="${shirt}"/><ellipse cx="-12" cy="-5" rx="13" ry="5.5" fill="#4b3a2e"/><ellipse cx="12" cy="-5" rx="13" ry="5.5" fill="#4b3a2e"/>`}
+  if(hj)g+=`<path d="M-${hr+10} ${cy+8}Q-${hr+16} -92 -34 -66L34 -66Q${hr+16} -92 ${hr+10} ${cy+8}Z" fill="${hj}"/>`;
+  g+=`<rect x="-27" y="-100" width="54" height="${ad?50:52}" rx="14" fill="${shirt}"/>`;
+  g+=arm(-24,P[0],false)+arm(24,P[1],pose==='stop');
+  if(hj){g+=`<circle cx="0" cy="${cy}" r="${hr+9}" fill="${hj}"/><circle cx="0" cy="${cy+2}" r="${hr-2}" fill="${SKIN}"/>`}
+  else{g+=`<circle cx="-${hr}" cy="${cy+4}" r="5" fill="${SKIN}"/><circle cx="${hr}" cy="${cy+4}" r="5" fill="${SKIN}"/><circle cx="0" cy="${cy}" r="${hr}" fill="${SKIN}"/>`;
+    g+=`<path d="M-${hr} ${cy-2}a${hr} ${hr} 0 0 1 ${2*hr} 0q-12 -12 -${hr} -10q-${hr-12} -2 -${hr} 10z" fill="${o.hair||HAIR}"/>`}
+  g+=face(cy,emo,hr);if(o.hp)g+=`<path d="M-${hr+4} ${cy-2}a${hr+4} ${hr+4} 0 0 1 ${2*hr+8} 0" stroke="#2b2f3a" stroke-width="7" fill="none"/><rect x="-${hr+11}" y="${cy-8}" width="13" height="26" rx="6" fill="#e5534b"/><rect x="${hr-2}" y="${cy-8}" width="13" height="26" rx="6" fill="#e5534b"/>`;
+  return g+`</g>`}
+const E=(x,y,t,sz)=>`<text x="${x}" y="${y}" font-size="${sz||28}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+const toy=(x,y)=>`<rect x="${x}" y="${y-26}" width="26" height="26" rx="4" fill="#e5534b"/><rect x="${x+28}" y="${y-26}" width="26" height="26" rx="4" fill="#3b82c4"/><rect x="${x+14}" y="${y-52}" width="26" height="26" rx="4" fill="#f4c542"/>`;
+const paper=(x,y,w,h,rot,ok)=>`<g transform="rotate(${rot||0} ${x+w/2} ${y+h/2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff" stroke="#9aa5ad" stroke-width="2"/><path d="M${x+8} ${y+12}h${w-16}M${x+8} ${y+24}h${w-26}M${x+8} ${y+36}h${w-20}" stroke="#b9c3c9" stroke-width="3" stroke-linecap="round"/>${ok?E(x+w-14,y+h-12,'✅',22):''}</g>`;
+const clock=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#e5534b" stroke-width="5"/><path d="M${x} ${y}v-${r-9}M${x} ${y}l${r-12} 6" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="3" fill="${INK}"/>`;
+const star=(x,y,r)=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p.push((x+rr*Math.cos(a)).toFixed(1)+','+(y+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="#f6c431" stroke="#d99a12" stroke-width="2.5" stroke-linejoin="round"/>`};
+const bubble=(x,y,t,dir)=>`<g><ellipse cx="${x}" cy="${y}" rx="34" ry="28" fill="#fff" stroke="#9aa5ad" stroke-width="3"/><path d="M${x+(dir>0?-4:-12)} ${y+24}l${dir>0?10:-6} 20l${dir>0?6:18} -22z" fill="#fff" stroke="#9aa5ad" stroke-width="3" stroke-linejoin="round"/><ellipse cx="${x}" cy="${y-4}" rx="30" ry="22" fill="#fff"/>${E(x,y,t,30)}</g>`;
+const anger=(x,y)=>`<path d="M${x-14} ${y}l8 -10l4 8l8 -10M${x+10} ${y+6}l8 -10l4 8l8 -10" stroke="#e5534b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const noise=(x,y,d)=>`<path d="M${x+d*10} ${y-12}q${d*10} 12 0 24M${x+d*24} ${y-22}q${d*14} 22 0 44M${x+d*38} ${y-32}q${d*18} 32 0 64" stroke="#e5534b" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`;
+const desk=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="10" rx="3" fill="#b9854f"/><rect x="${x+8}" y="${y+10}" width="8" height="${252-y-10}" fill="#8d6238"/><rect x="${x+w-16}" y="${y+10}" width="8" height="${252-y-10}" fill="#8d6238"/>`;
+const chair=(x,y,fl)=>`<rect x="${x}" y="${y}" width="40" height="8" rx="3" fill="#6b7fa3"/><rect x="${fl?x+36:x}" y="${y-44}" width="6" height="44" rx="3" fill="#6b7fa3"/><rect x="${x+4}" y="${y+8}" width="6" height="${255-y-8}" fill="#56688a"/><rect x="${x+30}" y="${y+8}" width="6" height="${255-y-8}" fill="#56688a"/>`;
+const tablet=(x,y)=>`<rect x="${x}" y="${y}" width="46" height="34" rx="5" fill="#2e3340"/><rect x="${x+4}" y="${y+4}" width="38" height="26" rx="2" fill="#4aa8e0"/><path d="M${x+19} ${y+10}l12 7l-12 7z" fill="#fff"/>`;
+const board=(x,y)=>`<rect x="${x}" y="${y}" width="140" height="84" rx="8" fill="#fff" stroke="#2a9aa3" stroke-width="4"/>${[0,1,2].map(i=>`<rect x="${x+10+i*43}" y="${y+14}" width="38" height="38" rx="6" fill="${i===0?'#d9f2e3':'#eef3f5'}" stroke="#b9c3c9" stroke-width="2"/>${E(x+29+i*43,y+34,['🧩','📖','🍎'][i],22)}`).join('')}${E(x+29,y+66,'✓',16).replace('<text','<text fill="#2e9e5b"')}`;
+const sofa=(x,y)=>`<rect x="${x}" y="${y-60}" width="150" height="40" rx="14" fill="#c97c5d"/><rect x="${x-10}" y="${y-36}" width="170" height="36" rx="12" fill="#d98f6f"/><rect x="${x}" y="${y}" width="10" height="14" fill="#8a4f3a"/><rect x="${x+140}" y="${y}" width="10" height="14" fill="#8a4f3a"/>`;
+/* backgrounds */
+function bg(k){
+  if(k==='play')return `<rect width="400" height="300" fill="#cdeaf9"/><circle cx="340" cy="52" r="28" fill="#fbd45b"/><rect y="205" width="400" height="95" fill="#b9e0a0"/><path d="M0 205q60 -22 120 0t120 0t120 0t40 -6v6z" fill="#a5d28b"/><rect x="40" y="120" width="14" height="86" fill="#8d6238"/><circle cx="47" cy="108" r="40" fill="#7cc27a"/>`;
+  if(k==='home')return `<rect width="400" height="300" fill="#fdf0dc"/><rect y="250" width="400" height="50" fill="#cfae8c"/><rect x="40" y="40" width="96" height="84" rx="6" fill="#bfe4f6" stroke="#b9854f" stroke-width="6"/><path d="M88 40v84M40 82h96" stroke="#b9854f" stroke-width="4"/><rect x="290" y="46" width="60" height="48" rx="4" fill="#f6dba0" stroke="#b9854f" stroke-width="5"/><path d="M296 86l14 -18l12 12l10 -8l12 14z" fill="#8ec9a2"/>`;
+  return `<rect width="400" height="300" fill="#e8f3f5"/><rect y="250" width="400" height="50" fill="#d8c3a0"/><rect x="24" y="36" width="150" height="86" rx="6" fill="#fff" stroke="#9db8c0" stroke-width="5"/><circle cx="62" cy="72" r="14" fill="#fbd45b"/><path d="M96 108l20 -34l20 34z" fill="#8ec9a2"/><rect x="300" y="40" width="70" height="82" rx="4" fill="#bfe4f6" stroke="#9db8c0" stroke-width="5"/><path d="M335 40v82M300 81h70" stroke="#9db8c0" stroke-width="3"/>`}
+const mark=m=>m==='x'?`<g><circle cx="364" cy="38" r="22" fill="#d9534f"/><path d="M354 28l20 20M374 28l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`:m==='v'?`<g><circle cx="364" cy="38" r="22" fill="#2e9e5b"/><path d="M353 39l8 9l17 -19" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`:'';
+const svgOf=(k,inner,m)=>`<svg viewBox="0 0 400 300" role="img" aria-hidden="true" style="width:100%;height:auto;display:block;border-radius:14px;border:4px solid ${m==='x'?'#e8a09d':m==='v'?'#8fd0aa':'#d5dde1'}">${bg(k)}${inner}${mark(m)}</svg>`;
+const sink=(x,y)=>`<rect x="${x}" y="${y}" width="130" height="14" rx="5" fill="#cfd8dc"/><path d="M${x+10} ${y+14}h110v40q0 20-20 20h-70q-20 0-20-20z" fill="#e8eef1" stroke="#b0bec5" stroke-width="3"/><rect x="${x+58}" y="${y-34}" width="12" height="34" rx="4" fill="#90a4ae"/><path d="M${x+64} ${y-34}h-26v10" stroke="#90a4ae" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const water=(x,y)=>`<path d="M${x} ${y}v26" stroke="#4aa8e0" stroke-width="7" stroke-linecap="round"/><path d="M${x-10} ${y+34}q10 -8 20 0" stroke="#4aa8e0" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const soap=(x,y)=>`<rect x="${x}" y="${y-34}" width="26" height="34" rx="7" fill="#f2994a"/><rect x="${x+9}" y="${y-48}" width="8" height="16" rx="3" fill="#c97c3c"/><path d="M${x+13} ${y-48}h-12" stroke="#c97c3c" stroke-width="6" stroke-linecap="round"/>`;
+const suds=(x,y,n)=>Array.from({length:n},(_,i)=>`<circle cx="${x+(i%4)*11-16}" cy="${y-(i>>2)*10}" r="${9-(i%3)}" fill="#fff" stroke="#bfe0ee" stroke-width="2"/>`).join('');
+const towel=(x,y)=>`<circle cx="${x+18}" cy="${y-4}" r="5" fill="#8a6a4a"/><rect x="${x}" y="${y}" width="36" height="62" rx="5" fill="#4aa8e0"/><path d="M${x} ${y+16}h36M${x} ${y+24}h36" stroke="#fff" stroke-width="3" opacity=".8"/>`;
+const bag=(x,y,open,col)=>`<rect x="${x}" y="${y}" width="66" height="54" rx="12" fill="${col||'#2a9aa3'}"/><rect x="${x+8}" y="${y+24}" width="50" height="22" rx="6" fill="#1f7c85"/>`+(open?`<path d="M${x+4} ${y+2}l-8 -22h70l-8 22z" fill="#1f7c85"/>`:`<path d="M${x} ${y+10}q33 22 66 0v-4q-33 16 -66 0z" fill="#1f7c85"/><circle cx="${x+33}" cy="${y+24}" r="4" fill="#f6c431"/>`);
+const book=(x,y,c)=>`<rect x="${x}" y="${y}" width="40" height="52" rx="4" fill="${c}"/><rect x="${x+5}" y="${y+6}" width="30" height="6" rx="2" fill="#fff" opacity=".8"/>`;
+const bell=(x,y)=>`<path d="M${x-18} ${y+18}q0 -34 18 -36q18 2 18 36z" fill="#f6c431" stroke="#d99a12" stroke-width="3"/><circle cx="${x}" cy="${y+22}" r="5" fill="#d99a12"/><path d="M${x-30} ${y-8}q-6 12 0 24M${x+30} ${y-8}q6 12 0 24" stroke="#e5534b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const qmark=(x,y)=>`<g><ellipse cx="${x}" cy="${y}" rx="26" ry="24" fill="#fff" stroke="#9aa5ad" stroke-width="3"/>${E(x,y+1,'?',30)}</g>`;
+const FL=252;
+/* ---- the stories ---- */
+const ST={
+ calm:{t:['عِنْدَمَا أَغْضَبُ','When I feel angry'],
+  s:[
+   {a:'أَحْيَاناً لَا أَحْصُلُ عَلَى مَا أُرِيدُ.',e:'Sometimes I do not get what I want.',d:'a boy reaches for a toy on a high shelf while an adult shakes her head',f:B=>[B,toy(46,150)+person(180,FL,'neutral','reach')+person(320,FL,'neutral','stop',{kind:'adult',hijab:'#6b5bb5'})+bubble(250,70,'✋',1)]},
+   {a:'أَشْعُرُ بِالْغَضَبِ، وَقَلْبِي يَخْفِقُ بِسُرْعَةٍ.',e:'I feel angry, and my heart beats fast.',d:'the boy looks angry with red cheeks',f:B=>[B,person(200,FL,'angry','down',{s:1.05})+anger(200,92)]},
+   {a:'إِذَا صَرَخْتُ أَوْ بَكَيْتُ بِشِدَّةٍ، لَا يَفْهَمُنِي أَحَدٌ جَيِّداً.',e:'If I scream or cry hard, nobody can understand me well.',d:'the boy screams loudly, shown as the wrong choice',m:'x',f:B=>[B,person(190,FL,'shout','cry',{s:1.05})+noise(232,176,1)+noise(148,176,-1)]},
+   {a:'أَسْتَطِيعُ أَنْ أَتَنَفَّسَ بِهُدُوءٍ، وَأَطْلُبَ الْمُسَاعَدَةَ.',e:'I can breathe calmly and ask for help.',d:'the boy breathes calmly with hands on chest and asks for help',m:'v',f:B=>[B,person(160,FL,'calm','chest',{s:1.05})+bubble(250,96,'🙋',-1)+person(335,FL,'neutral','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'ثُمَّ يُسَاعِدُنِي الْكِبَارُ، وَأَشْعُرُ بِالْفَخْرِ.',e:'Then the adults help me, and I feel proud.',d:'the boy and the adult smile together under a gold star',m:'v',f:B=>[B,person(150,FL,'happy','down')+person(270,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})+star(210,74,30)]}]},
+ hands:{t:['يَدَايَ لِلَّعِبِ لَا لِلضَّرْبِ','My hands are for playing, not hitting'],place:'play',
+  s:[
+   {a:'أُحِبُّ اللَّعِبَ مَعَ أَصْدِقَائِي.',e:'I love playing with my friends.',d:'two children play happily with blocks',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0'})+toy(176,FL)]},
+   {a:'أَحْيَاناً يَأْخُذُ صَدِيقِي لُعْبَتِي، فَأَغْضَبُ.',e:'Sometimes my friend takes my toy, and I get angry.',d:'the friend grabs the toy and the boy is angry',f:B=>[B,person(130,FL,'angry','down')+person(285,FL,'neutral','grab',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+anger(130,92)]},
+   {a:'إِذَا ضَرَبْتُ صَدِيقِي، يَتَأَلَّمُ وَيَحْزَنُ.',e:'If I hit my friend, he gets hurt and sad.',d:'the boy raises his hand to hit and the friend cries',m:'x',f:B=>[B,person(130,FL,'angry','raise')+person(290,FL,'cry','cry',{shirt:'#4aa8e0',flip:true})]},
+   {a:'أَسْتَطِيعُ أَنْ أَقُولَ: «تَوَقَّفْ!» أَوْ أَطْلُبَ الْمُعَلِّمَةَ.',e:'I can say "Stop!" or ask the teacher.',d:'the boy holds up a stop hand and calmly says stop',m:'v',f:B=>[B,person(140,FL,'calm','stop')+bubble(222,92,'✋',1)+person(285,FL,'neutral','down',{shirt:'#4aa8e0',flip:true})]},
+   {a:'فَيَعُودُ اللَّعِبُ جَمِيلاً، وَيَفْرَحُ الْجَمِيعُ.',e:'Then the game is fun again, and everyone is happy.',d:'both children play happily with a star above',m:'v',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0'})+toy(176,FL)+star(205,68,28)]}]},
+ transition:{t:['حَانَ وَقْتُ الِانْتِقَالِ','Time to change activity'],place:'both',
+  s:[
+   {a:'أَسْتَمْتِعُ بِاللَّعِبِ.',e:'I enjoy playing.',d:'the boy plays happily with blocks',f:B=>[B,person(150,FL,'happy','hold')+toy(206,FL)]},
+   {a:'تَقُولُ الْمُعَلِّمَةُ: «انْتَهَى الْوَقْتُ».',e:'The teacher says, "Time is up."',d:'the adult points to a clock to show playtime is over',f:B=>[B,person(130,FL,'neutral','down')+toy(176,FL)+person(318,FL,'neutral','point',{kind:'adult',hijab:'#6b5bb5'})+clock(260,92,28)]},
+   {a:'إِذَا رَفَضْتُ أَوْ بَكَيْتُ، يَتَأَخَّرُ النَّشَاطُ التَّالِي.',e:'If I refuse or cry, the next activity is delayed.',d:'the boy cries and refuses while the clock keeps going',m:'x',f:B=>[B,person(160,FL,'cry','cry')+clock(290,92,32)]},
+   {a:'أَنْظُرُ إِلَى الْجَدْوَلِ، وَأَقُولُ: «حَسَناً، سَأَنْتَقِلُ».',e:'I look at my schedule and say, "OK, I will move on."',d:'the boy looks at a visual schedule and agrees calmly',m:'v',f:B=>[B,board(170,44)+person(110,FL,'calm','reach')+bubble(320,160,'👍',-1)]},
+   {a:'أَبْدَأُ نَشَاطاً جَدِيداً، وَأَحْصُلُ عَلَى نَجْمَةٍ.',e:'I start a new activity and get a star.',d:'the boy happily starts a new activity and gets a star',m:'v',f:B=>[B,person(170,FL,'happy','hold')+E(236,200,'📖',44)+star(260,86,30)]}]},
+ help:{t:['أَطْلُبُ الْمُسَاعَدَةَ','I ask for help'],place:'both',
+  s:[
+   {a:'تُعْطِينِي الْمُعَلِّمَةُ مُهِمَّةً.',e:'My teacher gives me a task.',d:'the adult hands the boy a worksheet at a desk',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'neutral','hold')+person(320,FL,'neutral','reach',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'أَحْيَاناً تَبْدُو الْمُهِمَّةُ صَعْبَةً، فَأَتْعَبُ.',e:'Sometimes the task looks hard, and I get tired.',d:'the boy looks sad at the desk',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'sad','down')]},
+   {a:'إِذَا رَمَيْتُ الْوَرَقَةَ، لَا أَسْتَطِيعُ أَنْ أَتَعَلَّمَ.',e:'If I throw the paper, I cannot learn.',d:'the boy angrily throws the worksheet',m:'x',f:B=>[B,desk(120,196,130)+paper(250,100,60,44,-25)+person(92,FL,'angry','raise')]},
+   {a:'أَرْفَعُ يَدِي وَأَقُولُ: «أَحْتَاجُ إِلَى مُسَاعَدَةٍ».',e:'I raise my hand and say, "I need help."',d:'the boy raises his hand and asks for help',m:'v',f:B=>[B,desk(120,196,130)+paper(150,176,56,22,0)+person(92,FL,'calm','up')+bubble(230,92,'🙋',1)+person(330,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'تُسَاعِدُنِي الْمُعَلِّمَةُ، فَأُنْهِي الْمُهِمَّةَ وَأَفْرَحُ.',e:'The teacher helps me, I finish the task, and I feel happy.',d:'the adult helps; the finished paper has a check mark and a star',m:'v',f:B=>[B,desk(110,196,150)+paper(150,172,60,30,0,true)+person(92,FL,'happy','down')+person(318,FL,'happy','point',{kind:'adult',hijab:'#6b5bb5'})+star(220,84,28)]}]},
+ sit:{t:['أَجْلِسُ فِي مَقْعَدِي','I stay in my seat'],place:'class',
+  s:[
+   {a:'أَجْلِسُ عَلَى مَقْعَدِي فِي الصَّفِّ.',e:'I sit on my chair in class.',d:'the boy sits at his desk and listens happily',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'happy','hold',{sit:true})]},
+   {a:'أَحْيَاناً أَشْعُرُ بِالرَّغْبَةِ فِي الْحَرَكَةِ.',e:'Sometimes I feel like moving around.',d:'the boy looks restless',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'neutral','down',{sit:true})+E(150,70,'〰️',26)]},
+   {a:'إِذَا تَرَكْتُ مَقْعَدِي دُونَ إِذْنٍ، أُفَوِّتُ الدَّرْسَ.',e:'If I leave my seat without permission, I miss the lesson.',d:'the boy walks away leaving an empty chair',m:'x',f:B=>[B,desk(165,182,150)+chair(100,208)+person(340,FL,'neutral','down',{flip:true})+E(240,150,'📖',34)]},
+   {a:'أَرْفَعُ يَدِي وَأَقُولُ: «هَلْ أَسْتَطِيعُ أَنْ أَسْتَرِيحَ؟»',e:'I raise my hand and ask, "May I take a break?"',d:'the boy raises his hand and asks for a short break',m:'v',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'calm','up',{sit:true})+bubble(215,86,'⏸️',1)+person(345,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'ثُمَّ أَعُودُ إِلَى مَقْعَدِي وَأَتَعَلَّمُ مَعَ أَصْدِقَائِي.',e:'Then I go back to my seat and learn with my friends.',d:'the boy sits back at his desk and gets a star',m:'v',f:B=>[B,desk(165,182,150)+chair(100,208)+person(128,FL,'happy','hold',{sit:true})+paper(196,176,56,22,0,true)+star(270,84,28)]}]},
+ kind:{t:['كَلِمَاتِي هَادِئَةٌ وَلَطِيفَةٌ','My words are calm and kind'],place:'both',
+  s:[
+   {a:'أَتَحَدَّثُ مَعَ الْآخَرِينَ كُلَّ يَوْمٍ.',e:'I talk with other people every day.',d:'two children chat happily',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+bubble(155,86,'💬',1)]},
+   {a:'أَحْيَاناً أَغْضَبُ، فَأُرِيدُ أَنْ أَصْرُخَ.',e:'Sometimes I get angry and want to shout.',d:'the boy feels angry',f:B=>[B,person(200,FL,'angry','down',{s:1.05})+anger(200,92)]},
+   {a:'الصُّرَاخُ وَالْكَلِمَاتُ الْمُؤْذِيَةُ تُحْزِنُ مَنْ حَوْلِي.',e:'Shouting and hurtful words make people around me sad.',d:'the boy shouts and the friend covers his ears sadly',m:'x',f:B=>[B,person(120,FL,'shout','down')+noise(166,176,1)+person(290,FL,'sad','cry',{shirt:'#4aa8e0',flip:true})]},
+   {a:'أَسْتَطِيعُ أَنْ أَقُولَ بِصَوْتٍ هَادِئٍ: «أَنَا غَاضِبٌ».',e:'I can say in a calm voice, "I am angry."',d:'the boy says in a calm voice that he is angry',m:'v',f:B=>[B,person(140,FL,'calm','chest')+bubble(232,92,'😠',1)+person(290,FL,'happy','down',{shirt:'#4aa8e0',flip:true})]},
+   {a:'فَيَفْهَمُنِي الْجَمِيعُ، وَيُحِبُّونَ الْحَدِيثَ مَعِي.',e:'Then everyone understands me and likes talking with me.',d:'both children smile with a heart',m:'v',f:B=>[B,person(130,FL,'happy','down')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+E(205,84,'💛',44)]}]},
+ turns:{t:['أَنْتَظِرُ دَوْرِي','I wait for my turn'],place:'both',
+  s:[
+   {a:'يَلْعَبُ صَدِيقِي بِلُعْبَةٍ أُحِبُّهَا.',e:'My friend is playing with a toy I like.',d:'the friend holds a toy while the boy watches',f:B=>[B,person(120,FL,'neutral','down')+person(280,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})+toy(176,FL)]},
+   {a:'أُرِيدُهَا الْآنَ، فَأَنْزَعِجُ.',e:'I want it now, so I feel upset.',d:'the boy looks upset and wants the toy',f:B=>[B,person(120,FL,'angry','reach')+person(280,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+anger(120,92)]},
+   {a:'إِذَا أَخَذْتُهَا بِسُرْعَةٍ، يَحْزَنُ صَدِيقِي.',e:'If I grab it fast, my friend gets sad.',d:'the boy grabs the toy and the friend cries',m:'x',f:B=>[B,person(130,FL,'angry','grab')+person(285,FL,'cry','cry',{shirt:'#4aa8e0',flip:true})+toy(190,FL)]},
+   {a:'أَقُولُ: «هَلْ أَسْتَطِيعُ اللَّعِبَ بَعْدَكَ؟» وَأَنْتَظِرُ دَوْرِي.',e:'I say, "Can I play after you?" and I wait my turn.',d:'the boy asks politely and waits',m:'v',f:B=>[B,person(120,FL,'calm','up')+bubble(196,92,'🙋',1)+E(160,70,'⏳',30)+person(285,FL,'happy','hold',{shirt:'#4aa8e0',flip:true})]},
+   {a:'ثُمَّ يَأْتِي دَوْرِي، وَنَلْعَبُ مَعاً بِسَعَادَةٍ.',e:'Then it is my turn, and we play together happily.',d:'both children play together and a star shines above',m:'v',f:B=>[B,person(130,FL,'happy','hold')+person(280,FL,'happy','down',{shirt:'#4aa8e0',flip:true})+toy(176,FL)+star(205,68,28)]}]},
+ screenoff:{t:['أُنْهِي وَقْتَ الشَّاشَةِ','I finish my screen time'],place:'home',
+  s:[
+   {a:'أُحِبُّ مُشَاهَدَةَ الشَّاشَةِ.',e:'I like watching the screen.',d:'the boy happily watches a tablet on the sofa',f:B=>[B,sofa(110,250)+person(185,FL-6,'happy','hold',{sit:true})+tablet(232,176)]},
+   {a:'تَقُولُ أُمِّي: «انْتَهَى الْوَقْتُ».',e:'Mom says, "Time is up."',d:'the mother points to the clock',f:B=>[B,person(120,FL,'neutral','hold')+tablet(150,166)+person(310,FL,'neutral','point',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})+clock(250,90,28)]},
+   {a:'إِذَا صَرَخْتُ أَوْ تَمَسَّكْتُ بِالْجِهَازِ، يَحْزَنُ أَهْلِي.',e:'If I scream or hold on to the device, my family gets sad.',d:'the boy cries holding the tablet tightly',m:'x',f:B=>[B,person(150,FL,'cry','grab')+tablet(206,160)+person(320,FL,'sad','down',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})]},
+   {a:'أُطْفِئُ الْجِهَازَ وَأَقُولُ: «حَسَناً».',e:'I turn the device off and say, "OK."',d:'the boy calmly puts the tablet down',m:'v',f:B=>[B,desk(220,206,120)+tablet(250,172)+person(140,FL,'calm','reach')+bubble(300,92,'👍',-1)]},
+   {a:'ثُمَّ أَرْسُمُ أَوْ أَلْعَبُ، وَيَفْخَرُ بِي أَهْلِي.',e:'Then I draw or play, and my family is proud of me.',d:'the boy draws happily while his mother smiles',m:'v',f:B=>[B,person(140,FL,'happy','hold')+paper(190,196,60,40,-8)+person(310,FL,'happy','down',{kind:'adult',hijab:'#d86a8a',shirt:'#d86a8a'})+star(215,82,28)]}]},
+ /* ---- autism spectrum disorder level ---- */
+ asd_noise:{g:'asd',t:['عِنْدَمَا يَكُونُ الصَّوْتُ عَالِياً','When the sound is loud'],place:'class',
+  s:[
+   {a:'أَحْيَاناً يَكُونُ الصَّوْتُ عَالِياً.',e:'Sometimes the sound is loud.',d:'a noisy classroom with sound waves around children',f:B=>[B,person(120,FL,'neutral','down')+person(280,FL,'happy','up',{kind:'adult',hijab:'#6b5bb5'})+noise(190,150,1)+noise(210,150,-1)]},
+   {a:'الصَّوْتُ الْعَالِي يُزْعِجُ أُذُنَيَّ.',e:'The loud sound bothers my ears.',d:'the boy covers his ears and looks uncomfortable',f:B=>[B,person(200,FL,'sad','ears',{s:1.05})+noise(262,146,1)+noise(138,146,-1)]},
+   {a:'كَثِيرُونَ يَشْعُرُونَ بِهَذَا، وَهَذَا طَبِيعِيٌّ.',e:'Many people feel this, and it is okay.',d:'the boy sits calmly beside a friend and an adult who nod kindly',f:B=>[B,person(110,FL,'calm','down')+person(200,FL,'calm','down',{shirt:'#4aa8e0',hair:'#222'})+person(310,FL,'happy','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'أَسْتَطِيعُ أَنْ أَضَعَ سَمَّاعَتِي أَوْ أَطْلُبَ مَكَاناً هَادِئاً.',e:'I can put on my headphones or ask for a quiet place.',d:'the boy wears headphones and feels calm',m:'v',f:B=>[B,person(190,FL,'calm','hold',{s:1.05,hp:true})+bubble(300,86,'🤫',-1)]},
+   {a:'ثُمَّ أَشْعُرُ بِالْهُدُوءِ، وَتَفْخَرُ بِي الْمُعَلِّمَةُ.',e:'Then I feel calm, and my teacher is proud of me.',d:'the boy and the teacher smile under a star',m:'v',f:B=>[B,person(150,FL,'happy','down',{hp:true})+person(270,FL,'proud','down',{kind:'adult',hijab:'#6b5bb5'})+star(210,74,30)]}]},
+ asd_change:{g:'asd',t:['عِنْدَمَا يَتَغَيَّرُ الْجَدْوَلُ','When the schedule changes'],place:'class',
+  s:[
+   {a:'لِي جَدْوَلٌ أَتَّبِعُهُ كُلَّ يَوْمٍ.',e:'I have a schedule that I follow every day.',d:'the boy beside a visual schedule board',f:B=>[B,board(200,120)+person(120,FL,'happy','point')]},
+   {a:'أَحْيَاناً يَتَغَيَّرُ شَيْءٌ فِي الْجَدْوَلِ.',e:'Sometimes something in the schedule changes.',d:'the schedule shows a question mark where an activity changed',f:B=>[B,board(200,120)+qmark(270,84)+person(120,FL,'neutral','down')]},
+   {a:'قَدْ أَشْعُرُ بِالْقَلَقِ، وَهَذَا لَا بَأْسَ بِهِ.',e:'I may feel worried, and that is okay.',d:'the boy looks a little worried while an adult stays calm beside him',f:B=>[B,person(150,FL,'sad','down',{s:1.05})+person(290,FL,'calm','down',{kind:'adult',hijab:'#6b5bb5'})]},
+   {a:'أَتَنَفَّسُ، وَأَنْظُرُ إِلَى الْجَدْوَلِ الْجَدِيدِ.',e:'I breathe and look at the new schedule.',d:'the boy breathes calmly and looks at the updated schedule board',m:'v',f:B=>[B,board(200,120)+person(120,FL,'calm','chest')]},
+   {a:'الْجَدْوَلُ الْجَدِيدُ جَيِّدٌ أَيْضاً، وَأَنَا أَسْتَطِيعُ.',e:'The new schedule is good too, and I can do it.',d:'the boy is proud next to a star',m:'v',f:B=>[B,person(200,FL,'proud','up',{s:1.05})+star(290,80,30)]}]},
+ asd_greet:{g:'asd',t:['أُلْقِي التَّحِيَّةَ','I say hello'],place:'class',
+  s:[
+   {a:'أَرَى صَدِيقِي فِي الصَّفِّ.',e:'I see my friend in the class.',d:'two boys at the classroom, one looking at the other',f:B=>[B,person(120,FL,'neutral','down')+person(290,FL,'happy','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})]},
+   {a:'النَّاسُ يَسْعَدُونَ عِنْدَمَا أُحَيِّيهِمْ.',e:'People feel happy when I greet them.',d:'a friend smiles with a heart above him',f:B=>[B,person(200,FL,'happy','down',{shirt:'#4aa8e0',hair:'#222',s:1.05})+E(200,40,'💛',34)]},
+   {a:'أَنْظُرُ إِلَيْهِ وَأَبْتَسِمُ.',e:'I look at him and smile.',d:'the boy looks at his friend and smiles',f:B=>[B,person(120,FL,'happy','down')+person(290,FL,'neutral','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})]},
+   {a:'أَقُولُ: «صَبَاحُ الْخَيْرِ».',e:'I say: "Good morning."',d:'the boy waves and says good morning in a speech bubble',m:'v',f:B=>[B,person(120,FL,'happy','up')+bubble(190,84,'👋',1)+person(290,FL,'neutral','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})]},
+   {a:'يَبْتَسِمُ صَدِيقِي، وَأَشْعُرُ بِالسَّعَادَةِ.',e:'My friend smiles, and I feel happy.',d:'both boys smile with a star',m:'v',f:B=>[B,person(150,FL,'happy','down')+person(260,FL,'happy','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})+star(205,70,28)]}]},
+ /* ---- intellectual disability level (very short, one step per scene) ---- */
+ id_wash:{g:'id',cap:'steps',t:['أَغْسِلُ يَدَيَّ','I wash my hands'],place:'home',
+  s:[
+   {a:'أَفْتَحُ الْمَاءَ.',e:'I turn on the water.',d:'a child at a sink turns on the tap with water flowing',f:B=>[B,person(130,FL,'neutral','reach')+sink(160,176)+water(198,150)]},
+   {a:'أَضَعُ الصَّابُونَ.',e:'I put on soap.',d:'the child presses soap from a pump bottle',f:B=>[B,person(130,FL,'neutral','reach')+sink(160,176)+soap(186,176)]},
+   {a:'أَفْرُكُ يَدَيَّ.',e:'I rub my hands.',d:'the child rubs soapy hands over the sink',f:B=>[B,person(130,FL,'happy','hold')+sink(160,176)+suds(185,170,8)]},
+   {a:'أَشْطِفُ يَدَيَّ.',e:'I rinse my hands.',d:'water rinses the soap off the hands',f:B=>[B,person(130,FL,'neutral','reach')+sink(160,176)+water(198,150)+suds(214,168,3)]},
+   {a:'أُجَفِّفُهُمَا، وَأَنَا نَظِيفٌ!',e:'I dry them, and I am clean!',d:'the child dries hands with a towel and smiles',m:'v',f:B=>[B,person(140,FL,'proud','reach')+towel(232,104)+star(320,70,24)]}]},
+ id_bag:{g:'id',cap:'steps',t:['أُرَتِّبُ حَقِيبَتِي','I pack my bag'],place:'class',
+  s:[
+   {a:'أَفْتَحُ حَقِيبَتِي.',e:'I open my bag.',d:'an open school bag on a desk and the child behind it',f:B=>[B,person(160,FL,'neutral','hold')+desk(190,176,150)+bag(235,122,true)]},
+   {a:'أَضَعُ الْكِتَابَ.',e:'I put in the book.',d:'a blue book goes into the bag',f:B=>[B,person(160,FL,'neutral','hold')+desk(190,176,150)+bag(235,122,true)+book(300,92,'#3b82c4')]},
+   {a:'أَضَعُ الدَّفْتَرَ.',e:'I put in the notebook.',d:'a green notebook goes into the bag',f:B=>[B,person(160,FL,'neutral','hold')+desk(190,176,150)+bag(235,122,true)+book(300,92,'#2e9e5b')]},
+   {a:'أُغْلِقُ الْحَقِيبَةَ.',e:'I close the bag.',d:'the bag is closed',f:B=>[B,person(160,FL,'happy','hold')+desk(190,176,150)+bag(235,122,false)]},
+   {a:'أَنَا جَاهِزٌ!',e:'I am ready!',d:'the child is proud with the bag ready',m:'v',f:B=>[B,person(160,FL,'proud','up')+bag(236,196,false)+star(300,70,26)]}]},
+ id_line:{g:'id',cap:'steps',t:['أَقِفُ فِي الصَّفِّ','I stand in line'],place:'class',
+  s:[
+   {a:'يَرِنُّ الْجَرَسُ.',e:'The bell rings.',d:'a bell with ringing lines and the child listening',f:B=>[B,bell(290,70)+person(150,FL,'neutral','down')]},
+   {a:'أَقِفُ.',e:'I stand up.',d:'the child stands up straight',f:B=>[B,person(200,FL,'neutral','down',{s:1.05})]},
+   {a:'أَمْشِي إِلَى الصَّفِّ.',e:'I walk to the line.',d:'the child walks toward friends standing in line',f:B=>[B,person(110,FL,'neutral','point')+person(250,FL,'neutral','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})+person(335,FL,'neutral','down',{flip:true,shirt:'#2e9e5b',hair:'#222',s:.95})]},
+   {a:'أَقِفُ خَلْفَ صَدِيقِي.',e:'I stand behind my friend.',d:'the child stands right behind a friend in line',m:'v',f:B=>[B,person(230,FL,'neutral','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})+person(130,FL,'happy','down',{flip:true})]},
+   {a:'أَنْتَظِرُ بِهُدُوءٍ.',e:'I wait quietly.',d:'three children wait calmly in line, one star above',m:'v',f:B=>[B,person(110,FL,'calm','down',{flip:true})+person(210,FL,'calm','down',{flip:true,shirt:'#4aa8e0',hair:'#222'})+person(305,FL,'calm','down',{flip:true,shirt:'#2e9e5b',hair:'#222'})+star(200,60,26)]}]}
+};
+/* which problem uses which story (family / teacher use different problem ids) */
+const MAP_FAM={tantrum:'calm',aggr:'hands',trans:'transition',screen:'screenoff',sib:'turns',words:'kind',home:'help',chores:'help',takes:'turns',selfinj:null};
+const MAP_TEA={tantrum:'calm',aggr:'hands',peer:'hands',trans:'transition',seat:'sit',elope:'sit',refuse:'help',verbal:'kind',takes:'turns',depend:'help'};
+const storyKey=id=>(IS_FAM?MAP_FAM:MAP_TEA)[id]||null;
+const U={ar:{title:'قصة اجتماعية',intro:'قصة من خمسة مشاهد بجمل قصيرة. اقرأها مع الطفل في وقت هادئ وقبل الموقف، وليس أثناء الغضب.',read:'🔊 اقرأ القصة',stop:'⏹ إيقاف',print:'🖨 طباعة',copy:'نسخ النص',prompt:'برومت لتوليد الصور',img:'غيّر الصورة',note:'الرسومات داخل المنصة بسيطة. يمكنك استبدال أي مشهد بصورة تولّدها أنت بزر «غيّر الصورة»، أو استخدم البرومت لتوليد صور مناسبة.',cap:['الموقف','الشعور','ما يحدث','ما أفعله','النتيجة'],lvl:'المستوى',lv:{gen:'عام',asd:'اضطراب طيف التوحد',id:'إعاقة ذهنية (مبسّط)'},pick:'القصة',step:'الخطوة',introG:{asd:'قصة موجّهة لطلاب اضطراب طيف التوحد: تصف الموقف وشعور الطالب وما يستطيع فعله بلغة إيجابية ومباشرة. اقرأها في وقت هادئ وقبل الموقف.',id:'قصة مبسّطة: خطوة واحدة في كل مشهد وجملة قصيرة جداً. تُقرأ وتُطبَّق عملياً كل يوم مع صورة أو أداة حقيقية.'},copied:'تم النسخ',pc:'تم نسخ البرومت'},
+ en:{title:'Social story',intro:'A five-scene story with short sentences. Read it with the child at a calm time, before the situation, not during anger.',read:'🔊 Read the story',stop:'⏹ Stop',print:'🖨 Print',copy:'Copy text',prompt:'Image prompt',img:'Change picture',note:'The built-in drawings are simple. You can replace any scene with an image you generate using "Change picture", or use the prompt to generate better ones.',cap:['Situation','Feeling','What happens','What I do','Result'],lvl:'Level',lv:{gen:'General',asd:'Autism spectrum disorder',id:'Intellectual disability (simplified)'},pick:'Story',step:'Step',introG:{asd:'A story for students with autism spectrum disorder: it describes the situation, the student\'s feelings and what they can do, in positive, direct language. Read it at a calm time, before the situation.',id:'A simplified story: one step per scene and very short sentences. Read it and practise it with a real object or picture every day.'},copied:'Copied',pc:'Prompt copied'}};
+const HK={'\u064E':'fa','\u064F':'da','\u0650':'ki','\u0652':'su','\u0651':'sh','\u064B':'tn','\u064C':'tn','\u064D':'tn'};
+function colored(t){const f=document.createDocumentFragment();let buf='';
+  const flush=()=>{if(buf){f.append(document.createTextNode(buf));buf=''}};
+  for(const ch of t){const c=HK[ch];if(c){flush();const sp=document.createElement('span');sp.className='hk '+c;sp.textContent=ch;f.append(sp)}else buf+=ch}
+  flush();return f}
+const hasTashkeel=t=>/[\u064B-\u0652]/.test(t);
+const LEG=[['fa','فَتْحَة'],['da','ضَمَّة'],['ki','كَسْرَة'],['su','سُكُون'],['sh','شَدَّة'],['tn','تَنْوِين']];
+function legend(){const d=document.createElement('div');d.className='legend noprint';d.append(document.createTextNode('ألوان الحركات: '));LEG.forEach(([c,n])=>{const s=document.createElement('span');s.className='lg';const m=document.createElement('span');m.className='hk '+c;m.textContent='\u25CF';s.append(m,document.createTextNode(' '+n));d.append(s)});return d}
+const tt=()=>U[SL()==='en'?'en':'ar'];
+function story(key){const s=ST[key];const L=SL()==='en'?1:0;const place=s.place==='both'?(IS_FAM?'home':'class'):(s.place||(IS_FAM?'home':'class'));
+  return{key,g:s.g||'gen',cap:s.cap,title:s.t[L],place,scenes:s.s.map((x,i)=>({n:i+1,text:L?x.e:x.a,d:x.d,m:x.m,svg:(()=>{const r=x.f(place);return svgOf(r[0],r[1],x.m)})()}))}}
+function promptText(st){return 'Create 5 consistent, child-friendly flat illustrations for an autism-friendly social story titled "'+st.title+'". Use the same characters in every image: a boy about 6 years old with short dark hair and an orange shirt, and a kind female teacher or mother wearing a purple hijab. Soft pastel colors, clean thick outlines, simple uncluttered background, calm expressions, 4:3 landscape, no text inside the images.\n'+st.scenes.map(s=>'Scene '+s.n+': '+s.d+(s.m==='x'?' (show this as the unwanted behavior, gentle, with a small red X)':s.m==='v'?' (show this as the desired behavior, with a small green check)':'')+'.').join('\n')}
+function stopRead(){try{stopSpeaking()}catch(e){try{speechSynthesis.cancel()}catch(x){}}}
+function printStory(node){
+  const en=SL()==='en';const LOGOURL=new URL(en?'logo-en.webp':'logo.webp',location.href).href;const clone=node.cloneNode(true);clone.querySelectorAll('.noprint').forEach(n=>n.remove());
+  const css=(document.getElementById('storyCss')||{}).textContent||'';
+  const html='<!doctype html><html lang="'+(en?'en':'ar')+'" dir="'+(en?'ltr':'rtl')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+(clone.querySelector('h3')?clone.querySelector('h3').textContent.replace(/</g,''):'')+'</title><style>'+css+'body{margin:0;padding:10mm;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#fff;color:#000}.story{border:0;margin:0;padding:0}.story .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.story .sc{break-inside:avoid;border:1px solid #bbb;padding:6px;border-radius:10px}.story svg{width:100%;height:auto;display:block}.story img{max-width:100%}.bar{padding:8px;margin-bottom:8px;text-align:center}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="window.print()" style="font-size:18px;padding:8px 18px">'+(en?'Print / Save PDF':'طباعة / حفظ PDF')+'</button></div><div class="ph" style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #1f6f8b;padding-bottom:8px;margin-bottom:10px"><img src="'+LOGOURL+'" width="72" height="72" style="border-radius:12px"><div><b style="font-size:18px">'+(en?'Smart Inclusion Advisor':'مستشار الدمج الذكي')+'</b><div style="font-size:13px;color:#444">'+(en?'Abdul Jalil Al Fahim School – Inclusion Education':'مدرسة عبدالجليل الفهيم - قسم التعليم الدامج')+'</div></div></div>'+clone.outerHTML+'</body></html>';
+  let w=null;try{w=window.open('','_blank')}catch(e){}
+  if(w&&w.document){w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},600);return}
+  try{const bl=new Blob([html],{type:'text/html'});const u=URL.createObjectURL(bl);location.href=u}catch(e){window.print()}}
+function ensureCss(){if(document.getElementById('storyCss'))return;const c=document.createElement('style');c.id='storyCss';c.textContent=`
+.story{border:1px solid var(--line,#d5dde1);border-radius:16px;padding:14px;margin:12px 0;background:var(--surface,#fff)}
+.story h3{margin:0 0 4px}.story .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.story .sc{border:1px solid var(--line,#d5dde1);border-radius:14px;padding:8px;background:var(--bg,#fff)}
+.story .hk{font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}.story .fa{color:#d62828}.story .da{color:#1f9d3a}.story .ki{color:#1f6fe0}.story .su{color:#8a3fc7}.story .sh{color:#e07b00}.story .tn{color:#d81b78}
+.story .legend{font-size:.85rem;margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.story .lg{white-space:nowrap}
+.story .tx{font-size:1.25rem;line-height:2.2}
+.story .lvrow{align-items:center}.story .lvsel{max-width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--line,#ccd);background:var(--bg,#fff);color:inherit;font:inherit;flex:0 1 14rem}
+.story .cap{font-size:.78rem;opacity:.75;margin:6px 2px 0;font-weight:700}.story .tx{font-size:1.12rem;line-height:1.9;margin:4px 2px;font-weight:600}
+.story .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.story .mini{padding:4px 12px;border-radius:99px;border:1px solid var(--line,#c8d2d7);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.story .sc img.up{width:100%;height:auto;display:block;border-radius:14px;border:4px solid #d5dde1}
+#storyPrintRoot{display:none}
+@media print{html.printing body>*:not(#storyPrintRoot){display:none!important}html.printing #storyPrintRoot{display:block!important;padding:8mm;background:#fff;color:#000;direction:${SL()==='en'?'ltr':'rtl'}}
+html.printing .story{border:0}html.printing .story .grid{grid-template-columns:1fr 1fr}html.printing .story .sc{break-inside:avoid;border:1px solid #bbb}}
+`;document.head.appendChild(c)}
+function storyNode(key,origin,fixed){
+  ensureCss();const st=story(key),u=tt();origin=origin||(st.g==='gen'?key:null);
+  const node=h('div',{class:'story',id:'story-'+key});
+  const swap=k=>{const n=storyNode(k,origin,fixed);node.replaceWith(n)};
+  const lvSel=h('select',{'aria-label':u.lvl,class:'lvsel'},['gen','asd','id'].map(g=>h('option',{value:g,...(g===st.g?{selected:''}:{})},u.lv[g])));
+  lvSel.addEventListener('change',()=>{const g=lvSel.value;if(g==='gen'){swap(origin||Object.keys(ST).find(k=>(ST[k].g||'gen')==='gen'))}else swap(Object.keys(ST).find(k=>ST[k].g===g))});
+  const ctl=h('div',{class:'row noprint lvrow'},h('span',{class:'small'},u.lvl+': '),lvSel);
+  if(st.g!=='gen'){const ks=Object.keys(ST).filter(k=>ST[k].g===st.g);const stSel=h('select',{'aria-label':u.pick,class:'lvsel'},ks.map(k=>h('option',{value:k,...(k===key?{selected:''}:{})},ST[k].t[SL()==='en'?1:0])));stSel.addEventListener('change',()=>swap(stSel.value));ctl.append(stSel)}
+  node.append(h('h3',{},u.title+': '+st.title),fixed?'':ctl,h('p',{class:'muted small'},st.g==='gen'?u.intro:u.introG[st.g]));if(SL()!=='en')node.append(legend());
+  const grid=h('div',{class:'grid'});
+  st.scenes.forEach((sc,i)=>{const cell=h('div',{class:'sc'});const pic=h('div',{class:'pic'});pic.innerHTML=sc.svg;
+    const file=h('input',{type:'file',accept:'image/*',class:'noprint',hidden:true});
+    file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{pic.replaceChildren();const im=document.createElement('img');im.className='up';im.alt='';im.src=r.result;pic.append(im)};r.readAsDataURL(f)});
+    cell.append(pic,h('div',{class:'cap'},st.cap==='steps'?(u.step+' '+sc.n):(sc.n+'. '+u.cap[i])),h('div',{class:'tx'},hasTashkeel(sc.text)?colored(sc.text):sc.text),
+      h('div',{class:'row noprint'},h('button',{type:'button',class:'mini',onclick:()=>{stopRead();speak(sc.text,0,true)}},'🔊'),h('button',{type:'button',class:'mini',onclick:()=>file.click()},u.img),file));
+    grid.append(cell)});
+  const all=st.scenes.map(s=>s.text).join(' ');
+  const rb=h('button',{type:'button',class:'btn sm'},u.read);
+  rb.addEventListener('click',()=>{stopRead();speak(all,0,true)});
+  node.append(grid,h('div',{class:'row noprint'},rb,
+    h('button',{type:'button',class:'btn sm ghost',onclick:stopRead},u.stop),
+    h('button',{type:'button',class:'btn sm ghost',onclick:()=>printStory(node)},u.print),
+    h('button',{type:'button',class:'btn sm ghost',onclick:()=>{copyText(st.title+'\n\n'+st.scenes.map(s=>s.n+'. '+s.text).join('\n'));toast(u.copied)}},u.copy),
+    h('button',{type:'button',class:'btn sm ghost',onclick:()=>{copyText(promptText(st));toast(u.pc)}},u.prompt)),
+    h('p',{class:'muted small noprint'},u.note));
+  return node}
+window.STORY={has:id=>!!storyKey(id),key:storyKey,node:id=>storyNode(storyKey(id)),nodeByKey:storyNode,catalog:()=>Object.keys(ST).map(k=>({key:k,g:ST[k].g||'gen',title:ST[k].t[0]})),keys:()=>Object.keys(ST),_svgs:key=>story(key).scenes.map(s=>s.svg),label:()=>tt().title};
+})();
