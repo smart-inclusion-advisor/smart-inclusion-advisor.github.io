@@ -30,7 +30,11 @@ async function rpc(n,a){const r=await fetch(SB_URL+'/rest/v1/rpc/'+n,{method:'PO
 const ST={new:'جديدة',follow:'قيد المتابعة',improved:'تحسّن',closed:'مغلقة'};
 async function load(){D=await rpc('owner_dashboard',{p_code:CD,p_pin:PN});draw()}
 $('#bin').onclick=async()=>{CD=$('#cd').value.trim().toUpperCase();PN=$('#pn').value.trim();$('#lmsg').textContent='...';
-  try{await load();try{sessionStorage.setItem('own',JSON.stringify({CD,PN}))}catch(e){}$('#login').hidden=true;$('#dash').hidden=false}catch(e){$('#lmsg').textContent='الرمز أو الرقم السري غير صحيح.'}};
+  try{const r=await rpc('owner_login',{p_code:CD,p_pin:PN});if(!r.pin_changed){$('#lmsg').textContent='';return firstPin()}await enter()}catch(e){$('#lmsg').textContent='الرمز أو الرقم السري غير صحيح.'}};
+async function enter(){await load();try{sessionStorage.setItem('own',JSON.stringify({CD,PN}))}catch(e){}$('#login').hidden=true;$('#dash').hidden=false}
+function pinForm(title,done){const n1=H('input',{type:'password',placeholder:'رقم سري جديد (6 أحرف على الأقل)',dir:'ltr',autocomplete:'new-password'}),n2=H('input',{type:'password',placeholder:'أعيدي كتابته',dir:'ltr',autocomplete:'new-password'}),m=H('p',{class:'muted small',role:'status'});
+  return H('div',{class:'panel'},H('h2',{text:title}),H('p',{class:'small muted',text:'اختاري رقماً لا يعرفه غيرك. لن تستطيع المشرفة رؤيته بعد تغييره.'}),H('div',{class:'row'},n1,n2),H('div',{class:'row'},H('button',{onclick:async()=>{if(n1.value.trim().length<6){m.textContent='الرقم قصير (6 أحرف على الأقل).';return}if(n1.value!==n2.value){m.textContent='الرقمان غير متطابقين.';return}try{await rpc('owner_set_pin',{p_code:CD,p_old:PN,p_new:n1.value.trim()});PN=n1.value.trim();await done()}catch(e){m.textContent='تعذّر الحفظ.'}}},'حفظ الرقم السري')),m)}
+function firstPin(){$('#login').replaceChildren(pinForm('اختاري رقمك السري الجديد',async()=>{location.reload()}));try{sessionStorage.removeItem('own')}catch(e){}}
 try{const s=JSON.parse(sessionStorage.getItem('own')||'null');if(s){CD=s.CD;PN=s.PN;load().then(()=>{$('#login').hidden=true;$('#dash').hidden=false}).catch(()=>{})}}catch(e){}
 function draw(){const ev=D.events,cs=D.cases,c=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
   const link=location.origin+'/?t='+D.code;const msg=H('span',{class:'muted small'});
@@ -41,7 +45,7 @@ function draw(){const ev=D.events,cs=D.cases,c=(s,e)=>ev.filter(x=>x.source===s&
       H('p',{class:'small',text:'رابط تعطيه للأسر والمعلمين (يربط استخدامهم بك تلقائياً):'}),
       H('input',{value:link,readonly:'',dir:'ltr',onclick:e=>e.target.select()}),
       H('div',{class:'row'},H('button',{onclick:async()=>{try{await navigator.clipboard.writeText(link);msg.textContent='نُسخ الرابط'}catch(e){msg.textContent='انسخي الرابط يدوياً'}}},'نسخ الرابط'),H('span',{class:'small'},'رمزك: ',H('b',{text:D.code,dir:'ltr'})),msg),
-      H('div',{class:'row'},H('button',{class:'ghost',onclick:()=>load()},'تحديث'),H('button',{class:'ghost',onclick:()=>{try{sessionStorage.removeItem('own')}catch(e){}location.reload()}},'خروج'))),
+      H('div',{class:'row'},H('button',{class:'ghost',onclick:()=>load()},'تحديث'),H('button',{class:'ghost',onclick:()=>{const f=pinForm('تغيير الرقم السري',async()=>{try{sessionStorage.setItem('own',JSON.stringify({CD,PN}))}catch(e){}draw()});f.id='pinf';$('#dash').prepend(f)}},'تغيير الرقم السري'),H('button',{class:'ghost',onclick:()=>{try{sessionStorage.removeItem('own')}catch(e){}location.reload()}},'خروج'))),
     H('div',{class:'stats'},...[['فتح صفحة الأسرة',c('parent','open')],['وصلت لنتيجة (أسر)',c('parent','result')],['فتح صفحة المعلمين',c('teacher','open')],['وصلت لنتيجة (معلمون)',c('teacher','result')],['حالات مرسلة',cs.length],['قيد المتابعة',cs.filter(x=>x.status==='follow').length]].map(([t,n])=>H('div',{class:'stat'},H('b',{text:String(n)}),t))),
     top.length?H('div',{class:'panel'},H('h3',{text:'أكثر المشكلات'}),top.map(([p,n])=>H('div',{class:'small',text:p+' — '+n}))):'',
     H('h2',{style:'margin-top:16px',text:'الحالات'}),

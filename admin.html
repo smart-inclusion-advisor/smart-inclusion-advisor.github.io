@@ -16,6 +16,7 @@ button{cursor:pointer;background:var(--accent);color:var(--accent-ink);border:0;
 .note{padding:6px 10px;border-radius:10px;margin-top:6px;background:var(--surface);border:1px solid var(--line)}.note.t{background:var(--good)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line)}.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .err{background:var(--bad);padding:8px 12px;border-radius:10px;margin-top:10px}
+.bigc{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:96px;flex:1 1 14rem}.bigc b{font-size:1.15rem;font-family:'Noto Kufi Arabic',sans-serif}.bigc:hover{border-color:var(--accent)}
 </style></head><body><div class="wrap">
 <h1>لوحة متابعة مستشار الدمج الذكي</h1><p class="muted small">مدرسة عبدالجليل الفهيم - قسم التعليم الدامج · لمعلمة التعليم الدامج فقط</p>
 <div id="login" class="panel"><h2>تسجيل الدخول</h2>
@@ -36,7 +37,7 @@ async function start(){
   try{const ok=await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'});if(!ok){$('#lmsg').textContent='هذا الحساب ('+who+') غير مصرّح له بالدخول إلى اللوحة.';tok=null;try{sessionStorage.removeItem('adm')}catch(e){}return}}
   catch(e){tok=null;try{sessionStorage.removeItem('adm')}catch(x){}$('#lmsg').textContent='انتهت الجلسة، سجّل الدخول من جديد.';return}
   $('#login').hidden=true;$('#dash').hidden=false;load()}
-let tab='cases',D={},RAW=null,OF='',VIEW='admin';
+let tab='cases',D={},RAW=null,OF='',VIEW=null;
 function mine(){return RAW.ow.find(o=>o.code==='MAI-7K2')||RAW.ow[0]||null}
 function applyF(){if(VIEW==='mine'){const m=mine();OF=m?m.code:'__none__'}const f=x=>OF===''||(OF==='none'?!x.owner_code:x.owner_code===OF);D={cs:RAW.cs.filter(f),nt:RAW.nt,rt:RAW.rt,ev:RAW.ev.filter(f),ow:RAW.ow}}
 function rnd(n,al){let r='';const a=new Uint32Array(n);crypto.getRandomValues(a);for(const v of a)r+=al[v%al.length];return r}
@@ -45,18 +46,20 @@ function ownersView(){const w=H('div'),ow=RAW.ow;const nm=H('input',{placeholder
   if(!ow.length)w.append(H('p',{class:'muted',text:'لا يوجد معلمو دمج بعد.'}));
   ow.forEach(o=>{const link=location.origin+'/?t='+o.code,ca=RAW.cs.filter(c=>c.owner_code===o.code).length,ea=RAW.ev.filter(e=>e.owner_code===o.code&&e.event==='open').length;
     w.append(H('div',{class:'case'},H('div',{},H('b',{text:o.name}),H('span',{class:'muted small',text:(o.school?' · '+o.school:'')+(o.active?'':' · (موقوف)')})),
-      H('div',{class:'small',dir:'ltr',style:'text-align:right',text:'code: '+o.code+'   pin: '+o.pin}),H('div',{class:'small muted',text:'حالات: '+ca+' · مرات فتح: '+ea}),
-      H('div',{class:'row'},H('input',{value:link,readonly:'',dir:'ltr',onclick:e=>e.target.select()}),H('button',{class:'ghost',onclick:async()=>{try{await api('/rest/v1/owners?id=eq.'+o.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:!o.active})});load()}catch(e){}}},o.active?'إيقاف':'تفعيل'))))});return w}
+      H('div',{class:'small',dir:'ltr',style:'text-align:right',text:'code: '+o.code+(o.pin_changed?'   pin: (chosen by the teacher, hidden)':'   pin: '+o.pin)}),H('div',{class:'small muted',text:'حالات: '+ca+' · مرات فتح: '+ea}),
+      H('div',{class:'row'},H('input',{value:link,readonly:'',dir:'ltr',onclick:e=>e.target.select()}),H('button',{class:'ghost',onclick:async()=>{try{await api('/rest/v1/owners?id=eq.'+o.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:!o.active})});load()}catch(e){}}},o.active?'إيقاف':'تفعيل'),H('button',{class:'ghost',onclick:async function(){if(this.dataset.s!=='1'){this.dataset.s='1';this.textContent='تأكيد إعادة الضبط؟';return}try{await api('/rest/v1/owners?id=eq.'+o.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({pin:rnd(8,'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'),pin_changed:false})});load()}catch(e){this.textContent='تعذّر'}}},'إعادة ضبط الرقم السري'))))});return w}
 async function load(){
   try{const[cs,nt,rt,ev,ow]=await Promise.all([api('/rest/v1/cases?select=*&order=created_at.desc&limit=500'),api('/rest/v1/case_notes?select=*&order=created_at.asc&limit=2000'),api('/rest/v1/ratings?select=*&order=created_at.desc&limit=500'),api('/rest/v1/events?select=source,event,created_at,teacher_name,problem,owner_code&order=created_at.desc&limit=10000'),api('/rest/v1/owners?select=*&order=created_at.asc')]);RAW={cs,nt,rt,ev,ow};draw()}
   catch(e){$('#dash').replaceChildren(H('div',{class:'err',text:'تعذّر تحميل البيانات: '+e.message}))}}
 function draw(){
   applyF();const {cs,nt,rt,ev}=D,cnt=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
   const avg=rt.length?(rt.reduce((a,b)=>a+(b.stars||0),0)/rt.filter(r=>r.stars).length).toFixed(1):'-';
-  const d=$('#dash'),M=VIEW==='mine',mo=mine();if(M&&['owners','ratings','teachers'].includes(tab))tab='cases';if(!M&&OF==='__none__')OF='';
+  const d=$('#dash'),M=VIEW==='mine',mo=mine();
+  if(VIEW===null){d.replaceChildren(H('h2',{style:'margin-top:16px',text:'اختاري الصفحة'}),H('div',{class:'row'},H('button',{class:'bigc',onclick:()=>{VIEW='admin';OF='';draw()}},H('b',{text:'لوحة الأدمن'}),H('span',{class:'small',text:'كل الحالات والمعلمين والتقييمات والإحصاءات'})),H('button',{class:'bigc',onclick:()=>{VIEW='mine';tab='cases';draw()}},H('b',{text:'طلابي'}),H('span',{class:'small',text:'الحالات والاستخدام المرتبط برمزي كمعلمة دمج'}))),H('div',{class:'row'},H('span',{class:'muted small',text:'الحساب: '+who}),H('button',{class:'ghost',onclick:()=>{tok=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}},'خروج')));return}
+if(M&&['owners','ratings','teachers'].includes(tab))tab='cases';if(!M&&OF==='__none__')OF='';
   const link=mo?location.origin+'/?t='+mo.code:'',cm=H('span',{class:'muted small'});
   d.replaceChildren(
-    H('div',{class:'tabs',role:'group','aria-label':'نوع العرض'},H('button',{'aria-pressed':String(!M),onclick:()=>{VIEW='admin';OF='';draw()}},'لوحة الأدمن'),H('button',{'aria-pressed':String(M),onclick:()=>{VIEW='mine';tab='cases';draw()}},'طلابي')),
+    H('div',{class:'tabs',role:'group','aria-label':'نوع العرض'},H('button',{class:'ghost',onclick:()=>{VIEW=null;draw()}},'← الاختيار'),H('button',{'aria-pressed':String(!M),onclick:()=>{VIEW='admin';OF='';draw()}},'لوحة الأدمن'),H('button',{'aria-pressed':String(M),onclick:()=>{VIEW='mine';tab='cases';draw()}},'طلابي')),
     M&&(mo?H('div',{class:'panel'},H('b',{text:mo.name}),H('span',{class:'muted small',text:' · رمزك: '+mo.code}),H('p',{class:'small',text:'رابطك لأسرك ومعلمي طلابك (يربط استخدامهم بك تلقائياً):'}),H('input',{value:link,readonly:'',dir:'ltr',onclick:e=>e.target.select()}),H('div',{class:'row'},H('button',{onclick:async()=>{try{await navigator.clipboard.writeText(link);cm.textContent='نُسخ الرابط'}catch(e){cm.textContent='انسخي الرابط يدوياً'}}},'نسخ الرابط'),cm)):H('p',{class:'muted',text:'أضيفي نفسك أولاً من لوحة الأدمن ← معلمو الدمج.'})),
     H('div',{class:'row'},H('span',{class:'muted small',text:'الحساب: '+who}),H('button',{class:'ghost',onclick:load},'تحديث'),H('button',{class:'ghost',onclick:()=>{tok=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()}},'خروج')),
     H('div',{class:'stats'},
