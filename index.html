@@ -119,6 +119,7 @@ function apply(){const d=D[lang];document.documentElement.lang=lang;document.doc
   ['t1','t2','s1','s2','t3','fa1','fa2','te1','te2','p1','p2','p3','foot'].forEach(k=>$(k).textContent=d[k]);
   $('langBtn').textContent=d.btn;$('langBtn').lang=lang==='en'?'ar':'en';$('ar1').textContent=$('ar2').textContent=d.ar;
   try{const t=new URLSearchParams(location.search).get('t');if(t&&/^[A-Za-z0-9-]{4,16}$/.test(t))localStorage.setItem('ownerCode',t.toUpperCase())}catch(e){}
+  document.querySelectorAll('img.biglogo').forEach(i=>i.setAttribute('src',lang==='en'?'logo-en.webp':'logo.webp'));
   $('ownLink').textContent=lang==='en'?'Inclusion teacher dashboard':'لوحة معلم الدمج';
   $('cFam').href='family.html'+(lang==='en'?'?lang=en':'');
   $('cTea').href='teacher.html'+(lang==='en'?'?lang=en':'');
