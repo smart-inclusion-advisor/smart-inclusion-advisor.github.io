@@ -2064,19 +2064,24 @@ function ownerCode(){try{const u=new URLSearchParams(location.search).get('t');i
   const lg=()=>typeof TL!=='undefined'?TL:(typeof lang!=='undefined'?lang:'ar');
   const box=document.createElement('div');box.id='ownerBar';box.className='noprint';
   box.style.cssText='margin:8px auto;max-width:58rem;padding:6px 12px;border-radius:12px;font-size:.9rem;background:var(--soft,#dcf0f1);color:var(--ink,#12303b);display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-  let name='',code=ownerCode(),open=false,msg='';
+  let name='',code=ownerCode();
   const T=(a,e)=>lg()==='en'?e:a;
-  async function check(c){try{const r=await fetch(SB_URL+'/rest/v1/rpc/owner_info',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c})});const t=await r.text();return t?JSON.parse(t):null}catch(e){return null}}
-  function draw(){box.replaceChildren();
+  async function rpcp(fn,args){try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});const t=await r.text();return t?JSON.parse(t):null}catch(e){return null}}
+  const check=c=>rpcp('owner_info',{p_code:c});
+  let schools=null,teachers=[],school='';
+  function mkSel(ph,opts,val,on){const s=document.createElement('select');s.style.cssText='font:inherit;padding:3px 8px;border-radius:8px;border:1px solid #999;max-width:15rem';s.setAttribute('aria-label',ph);const o0=document.createElement('option');o0.value='';o0.textContent=ph;s.append(o0);opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===val)o.selected=true;s.append(o)});s.addEventListener('change',()=>on(s.value));return s}
+  function draw(){box.replaceChildren();window.OWNER_NAME=name;
     const sp=(t)=>{const s=document.createElement('span');s.textContent=t;return s};
     const bt=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='font:inherit;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:2px 10px;cursor:pointer';b.addEventListener('click',f);return b};
-    if(name){box.append(sp(T('المعلم المسؤول عن المتابعة: ','Responsible inclusion teacher: ')+name),bt(T('تغيير','Change'),()=>{open=true;name='';draw()}));return}
-    if(!open){box.append(bt(T('لديّ رمز معلم الدمج','I have an inclusion-teacher code'),()=>{open=true;draw()}));return}
-    const i=document.createElement('input');i.placeholder=T('رمز المعلم','Teacher code');i.dir='ltr';i.maxLength=16;i.style.cssText='font:inherit;padding:3px 8px;border-radius:8px;border:1px solid #999;width:9rem';i.setAttribute('aria-label',T('رمز معلم الدمج','Inclusion teacher code'));
-    const m=sp(msg);
-    box.append(i,bt(T('تأكيد','Confirm'),async()=>{const c=i.value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,16}$/.test(c)){msg=T('الرمز غير صحيح','Invalid code');m.textContent=msg;return}
-      const n=await check(c);if(n){try{localStorage.setItem('ownerCode',c)}catch(e){};code=c;name=n;msg='';open=false;draw()}else{msg=T('لم أجد معلماً بهذا الرمز','No teacher with this code');m.textContent=msg}}),m)}
-  async function init(){if(code){const n=await check(code);if(n)name=n;else{try{localStorage.removeItem('ownerCode')}catch(e){}code=''}}draw();
+    if(name){box.style.display='flex';box.append(sp(T('المعلم المسؤول عن المتابعة: ','Responsible inclusion teacher: ')+name),bt(T('تغيير','Change'),()=>{name='';school='';teachers=[];draw()}));return}
+    if(schools===null){box.style.display='none';return}
+    if(!schools.length){box.style.display='none';return}
+    box.style.display='flex';
+    box.append(sp(T('معلم/ة الدمج المسؤول/ة عن المتابعة:','Responsible inclusion teacher:')));
+    if(schools.length>1)box.append(mkSel(T('اختاري المدرسة','Choose school'),schools.map(x=>[x,x]),school,async v=>{school=v;teachers=v?(await rpcp('public_teachers',{p_school:v}))||[]:[];draw()}));
+    if(school)box.append(mkSel(T('اختاري المعلم/ة','Choose teacher'),teachers.map(x=>[x.code,x.name]),'',async c=>{if(!c)return;const t=teachers.find(x=>x.code===c);try{localStorage.setItem('ownerCode',c)}catch(e){};code=c;name=t?t.name:'';draw()}))}
+  async function init(){if(code){const n=await check(code);if(n)name=n;else{try{localStorage.removeItem('ownerCode')}catch(e){}code=''}}
+    if(!name){schools=(await rpcp('public_schools'))||[];if(schools.length===1){school=schools[0];teachers=(await rpcp('public_teachers',{p_school:school}))||[]}}draw();
     const host=document.querySelector('.wrap')||document.body;host.insertBefore(box,host.children[1]||null);
     const logos=()=>document.querySelectorAll('img.logo,img.biglogo').forEach(i=>{const w=lg()==='en'?'logo-en.webp':'logo.webp';if(i.getAttribute('src')!==w)i.setAttribute('src',w)});logos();
     let last=lg();setInterval(()=>{logos();if(lg()!==last){last=lg();draw()}},700)}

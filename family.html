@@ -382,7 +382,7 @@ const SRC='parent';
 async function rpc(name,args){
   if(name==='log_event'||name==='create_case'){const o=ownerCode();if(o)args=Object.assign({},args,{p_owner:o})}
   const r=await fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
-  if(!r.ok)throw new Error('rpc '+name+' '+r.status);
+  if(!r.ok){let bd='';try{bd=await r.text()}catch(e){}throw new Error('rpc '+name+' '+r.status+' '+bd)}
   const t=await r.text();return t?JSON.parse(t):null}
 const logEv=e=>{rpc('log_event',{p_source:SRC,p_event:e}).catch(()=>{})};
 const L=(ar,en)=>lang==='en'?en:ar;
@@ -391,6 +391,10 @@ function sendBlock(f){
   const box=h('div',{class:'blk'});
   const code=h('input',{class:'inp',maxlength:'20',placeholder:L('رمز الطالب (اختياري، لا تكتب الاسم)','Student code (optional, do not write the name)'),'aria-label':L('رمز الطالب','Student code')});
   const contact=h('input',{class:'inp',maxlength:'120',placeholder:L('وسيلة تواصل (اختياري)','Contact method (optional)'),'aria-label':L('وسيلة تواصل','Contact method')});
+  const WORDS=lang==='en'?['star','moon','sun','rose','cloud','sea','palm','bee','pearl','dove']:['نجمة','قمر','شمس','وردة','سحابة','بحر','نخلة','فراشة','لؤلؤة','حمامة'];
+  const suggest=()=>WORDS[Math.floor(Math.random()*WORDS.length)]+'-'+(100+Math.floor(Math.random()*900));
+  const ccode=h('input',{class:'inp',maxlength:'20',value:suggest(),dir:'auto','aria-label':L('رمز المتابعة','Tracking code')});
+  const cwrap=h('div',{style:'margin:6px 0'},h('p',{class:'muted small',text:L('رمز المتابعة: اخترنا لك رمزاً سهلاً، يمكنك تغييره (6 خانات فأكثر، دون اسم الطفل). به تطّلع على ردّ المعلمة لاحقاً.','Tracking code: we suggest an easy one, you may change it (6+ characters, no child name). You will use it to read the teacher\'s reply.')}),h('div',{class:'acts'},ccode,h('button',{class:'btn sm',type:'button',onclick:()=>{ccode.value=suggest()}},L('اقتراح آخر','Another suggestion'))));
   const nm=h('input',{class:'inp',maxlength:'60',placeholder:L('اسم الطالب والصف (اختياري، بموافقتك أدناه)','Student name and grade (optional, only with your consent below)'),'aria-label':L('اسم الطالب والصف','Student name and grade')});
   const nchk=h('input',{type:'checkbox',id:'ncons'});
   const chk=h('input',{type:'checkbox',id:'cons'});
@@ -402,16 +406,16 @@ function sendBlock(f){
     try{
       const sel=k=>[...st.sel[k]].filter(x=>x!=='أخرى');
       const c=await rpc('create_case',{p_source:'parent',p_student_code:code.value.trim(),p_grade:st.age||'',p_problem:pname(),p_fn:FN[f.top].t,
-        p_answers:{age:st.age,A:sel('A'),B:sel('B'),C:sel('C'),txt:st.txt},p_plan:{top:f.top,second:f.second},p_contact:contact.value.trim(),p_consent:true,p_student_name:(nchk.checked?nm.value.trim():''),p_name_consent:!!(nchk.checked&&nm.value.trim())});
+        p_answers:{age:st.age,A:sel('A'),B:sel('B'),C:sel('C'),txt:st.txt},p_plan:{top:f.top,second:f.second},p_contact:contact.value.trim(),p_consent:true,p_student_name:(nchk.checked?nm.value.trim():''),p_name_consent:!!(nchk.checked&&nm.value.trim()),p_code:ccode.value.trim()});
       logEv('send');
       box.replaceChildren(h('h3',{text:L('وصلت حالتك إلى معلمة الدمج','Your case reached the inclusion teacher')}),
         h('p',{text:L('احتفظ برمز المتابعة التالي. به تعرف حالة طلبك وتطّلع على ردّ المعلمة وتكتب لها.','Keep this tracking code. With it you can see the status, read the teacher\'s reply and write to her.')}),
         h('div',{class:'out',style:'font-size:1.4rem;text-align:center;letter-spacing:.2em',text:c}),
         h('div',{class:'acts'},h('button',{class:'btn sm',type:'button',onclick:()=>copyText(c)},L('نسخ الرمز','Copy code'))))
-    }catch(e){msg.textContent=L('تعذّر الإرسال الآن، حاول لاحقاً أو انسخ الرسالة الجاهزة أعلاه.','Could not send now. Try later or copy the ready message above.');btn.disabled=!chk.checked}});
+    }catch(e){const em=String(e&&e.message||e);msg.textContent=/code_taken/.test(em)?L('هذا الرمز مستخدم، اختر رمزاً آخر.','This code is already used, choose another.'):/bad_code/.test(em)?L('الرمز يجب أن يكون من 6 إلى 20 حرفاً أو رقماً.','The code must be 6 to 20 letters or digits.'):L('تعذّر الإرسال الآن، حاول لاحقاً أو انسخ الرسالة الجاهزة أعلاه.','Could not send now. Try later or copy the ready message above.');btn.disabled=!chk.checked}});
   box.append(h('h3',{text:L('أرسل حالتك للمتابعة مع المعلمة','Send your case for follow-up with the teacher')}),
-    h('p',{class:'muted small',text:L('اختياري. تصل إجاباتك وخطتك إلى معلمة التعليم الدامج أ/ مي صبحي لتتابع معك الحل. الاسم اختياري ولا يُحفظ إلا بموافقتك الصريحة أدناه.','Optional. Your answers and plan go to the inclusion teacher, Ms. Mai Sobhy, so she can follow up with you. The name is optional and saved only with your explicit consent below.')}),
-    code,contact,nm,
+    h('p',{class:'muted small',text:L('اختياري. تصل إجاباتك وخطتك إلى معلمة التعليم الدامج المسؤولة (اختاريها من أعلى الصفحة) لتتابع معك الحل. الاسم اختياري ولا يُحفظ إلا بموافقتك الصريحة أدناه.','Optional. Your answers and plan go to the responsible inclusion teacher (choose her at the top of the page) so she can follow up with you. The name is optional and saved only with your explicit consent below.')}),
+    code,contact,cwrap,nm,
     h('label',{class:'opt',style:'margin-top:10px'},nchk,h('span',{text:L('أوافق على كتابة اسم ابني/ابنتي ليتمكن معلمة الدمج من المتابعة، وأعلم أنه يظهر لها وحدها ويمكنني طلب حذفه. وإن لم أوافق فيكفي الرمز.','I agree to write my child\'s name so the inclusion teacher can follow up. I understand it is visible only to her and I can ask for it to be deleted. If I do not agree, the code is enough.')})),
     h('label',{class:'opt',style:'margin-top:10px'},chk,h('span',{text:L('أوافق على إرسال إجاباتي وخطتي إلى معلمة الدمج، وأفهم أنها ستُحفظ للمتابعة.','I agree to send my answers and plan to the inclusion teacher and understand they will be saved for follow-up.')})),
     h('div',{class:'acts'},btn),msg);
@@ -447,7 +451,7 @@ function trackPanel(){
         r.story_key&&window.STORY?h('div',{class:'blk'},h('p',{class:'muted small',text:L('قصة اجتماعية اختارتها لكم معلمة الدمج:','A social story chosen for you by the inclusion teacher:')}),STORY.nodeByKey(r.story_key,null,true,{pics:{[r.story_key]:r.pics||{}}})):null,
         h('div',{class:'blk'},h('h3',{text:L('الرسائل','Messages')}),notes.length?h('ul',{},notes.map(n=>h('li',{},h('b',{text:n.author==='teacher'?L('المعلمة: ','Teacher: '):L('أنت: ','You: ')}),n.body))):h('p',{class:'muted small',text:L('لا توجد رسائل بعد.','No messages yet.')})),
         reply,h('div',{class:'acts'},sendB),m2)
-    }catch(e){out.replaceChildren(h('p',{class:'note',text:L('تعذّر الاتصال الآن.','Could not connect now.')}))}}
+    }catch(e){out.replaceChildren(h('p',{class:'note',text:/too_many/.test(String(e&&e.message))?L('محاولات كثيرة غير صحيحة. حاول بعد 10 دقائق.','Too many wrong attempts. Try again in 10 minutes.'):L('تعذّر الاتصال الآن.','Could not connect now.')}))}}
   go.addEventListener('click',show);
   det.append(h('summary',{text:L('عندي رمز متابعة لحالة سابقة','I have a tracking code for an earlier case')}),h('div',{class:'acts'},inp,go),out);
   return det}
@@ -1121,19 +1125,24 @@ function ownerCode(){try{const u=new URLSearchParams(location.search).get('t');i
   const lg=()=>typeof TL!=='undefined'?TL:(typeof lang!=='undefined'?lang:'ar');
   const box=document.createElement('div');box.id='ownerBar';box.className='noprint';
   box.style.cssText='margin:8px auto;max-width:58rem;padding:6px 12px;border-radius:12px;font-size:.9rem;background:var(--soft,#dcf0f1);color:var(--ink,#12303b);display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-  let name='',code=ownerCode(),open=false,msg='';
+  let name='',code=ownerCode();
   const T=(a,e)=>lg()==='en'?e:a;
-  async function check(c){try{const r=await fetch(SB_URL+'/rest/v1/rpc/owner_info',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c})});const t=await r.text();return t?JSON.parse(t):null}catch(e){return null}}
-  function draw(){box.replaceChildren();
+  async function rpcp(fn,args){try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});const t=await r.text();return t?JSON.parse(t):null}catch(e){return null}}
+  const check=c=>rpcp('owner_info',{p_code:c});
+  let schools=null,teachers=[],school='';
+  function mkSel(ph,opts,val,on){const s=document.createElement('select');s.style.cssText='font:inherit;padding:3px 8px;border-radius:8px;border:1px solid #999;max-width:15rem';s.setAttribute('aria-label',ph);const o0=document.createElement('option');o0.value='';o0.textContent=ph;s.append(o0);opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if(v===val)o.selected=true;s.append(o)});s.addEventListener('change',()=>on(s.value));return s}
+  function draw(){box.replaceChildren();window.OWNER_NAME=name;
     const sp=(t)=>{const s=document.createElement('span');s.textContent=t;return s};
     const bt=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='font:inherit;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:2px 10px;cursor:pointer';b.addEventListener('click',f);return b};
-    if(name){box.append(sp(T('المعلم المسؤول عن المتابعة: ','Responsible inclusion teacher: ')+name),bt(T('تغيير','Change'),()=>{open=true;name='';draw()}));return}
-    if(!open){box.append(bt(T('لديّ رمز معلم الدمج','I have an inclusion-teacher code'),()=>{open=true;draw()}));return}
-    const i=document.createElement('input');i.placeholder=T('رمز المعلم','Teacher code');i.dir='ltr';i.maxLength=16;i.style.cssText='font:inherit;padding:3px 8px;border-radius:8px;border:1px solid #999;width:9rem';i.setAttribute('aria-label',T('رمز معلم الدمج','Inclusion teacher code'));
-    const m=sp(msg);
-    box.append(i,bt(T('تأكيد','Confirm'),async()=>{const c=i.value.trim().toUpperCase();if(!/^[A-Z0-9-]{4,16}$/.test(c)){msg=T('الرمز غير صحيح','Invalid code');m.textContent=msg;return}
-      const n=await check(c);if(n){try{localStorage.setItem('ownerCode',c)}catch(e){};code=c;name=n;msg='';open=false;draw()}else{msg=T('لم أجد معلماً بهذا الرمز','No teacher with this code');m.textContent=msg}}),m)}
-  async function init(){if(code){const n=await check(code);if(n)name=n;else{try{localStorage.removeItem('ownerCode')}catch(e){}code=''}}draw();
+    if(name){box.style.display='flex';box.append(sp(T('المعلم المسؤول عن المتابعة: ','Responsible inclusion teacher: ')+name),bt(T('تغيير','Change'),()=>{name='';school='';teachers=[];draw()}));return}
+    if(schools===null){box.style.display='none';return}
+    if(!schools.length){box.style.display='none';return}
+    box.style.display='flex';
+    box.append(sp(T('معلم/ة الدمج المسؤول/ة عن المتابعة:','Responsible inclusion teacher:')));
+    if(schools.length>1)box.append(mkSel(T('اختاري المدرسة','Choose school'),schools.map(x=>[x,x]),school,async v=>{school=v;teachers=v?(await rpcp('public_teachers',{p_school:v}))||[]:[];draw()}));
+    if(school)box.append(mkSel(T('اختاري المعلم/ة','Choose teacher'),teachers.map(x=>[x.code,x.name]),'',async c=>{if(!c)return;const t=teachers.find(x=>x.code===c);try{localStorage.setItem('ownerCode',c)}catch(e){};code=c;name=t?t.name:'';draw()}))}
+  async function init(){if(code){const n=await check(code);if(n)name=n;else{try{localStorage.removeItem('ownerCode')}catch(e){}code=''}}
+    if(!name){schools=(await rpcp('public_schools'))||[];if(schools.length===1){school=schools[0];teachers=(await rpcp('public_teachers',{p_school:school}))||[]}}draw();
     const host=document.querySelector('.wrap')||document.body;host.insertBefore(box,host.children[1]||null);
     const logos=()=>document.querySelectorAll('img.logo,img.biglogo').forEach(i=>{const w=lg()==='en'?'logo-en.webp':'logo.webp';if(i.getAttribute('src')!==w)i.setAttribute('src',w)});logos();
     let last=lg();setInterval(()=>{logos();if(lg()!==last){last=lg();draw()}},700)}
