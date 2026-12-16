@@ -238,6 +238,148 @@ Object.assign(ST,{
   S('أَقُولُ: «أَنَا آسِفٌ».','I say: "I am sorry."','the boy says sorry','v',B=>[B,KD(130,'calm','chest')+bubble(215,88,'💬',1)+FR(290,'sad','down')]),
   S('يَبْتَسِمُ زَمِيلِي، وَنَعُودُ أَصْدِقَاءَ.','My classmate smiles, and we are friends again.','both smile','v',B=>[B,KD(150,'happy','down')+FR(260,'happy','down')+star(205,64,26)])]}
 });
+/* ---- library batch 2: more school + home stories ---- */
+Object.assign(ST,{
+ toilet:{t:['أَسْتَخْدِمُ الْحَمَّامَ فِي الْمَدْرَسَةِ','I use the bathroom at school'],place:'class',s:[
+  S('أَشْعُرُ أَنِّي أُرِيدُ الْحَمَّامَ.','I feel that I need the bathroom.','the boy needs the bathroom',0,B=>[B,KD(200,'neutral','down',{s:1.05})+bubble(290,70,'🚻',-1)]),
+  S('أَرْفَعُ يَدِي وَأَقُولُ لِلْمُعَلِّمَةِ: «أُرِيدُ الْحَمَّامَ».','I raise my hand and tell the teacher: "I need the bathroom."','the boy raises his hand and asks the teacher','v',B=>[B,KD(140,'calm','raise')+TC(320,'neutral','down')]),
+  S('أَذْهَبُ إِلَى الْحَمَّامِ وَأُغْلِقُ الْبَابَ.','I go to the bathroom and close the door.','the boy walks to the bathroom',0,B=>[B,KD(130,'calm','point')+E(300,150,'🚪',64)]),
+  S('أَغْسِلُ يَدَيَّ بِالْمَاءِ وَالصَّابُونِ.','I wash my hands with water and soap.','the boy washes his hands','v',B=>[B,sink(210,150)+soap(280,160)+KD(130,'happy','reach')]),
+  S('أَعُودُ إِلَى صَفِّي وَأَجْلِسُ فِي مَكَانِي.','I go back to class and sit in my place.','the boy returns to his desk','v',B=>[B,desk(150,176,150)+KD(110,'happy','down')+star(300,70,24)])]},
+ canteen:{t:['أَشْتَرِي مِنَ الْمَقْصِفِ','I buy from the canteen'],place:'play',s:[
+  S('فِي الْفُرْصَةِ أَذْهَبُ إِلَى الْمَقْصِفِ.','At break I go to the canteen.','the boy walks to the canteen',0,B=>[B,KD(110,'happy','point')+E(300,140,'🏪',72)]),
+  S('أَقِفُ فِي الصَّفِّ وَأَنْتَظِرُ دَوْرِي.','I stand in line and wait for my turn.','children wait in line','v',B=>[B,KD(120,'calm','down')+FR(220,'neutral','down')+FR(310,'neutral','down',{shirt:'#2e9e5b'})]),
+  S('أَقُولُ لِلْبَائِعِ مَا أُرِيدُ بِصَوْتٍ هَادِئٍ.','I tell the seller what I want in a calm voice.','the boy asks the seller','v',B=>[B,KD(130,'calm','point')+bubble(210,84,'🥪',1)+TC(320,'happy','down')]),
+  S('أُعْطِيهِ النُّقُودَ وَأَقُولُ: «شُكْراً».','I give him the money and say: "Thank you."','the boy pays and says thanks','v',B=>[B,KD(130,'happy','reach')+E(220,140,'🪙',36)+TC(320,'happy','down')]),
+  S('أَجْلِسُ وَآكُلُ بِهُدُوءٍ.','I sit down and eat quietly.','the boy eats calmly','v',B=>[B,KD(180,'happy','hold')+E(250,160,'🥪',44)])]},
+ lineup:{t:['أَقِفُ فِي الطَّابُورِ','I stand in the line'],place:'class',s:[
+  S('فِي الصَّبَاحِ نَقِفُ فِي طَابُورٍ.','In the morning we stand in a line.','children stand in a line',0,B=>[B,FR(110,'neutral','down')+FR(210,'neutral','down',{shirt:'#2e9e5b'})+FR(310,'neutral','down')]),
+  S('كُلُّ طَالِبٍ لَهُ مَكَانٌ فِي الصَّفِّ.','Every student has a place in the line.','the boy has his place',0,B=>[B,FR(110,'neutral','down')+KD(210,'calm','down')+FR(310,'neutral','down')]),
+  S('إِذَا دَفَعْتُ أَوْ تَكَلَّمْتُ بِصَوْتٍ عَالٍ، يَنْزَعِجُ زُمَلَائِي.','If I push or talk loudly, my classmates get upset.','the boy pushes in the line','x',B=>[B,FR(110,'sad','down')+KD(210,'shout','grab')+noise(250,170,1)+FR(320,'sad','down')]),
+  S('أَقِفُ فِي مَكَانِي وَيَدَايَ إِلَى جَانِبِي.','I stand in my place with my hands by my sides.','the boy stands calmly','v',B=>[B,FR(110,'neutral','down')+KD(210,'calm','down')+FR(310,'neutral','down')]),
+  S('أَمْشِي مَعَ الطَّابُورِ إِلَى الصَّفِّ بِهُدُوءٍ.','I walk with the line to class quietly.','the line walks to class','v',B=>[B,FR(110,'happy','point')+KD(210,'happy','point')+FR(310,'happy','point')+star(210,50,24)])]},
+ substitute:{t:['عِنْدَمَا تَأْتِي مُعَلِّمَةٌ بَدِيلَةٌ','When a substitute teacher comes'],place:'class',s:[
+  S('أَحْيَاناً لَا تَأْتِي مُعَلِّمَتِي.','Sometimes my teacher does not come.','an empty teacher place',0,B=>[B,board(60,50)+KD(250,'neutral','down')+qmark(320,80)]),
+  S('تَأْتِي مُعَلِّمَةٌ أُخْرَى لِتَكُونَ مَعَنَا.','Another teacher comes to be with us.','a new teacher comes in',0,B=>[B,TC(280,'happy','point',{hijab:'#c0568b'})+KD(130,'neutral','down')]),
+  S('قَدْ أَشْعُرُ بِالْقَلَقِ لِأَنَّهَا جَدِيدَةٌ.','I may feel worried because she is new.','the boy feels worried',0,B=>[B,KD(200,'sad','down',{s:1.05})]),
+  S('أُسَلِّمُ عَلَيْهَا وَأَتَّبِعُ الْقَوَاعِدَ نَفْسَهَا.','I greet her and follow the same rules.','the boy greets the teacher','v',B=>[B,KD(130,'happy','up')+bubble(215,88,'👋',1)+TC(320,'happy','down',{hijab:'#c0568b'})]),
+  S('تَعُودُ مُعَلِّمَتِي فِي يَوْمٍ آخَرَ.','My own teacher comes back another day.','his teacher is back','v',B=>[B,KD(140,'happy','down')+TC(290,'happy','point')+star(215,60,26)])]},
+ angry:{t:['عِنْدَمَا أَغْضَبُ فِي الصَّفِّ','When I feel angry in class'],place:'class',s:[
+  S('أَحْيَاناً أَغْضَبُ فِي الصَّفِّ.','Sometimes I feel angry in class.','the boy is angry',0,B=>[B,KD(200,'angry','grab',{s:1.05})+anger(200,90)]),
+  S('جِسْمِي يَصِيرُ سَاخِناً وَقَلْبِي يَنْبِضُ بِسُرْعَةٍ.','My body gets hot and my heart beats fast.','his heart beats fast',0,B=>[B,KD(200,'angry','chest',{s:1.05})+E(300,100,'❤️',44)]),
+  S('لَا أَصْرُخُ وَلَا أَضْرِبُ.','I do not scream or hit.','the boy shouts','x',B=>[B,KD(180,'shout','cry')+noise(235,176,1)+noise(130,176,-1)]),
+  S('آخُذُ نَفَساً عَمِيقاً وَأَعُدُّ حَتَّى عَشَرَةٍ.','I take a deep breath and count to ten.','the boy breathes deeply','v',B=>[B,KD(180,'calm','chest',{s:1.05})+E(290,90,'🔟',44)]),
+  S('أَطْلُبُ اسْتِرَاحَةً أَوْ أُخْبِرُ الْمُعَلِّمَةَ.','I ask for a break or tell the teacher.','the boy tells the teacher','v',B=>[B,KD(140,'calm','raise')+TC(320,'happy','down')+star(215,60,24)])]},
+ testfear:{t:['عِنْدَمَا أَخَافُ مِنَ الِاخْتِبَارِ','When I am afraid of a test'],place:'class',s:[
+  S('غَداً عِنْدِي اخْتِبَارٌ.','Tomorrow I have a test.','a test paper',0,B=>[B,paper(170,120,70,90,0)+KD(90,'neutral','point')]),
+  S('قَدْ أَشْعُرُ بِالْخَوْفِ، وَهَذَا طَبِيعِيٌّ.','I might feel afraid, and that is normal.','the boy feels afraid',0,B=>[B,KD(200,'sad','down',{s:1.05})]),
+  S('أَتَنَفَّسُ بِهُدُوءٍ وَأَقُولُ لِنَفْسِي: «سَأُحَاوِلُ».','I breathe calmly and tell myself: "I will try."','the boy breathes and thinks','v',B=>[B,KD(180,'calm','chest',{s:1.05})+bubble(290,70,'💪',-1)]),
+  S('أَقْرَأُ السُّؤَالَ جَيِّداً وَأُجِيبُ بِمَا أَعْرِفُ.','I read the question well and answer what I know.','the boy reads the test','v',B=>[B,desk(70,176,170)+paper(120,128,50,40,0)+KD(220,'calm','down')]),
+  S('إِذَا لَمْ أَعْرِفْ، أَسْأَلُ الْمُعَلِّمَةَ أَوْ أَنْتَقِلُ لِسُؤَالٍ آخَرَ.','If I do not know, I ask the teacher or go to another question.','the boy asks the teacher','v',B=>[B,KD(140,'calm','raise')+TC(320,'happy','down')+star(215,60,24)])]},
+ homework:{t:['أَبْدَأُ الْوَاجِبَ','I start my homework'],place:'home',s:[
+  S('لَدَيَّ وَاجِبٌ مِنَ الْمَدْرَسَةِ.','I have homework from school.','the boy has homework',0,B=>[B,KD(120,'neutral','hold')+book(250,150,'#3b82c4')]),
+  S('أَحْيَاناً لَا أُرِيدُ أَنْ أَبْدَأَ.','Sometimes I do not want to start.','the boy does not want to start',0,B=>[B,KD(200,'sad','down',{s:1.05})]),
+  S('أَخْتَارُ مَكَاناً هَادِئاً وَأُحْضِرُ أَدَوَاتِي.','I choose a quiet place and bring my things.','the boy sets up his things','v',B=>[B,desk(70,176,170)+book(120,128,'#e5534b')+KD(240,'calm','reach')]),
+  S('أَعْمَلُ قَلِيلاً ثُمَّ آخُذُ اسْتِرَاحَةً قَصِيرَةً.','I work for a bit, then take a short break.','the boy works then rests','v',B=>[B,desk(70,176,170)+KD(240,'happy','down')+clock(130,100,40)]),
+  S('أُنْهِي الْوَاجِبَ وَأَشْعُرُ بِالْفَخْرِ.','I finish my homework and feel proud.','the boy is proud','v',B=>[B,KD(170,'happy','up')+star(230,60,30)+book(280,170,'#3b82c4')])]},
+ finish:{t:['عِنْدَمَا يَنْتَهِي النَّشَاطُ الَّذِي أُحِبُّهُ','When an activity I enjoy ends'],place:'play',s:[
+  S('أُحِبُّ نَشَاطاً مُمْتِعاً.','I enjoy a fun activity.','the boy plays happily',0,B=>[B,KD(170,'happy','up')+toy(260,180)]),
+  S('يَرِنُّ الْجَرَسُ، وَالنَّشَاطُ يَنْتَهِي.','The bell rings and the activity ends.','the bell rings',0,B=>[B,bell(230,70)+KD(130,'neutral','down')]),
+  S('قَدْ أَحْزَنُ، وَهَذَا طَبِيعِيٌّ.','I may feel sad, and that is normal.','the boy feels sad',0,B=>[B,KD(200,'sad','down',{s:1.05})]),
+  S('أَقُولُ: «انْتَهَى، وَسَنَلْعَبُ مَرَّةً أُخْرَى».','I say: "It is over, and we will play again."','the boy says it is over calmly','v',B=>[B,KD(140,'calm','chest')+bubble(220,86,'💬',1)+TC(320,'happy','down')]),
+  S('أَنْتَقِلُ إِلَى النَّشَاطِ التَّالِي.','I move on to the next activity.','the boy goes to the next activity','v',B=>[B,KD(140,'happy','point')+board(240,60)+star(300,40,22)])]},
+ crowded:{t:['عِنْدَمَا يَكُونُ الصَّفُّ مُزْدَحِماً','When the class is crowded'],place:'class',s:[
+  S('أَحْيَاناً يَكُونُ فِي الصَّفِّ أَطْفَالٌ كَثِيرُونَ.','Sometimes there are many children in class.','a crowded class',0,B=>[B,FR(90,'neutral','down')+FR(180,'neutral','down',{shirt:'#2e9e5b'})+KD(270,'neutral','down')+FR(350,'neutral','down')]),
+  S('الْأَصْوَاتُ كَثِيرَةٌ، وَقَدْ أَتَضَايَقُ.','There are many sounds and I may feel uncomfortable.','lots of noise',0,B=>[B,KD(200,'sad','ears',{s:1.05})+noise(260,170,1)+noise(140,170,-1)]),
+  S('أَطْلُبُ مَكَاناً أَهْدَأَ أَوْ أَضَعُ سَمَّاعَةَ الْأُذُنَيْنِ.','I ask for a quieter place or put on my headphones.','the boy wears headphones','v',B=>[B,KD(200,'calm','down',{hp:true,s:1.05})]),
+  S('أَتَنَفَّسُ بِهُدُوءٍ وَأَنْظُرُ إِلَى مَا أَفْعَلُهُ.','I breathe calmly and look at what I am doing.','the boy focuses','v',B=>[B,desk(70,176,170)+KD(230,'calm','chest',{hp:true})]),
+  S('يَهْدَأُ الصَّفُّ، وَأَشْعُرُ بِالرَّاحَةِ.','The class calms down, and I feel comfortable.','calm again','v',B=>[B,KD(170,'happy','down')+star(240,70,26)])]},
+ sharing:{t:['أُشَارِكُ أَدَوَاتِي مَعَ زَمِيلِي','I share my things with a classmate'],place:'class',s:[
+  S('أَحْيَاناً نَحْتَاجُ أَدَاةً وَاحِدَةً لِطِفْلَيْنِ.','Sometimes two children need the same tool.','two children one toy',0,B=>[B,KD(120,'neutral','hold')+toy(200,190)+FR(300,'neutral','reach')]),
+  S('زَمِيلِي يُرِيدُ أَنْ يَسْتَخْدِمَهَا.','My classmate wants to use it.','the friend wants it',0,B=>[B,FR(250,'neutral','reach')+KD(110,'neutral','hold')]),
+  S('لَا أَسْحَبُهَا مِنْ يَدِهِ.','I do not pull it out of his hand.','the boy grabs it','x',B=>[B,KD(140,'angry','grab')+FR(280,'sad','reach')+toy(210,180)]),
+  S('أَقُولُ: «بَعْدَ دَقِيقَتَيْنِ يَكُونُ دَوْرُكَ».','I say: "In two minutes it is your turn."','the boy offers a turn','v',B=>[B,KD(130,'calm','chest')+bubble(215,88,'⏳',1)+FR(310,'neutral','down')]),
+  S('نَتَشَارَكُ وَنَفْرَحُ.','We share and feel happy.','both smile','v',B=>[B,KD(140,'happy','down')+FR(260,'happy','down')+toy(205,190)+star(205,60,24)])]},
+ morning:{t:['رُوتِينُ الصَّبَاحِ','My morning routine'],place:'home',s:[
+  S('أَسْتَيْقِظُ فِي الصَّبَاحِ.','I wake up in the morning.','the boy wakes up',0,B=>[B,E(120,150,'🛏️',90)+KD(260,'happy','up')]),
+  S('أَغْسِلُ وَجْهِي وَأُنَظِّفُ أَسْنَانِي.','I wash my face and brush my teeth.','the boy brushes his teeth',0,B=>[B,sink(230,150)+KD(130,'happy','reach')+E(180,90,'🪥',36)]),
+  S('أَلْبَسُ مَلَابِسِي.','I put on my clothes.','the boy gets dressed',0,B=>[B,KD(180,'happy','down',{s:1.05})+E(290,150,'👕',54)]),
+  S('آكُلُ فَطُورِي.','I eat my breakfast.','the boy eats breakfast',0,B=>[B,desk(70,176,200)+E(130,140,'🍞',40)+E(190,140,'🥛',36)+KD(280,'happy','hold')]),
+  S('آخُذُ حَقِيبَتِي وَأَذْهَبُ إِلَى الْمَدْرَسَةِ.','I take my bag and go to school.','the boy goes to school','v',B=>[B,KD(130,'happy','point')+bag(240,190,false)+star(300,60,24)])]},
+ sleep:{t:['وَقْتُ النَّوْمِ','Bedtime'],place:'home',s:[
+  S('يَحِينُ وَقْتُ النَّوْمِ.','It is time for bed.','the clock shows night',0,B=>[B,clock(200,100,56)+E(300,80,'🌙',48)+KD(100,'neutral','down')]),
+  S('أُطْفِئُ الشَّاشَةَ وَأُنَظِّفُ أَسْنَانِي.','I turn off the screen and brush my teeth.','the boy brushes his teeth',0,B=>[B,KD(140,'calm','reach')+E(220,100,'🪥',38)+sink(290,150)]),
+  S('أَلْبَسُ بِيجَامَتِي.','I put on my pajamas.','the boy wears pajamas',0,B=>[B,KD(180,'calm','down',{s:1.05})+E(290,150,'👚',50)]),
+  S('أَسْتَمِعُ إِلَى قِصَّةٍ هَادِئَةٍ.','I listen to a quiet story.','the boy listens to a story','v',B=>[B,KD(130,'calm','down')+TC(300,'happy','hold')+E(215,130,'📖',40)]),
+  S('أَنَامُ فِي سَرِيرِي وَأَرْتَاحُ.','I sleep in my bed and rest.','the boy sleeps','v',B=>[B,E(200,150,'🛏️',110)+E(300,80,'🌙',44)+E(120,90,'💤',36)])]},
+ mealtable:{t:['أَجْلِسُ عَلَى مَائِدَةِ الطَّعَامِ','I sit at the dinner table'],place:'home',s:[
+  S('الطَّعَامُ جَاهِزٌ، وَنَجْتَمِعُ عَلَى الْمَائِدَةِ.','The food is ready and we gather at the table.','the family at the table',0,B=>[B,desk(80,176,240)+E(150,140,'🍲',44)+KD(100,'happy','down')+TC(330,'happy','down')]),
+  S('أَغْسِلُ يَدَيَّ ثُمَّ أَجْلِسُ فِي مَكَانِي.','I wash my hands then sit in my place.','the boy washes hands first',0,B=>[B,sink(230,150)+soap(290,160)+KD(130,'happy','reach')]),
+  S('أَجِدُ أَحْيَاناً طَعَاماً لَا أُحِبُّهُ.','Sometimes I find food I do not like.','the boy dislikes the food',0,B=>[B,desk(80,176,240)+E(170,140,'🥦',40)+KD(260,'sad','down')]),
+  S('لَا أَرْمِيهِ، وَأَقُولُ: «لَا أُرِيدُ، شُكْراً».','I do not throw it, and I say: "No thank you."','the boy says no thanks','v',B=>[B,KD(140,'calm','stop')+bubble(220,90,'🙏',1)+TC(320,'happy','down')]),
+  S('أَنْتَظِرُ حَتَّى نَنْتَهِيَ مَعاً ثُمَّ أَقُولُ: «الْحَمْدُ لِلَّهِ».','I wait until we finish together and say: "Thank God."','everyone finishes together','v',B=>[B,KD(130,'happy','down')+TC(320,'happy','down')+star(215,60,24)])]},
+ screen:{t:['عِنْدَمَا يَنْتَهِي وَقْتُ الْجِهَازِ','When screen time ends'],place:'home',s:[
+  S('أُحِبُّ اللَّعِبَ بِالْجِهَازِ.','I like playing on the tablet.','the boy plays on a tablet',0,B=>[B,KD(130,'happy','hold')+E(240,130,'📱',52)]),
+  S('لِلْجِهَازِ وَقْتٌ مُحَدَّدٌ، ثُمَّ يَنْتَهِي.','Screen time has a set time, then it ends.','a timer on the screen',0,B=>[B,clock(200,100,56)+KD(100,'neutral','down')]),
+  S('قَدْ أَغْضَبُ، لَكِنِّي لَا أَصْرُخُ وَلَا أَرْمِي الْجِهَازَ.','I may feel angry, but I do not scream or throw the tablet.','the boy shouts and throws','x',B=>[B,KD(170,'angry','grab')+anger(170,90)+E(270,160,'📱',44)]),
+  S('أُسَلِّمُ الْجِهَازَ وَأَتَنَفَّسُ بِهُدُوءٍ.','I hand over the tablet and breathe calmly.','the boy hands over the tablet','v',B=>[B,KD(130,'calm','reach')+E(220,140,'📱',44)+TC(320,'happy','down')]),
+  S('أَخْتَارُ نَشَاطاً آخَرَ أُحِبُّهُ.','I choose another activity that I like.','the boy chooses another activity','v',B=>[B,KD(140,'happy','up')+toy(250,180)+star(215,60,24)])]},
+ bath:{t:['أَسْتَحِمُّ','I take a shower'],place:'home',s:[
+  S('أَسْتَحِمُّ لِأَكُونَ نَظِيفاً.','I take a shower to be clean.','the boy needs a bath',0,B=>[B,KD(150,'neutral','down')+E(290,140,'🚿',64)]),
+  S('أَخْلَعُ مَلَابِسِي وَأَضَعُهَا فِي مَكَانِهَا.','I take off my clothes and put them in their place.','the boy puts clothes away',0,B=>[B,KD(140,'calm','reach')+E(280,160,'🧺',54)]),
+  S('الْمَاءُ دَافِئٌ، وَأَسْتَعْمِلُ الصَّابُونَ.','The water is warm and I use soap.','the boy uses soap',0,B=>[B,E(230,100,'🚿',64)+soap(290,170)+KD(130,'happy','reach')]),
+  S('أُجَفِّفُ جِسْمِي بِالْمِنْشَفَةِ.','I dry my body with a towel.','the boy dries with a towel','v',B=>[B,KD(150,'happy','hold')+towel(240,150)]),
+  S('أَلْبَسُ ثِيَابِي النَّظِيفَةَ وَأَشْعُرُ بِالْانْتِعَاشِ.','I put on clean clothes and feel fresh.','the boy feels fresh','v',B=>[B,KD(170,'happy','up')+star(240,70,26)])]},
+ guests:{t:['عِنْدَمَا يَزُورُنَا ضُيُوفٌ','When guests visit us'],place:'home',s:[
+  S('أَحْيَاناً يَزُورُنَا ضُيُوفٌ فِي الْبَيْتِ.','Sometimes guests visit our home.','guests arrive',0,B=>[B,E(300,130,'🚪',64)+KD(120,'neutral','down')+TC(210,'happy','down')]),
+  S('الْأَصْوَاتُ تَزْدَادُ، وَالْبَيْتُ يَكُونُ مُزْدَحِماً.','There are more sounds and the house is busy.','the house is noisy',0,B=>[B,KD(190,'sad','ears')+noise(260,170,1)]),
+  S('أُسَلِّمُ عَلَى الضُّيُوفِ أَوْ أَبْتَسِمُ لَهُمْ.','I greet the guests or smile at them.','the boy greets guests','v',B=>[B,KD(130,'happy','up')+TC(300,'happy','down')+bubble(215,88,'👋',1)]),
+  S('إِذَا تَعِبْتُ، أَذْهَبُ إِلَى غُرْفَتِي لِأَرْتَاحَ.','If I get tired, I go to my room to rest.','the boy rests in his room','v',B=>[B,E(120,150,'🛏️',80)+KD(260,'calm','down')]),
+  S('أَعُودُ إِلَيْهِمْ حِينَ أَكُونُ مُسْتَعِدّاً.','I go back to them when I am ready.','the boy rejoins everyone','v',B=>[B,KD(150,'happy','down')+TC(290,'happy','down')+star(215,60,24)])]},
+ doctor:{t:['أَزُورُ الطَّبِيبَ','I visit the doctor'],place:'home',s:[
+  S('أَذْهَبُ إِلَى الطَّبِيبِ لِيَطْمَئِنَّ عَلَيَّ.','I go to the doctor so he can check on me.','the boy goes to the doctor',0,B=>[B,KD(120,'neutral','down')+E(300,130,'🏥',72)]),
+  S('أَجْلِسُ فِي غُرْفَةِ الِانْتِظَارِ مَعَ أُمِّي.','I sit in the waiting room with my mom.','waiting room',0,B=>[B,KD(130,'calm','down')+TC(250,'happy','down')+clock(340,70,34)]),
+  S('الطَّبِيبُ يَنْظُرُ إِلَيَّ وَيَسْمَعُ قَلْبِي.','The doctor looks at me and listens to my heart.','the doctor listens to his heart',0,B=>[B,KD(130,'calm','chest')+TC(280,'happy','down',{hijab:null,kind:'adult'})+E(215,120,'🩺',40)]),
+  S('قَدْ أَشْعُرُ بِالْخَوْفِ، فَأَتَنَفَّسُ بِهُدُوءٍ.','I might feel afraid, so I breathe calmly.','the boy breathes calmly','v',B=>[B,KD(180,'calm','chest',{s:1.05})]),
+  S('أَنْتَهِي مِنَ الزِّيَارَةِ وَأَكُونُ شُجَاعاً.','I finish the visit and I am brave.','the boy is brave','v',B=>[B,KD(170,'happy','up')+star(240,70,30)])]},
+ shop:{t:['أَذْهَبُ إِلَى السُّوقِ','I go to the market'],place:'home',s:[
+  S('أَذْهَبُ إِلَى السُّوقِ مَعَ أُسْرَتِي.','I go to the market with my family.','the family goes shopping',0,B=>[B,KD(130,'happy','down')+TC(250,'happy','down')+E(340,140,'🛒',56)]),
+  S('فِي السُّوقِ أَصْوَاتٌ وَنَاسٌ كَثِيرُونَ.','At the market there are sounds and many people.','a busy market',0,B=>[B,KD(190,'sad','ears')+noise(260,170,1)+FR(340,'neutral','down')]),
+  S('أَبْقَى بِجَانِبِ أُسْرَتِي وَأُمْسِكُ يَدَهَا.','I stay next to my family and hold her hand.','the boy holds a hand','v',B=>[B,KD(150,'calm','reach')+TC(250,'happy','down')]),
+  S('لَا آخُذُ شَيْئاً دُونَ أَنْ أَسْأَلَ.','I do not take anything without asking.','the boy asks before taking','v',B=>[B,KD(130,'calm','raise')+bubble(215,88,'🙋',1)+E(320,150,'🧸',48)]),
+  S('نَشْتَرِي مَا نَحْتَاجُهُ ثُمَّ نَعُودُ إِلَى الْبَيْتِ.','We buy what we need then go home.','they go home','v',B=>[B,KD(130,'happy','down')+TC(250,'happy','down')+E(340,140,'🛍️',52)+star(215,50,24)])]}
+});
+const TIPS={
+ raise:'استعملي بطاقة «يدي» أو إشارة بصرية على الطاولة، وكافئي الانتظار الهادئ فوراً. ابدئي بانتظار قصير (5 ثوانٍ) وزيديه تدريجياً.',
+ listen:'قلّلي المشتتات على الطاولة، واجلسي بالقرب منه، واستعملي إشارة ثابتة للانتباه. مدحي السلوك المحدد: «أعجبني أنك نظرت إليّ».',
+ tidy:'اجعلي الترتيب خطوات مصوّرة معلّقة قرب الحقيبة، وخصّصي مكاناً ثابتاً لكل أداة.',
+ bellst:'درّبيه على الجرس قبل أن يرنّ: «سيرنّ الجرس بعد دقيقة». وفّري سمّاعة أذنين لمن يتأذى من الصوت.',
+ sched:'اجعلي الجدول البصري مرئياً دائماً، وأخبريه بالتغيير مسبقاً قدر الإمكان، واستعملي بطاقة «تغيير» ليتعلم الرمز.',
+ brk:'علّمي بطاقة الاستراحة في وقت هادئ قبل الاحتياج، واجعلي الاستراحة قصيرة ومحددة بمؤقت، وتجنبي استعمالها للهروب من كل المهام.',
+ sayno:'علّمي بديلاً مقبولاً مثل «لا شكراً» أو «بعد قليل» وتمثيلاً بالأدوار مع زميل متعاون قبل التطبيق.',
+ joinplay:'رتّبي صديقاً داعماً مسبقاً، وابدئي بألعاب منظمة بقواعد واضحة، ثم تدرّجي إلى اللعب الحر.',
+ lose:'درّبيه في ألعاب بسيطة بحضور الكبار أولاً، وكافئي الخسارة الهادئة أكثر من الفوز.',
+ sorry:'فرّقي بين الخطأ غير المقصود والمقصود. الاعتذار لفظي أو بإيماءة أو ببطاقة، فلا تفرضي صيغة واحدة.',
+ toilet:'وفّري بطاقة بصرية للحمّام وخطوات غسل اليدين مصوّرة، وتأكدي من وجود وقت ثابت للذهاب لمن يحتاج.',
+ canteen:'تدرّبي معه على الموقف في الصف أولاً (تمثيل شراء) واستعملي نقوداً جاهزة بالعدد الصحيح في البداية.',
+ lineup:'حدّدي له مكاناً بعلامة على الأرض، ويفضّل أن يكون في أول الطابور أو آخره، وكافئي الوقوف الهادئ.',
+ substitute:'أخبري الطالب مسبقاً بالتغيير إن أمكن، واترك للبديلة ورقة قصيرة عن روتينه وما يهدئه.',
+ angry:'علّميه علامات الغضب في جسمه مبكراً، وتدرّبي على التنفس في وقت هادئ قبل التطبيق، واربطيها ببطاقة الاستراحة.',
+ testfear:'خفّفي الضغط بتجهيز مكان هادئ ووقت إضافي إن لزم، ودرّبيه على نماذج قصيرة قبل الاختبار.',
+ homework:'تواصلي مع الأسرة على روتين ثابت ومكان هادئ، ومهام قصيرة مع استراحات، وكافئي البدء لا الإتمام فقط.',
+ finish:'استعملي مؤقتاً بصرياً وإنذاراً قبل النهاية («دقيقتان ثم ننتهي»)، وأعطيه ما يتطلع إليه بعد النشاط.',
+ crowded:'اجعلي له مقعداً بعيداً عن الزحام أو ركناً هادئاً، وسمّاعات أذنين عند الحاجة، ونبّهيه قبل الأنشطة المزدحمة.',
+ sharing:'استعملي مؤقتاً ليرى متى يأتي دوره، وكافئي التشارك فوراً، وقلّلي الأدوات المحدودة في البداية.',
+ morning:'يصلح مع جدول مصوّر على الجدار. شاركيه الأسرة ليطبقوه بنفس الترتيب كل يوم.',
+ sleep:'يصلح مع روتين ثابت وإضاءة هادئة، وإطفاء الشاشات قبل النوم بنصف ساعة على الأقل.',
+ mealtable:'لا تجبريه على تناول ما لا يحبه، وقدّمي طعاماً جديداً بكميات صغيرة بجانب طعام يحبه.',
+ screen:'أنذريه قبل نهاية الوقت بدقيقتين، واستعملي مؤقتاً مرئياً، وجهّزي نشاطاً بديلاً محبباً.',
+ bath:'اشرحي الخطوات بصرياً، وراعي حساسية الماء والصوت، وأعطيه خياراً بسيطاً (صابون أو إسفنجة).',
+ guests:'أخبريه مسبقاً بالزيارة ومن سيأتي، وجهّزي له ركناً هادئاً، ولا تجبريه على السلام الجسدي.',
+ doctor:'اعرضي صوراً أو لعباً تمثّل الزيارة قبلها، وأخبري الطبيب مسبقاً بما يحتاجه الطفل من هدوء.',
+ shop:'حدّدي مهمة صغيرة له (يحمل شيئاً)، ووفّري قائمة مصوّرة، وابدئي بزيارات قصيرة.'
+};
+Object.keys(TIPS).forEach(k=>{if(ST[k])ST[k].tip=TIPS[k]});
 /* which problem uses which story (family / teacher use different problem ids) */
 const MAP_FAM={tantrum:'calm',aggr:'hands',trans:'transition',screen:'screenoff',sib:'turns',words:'kind',home:'help',chores:'help',takes:'turns',selfinj:null};
 const MAP_TEA={tantrum:'calm',aggr:'hands',peer:'hands',trans:'transition',seat:'sit',elope:'sit',refuse:'help',verbal:'kind',takes:'turns',depend:'help'};
@@ -332,7 +474,7 @@ function storyNode(key,origin,fixed,opts){opts=opts||{};
   lvSel.addEventListener('change',()=>{const g=lvSel.value;if(g==='gen'){swap(origin||Object.keys(ST).find(k=>(ST[k].g||'gen')==='gen'))}else swap(Object.keys(ST).find(k=>ST[k].g===g))});
   const ctl=h('div',{class:'row noprint lvrow'},h('span',{class:'small'},u.lvl+': '),lvSel);
   if(st.g!=='gen'){const ks=Object.keys(ST).filter(k=>ST[k].g===st.g);const stSel=h('select',{'aria-label':u.pick,class:'lvsel'},ks.map(k=>h('option',{value:k,...(k===key?{selected:''}:{})},ST[k].t[SL()==='en'?1:0])));stSel.addEventListener('change',()=>swap(stSel.value));ctl.append(stSel)}
-  node.append(h('h3',{},u.title+': '+st.title),fixed?'':ctl,h('p',{class:'muted small'},st.g==='gen'?u.intro:u.introG[st.g]));if(SL()!=='en')node.append(legend());
+  node.append(h('h3',{},u.title+': '+st.title),fixed?'':ctl,h('p',{class:'muted small'},st.g==='gen'?u.intro:u.introG[st.g]));if(opts.showTip&&ST[key]&&ST[key].tip)node.append(h('div',{class:'noprint',style:'margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff6d6;color:#4a3b00;border:1px solid #e8c95a;font-size:.9rem'},h('b',{text:'💡 نصيحة للمعلم: '}),ST[key].tip));if(SL()!=='en')node.append(legend());
   const grid=h('div',{class:'grid'});
   const pics=(opts.pics&&opts.pics[key])||opts.pics&&opts.pics.__one||{};
   const showImg=(pic,src)=>{pic.replaceChildren();const im=document.createElement('img');im.className='up';im.alt='';im.src=src;pic.append(im)};
@@ -359,5 +501,5 @@ function storyNode(key,origin,fixed,opts){opts=opts||{};
     h('button',{type:'button',class:'btn sm ghost',onclick:()=>{copyText(promptText(st));toast(u.pc)}},u.prompt)),
     h('p',{class:'muted small noprint'},u.note));
   return node}
-window.STORY={has:id=>!!storyKey(id),key:storyKey,node:id=>storyNode(storyKey(id)),nodeByKey:(k,o,f,op)=>storyNode(k,o,f,op),catalog:()=>Object.keys(ST).map(k=>({key:k,g:ST[k].g||'gen',p:ST[k].place==='home'?'home':'school',title:ST[k].t[0]})),keys:()=>Object.keys(ST),_svgs:key=>story(key).scenes.map(s=>s.svg),label:()=>tt().title};
+window.STORY={has:id=>!!storyKey(id),key:storyKey,node:id=>storyNode(storyKey(id)),nodeByKey:(k,o,f,op)=>storyNode(k,o,f,op),catalog:()=>Object.keys(ST).map(k=>({key:k,hasTip:!!ST[k].tip,g:ST[k].g||'gen',p:ST[k].place==='home'?'home':'school',title:ST[k].t[0]})),keys:()=>Object.keys(ST),_svgs:key=>story(key).scenes.map(s=>s.svg),label:()=>tt().title};
 })();
