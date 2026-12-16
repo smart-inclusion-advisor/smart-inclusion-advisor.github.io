@@ -78,8 +78,8 @@ if(M&&['owners','ratings','teachers'].includes(tab))tab='cases';if(!M&&OF==='__n
     H('div',{class:'stats'},
       ...[['فتح صفحة الأسرة',cnt('parent','open')],['وصل إلى نتيجة (أسر)',cnt('parent','result')],['أرسل حالة (أسر)',cnt('parent','send')],['حالات جديدة',cs.filter(c=>c.status==='new').length],['حالات قيد المتابعة',cs.filter(c=>c.status==='follow').length],['إجمالي الحالات',cs.length],['متوسط التقييم',avg],['عدد التقييمات',rt.length]].map(([t,n])=>H('div',{class:'stat'},H('b',{text:n}),t))),
     M?'':H('div',{class:'row'},H('span',{class:'small'},'عرض بيانات: '),H('select',{onchange:e=>{OF=e.target.value;draw()}},H('option',{value:'',...(OF===''?{selected:''}:{})},'كل المعلمين'),RAW.ow.map(o=>H('option',{value:o.code,...(OF===o.code?{selected:''}:{})},o.name)),H('option',{value:'none',...(OF==='none'?{selected:''}:{})},'بدون رمز معلم'))),
-    H('div',{class:'tabs'},...[['cases','الحالات'],['owners','معلمو الدمج'],['ratings','التقييمات والملاحظات'],['teachers','المعلمون المستخدمون'],['stories','القصص وتغيير الصور'],['problems','المشكلات الأكثر تكراراً']].filter(([k])=>!M||k==='cases'||k==='problems'||k==='stories').map(([k,t])=>H('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},t))),
-    tab==='stories'?storiesView():tab==='owners'?ownersView():tab==='cases'?casesView():tab==='ratings'?ratingsView():tab==='teachers'?teachersView():problemsView())}
+    H('div',{class:'tabs'},...[['cases','الحالات'],['stats','الإحصاءات والتقرير'],['owners','معلمو الدمج'],['ratings','التقييمات والملاحظات'],['teachers','المعلمون المستخدمون'],['stories','القصص وتغيير الصور'],['problems','المشكلات الأكثر تكراراً']].filter(([k])=>!M||k==='cases'||k==='problems'||k==='stories'||k==='stats').map(([k,t])=>H('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;draw()}},t))),
+    tab==='stories'?storiesView():tab==='stats'?statsView():tab==='owners'?ownersView():tab==='cases'?casesView():tab==='ratings'?ratingsView():tab==='teachers'?teachersView():problemsView())}
 function casesView(){const {cs,nt}=D;const w=H('div');if(!cs.length)w.append(H('p',{class:'muted',text:'لا توجد حالات بعد.'}));
   cs.forEach(c=>{const ns=nt.filter(n=>n.case_id===c.id);
     const sel=H('select',{},Object.entries(ST).map(([k,t])=>H('option',{value:k,...(k===c.status?{selected:''}:{})},t)));
@@ -108,6 +108,33 @@ function storiesView(){const cat=STORY.catalog(),G={asd:'اضطراب طيف ا�
   const sel=H('select',{},H('option',{value:''},'— اختاري قصة —'),[['عام · المدرسة',x=>x.g==='gen'&&x.p==='school'],['عام · المنزل',x=>x.g==='gen'&&x.p==='home'],[G.asd,x=>x.g==='asd'],[G.id,x=>x.g==='id']].map(([lb,fl])=>H('optgroup',{label:lb},cat.filter(fl).map(x=>H('option',{value:x.key},x.title)))));
   sel.addEventListener('change',async()=>{pv.replaceChildren();if(sel.value)pv.append(await picNode(sel.value))});
   return H('div',{class:'panel'},H('h3',{text:'القصص الاجتماعية وتغيير الصور'}),H('p',{class:'small muted',text:'اختاري قصة، ثم اضغطي «غيّر الصورة» تحت أي مشهد واختاري صورة، ثم «احفظ». تُطبَّق الصورة على القصة عند جميع المعلمين والأسر. «الرسم الأصلي» يعيد الرسم الأصلي. هذا التغيير لكِ وحدك.'}),H('div',{class:'row'},sel),pv)}
+let SP='month';
+function statsView(){const R=RAW,now=Date.now(),ms=SP==='week'?7*864e5:SP==='month'?30*864e5:1e15,inP=x=>now-new Date(x.created_at).getTime()<=ms;
+  const cs=R.cs.filter(inP),ev=R.ev.filter(inP),rt=R.rt.filter(inP),cnt=(s,e)=>ev.filter(x=>x.source===s&&x.event===e).length;
+  const rated=rt.filter(r=>r.stars),avg=rated.length?(rated.reduce((a,b)=>a+b.stars,0)/rated.length).toFixed(1):'—';
+  const hl=rt.filter(r=>r.helpful),hp=hl.length?Math.round(hl.filter(r=>r.helpful==='yes').length/hl.length*100)+'٪':'—';
+  const by=(arr,fn)=>{const m={};arr.forEach(x=>{const k=fn(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const bars=(rows,tot)=>H('div',{},rows.slice(0,8).map(([k,n])=>H('div',{class:'small',style:'margin:4px 0'},H('div',{text:k+' ('+n+')'}),H('div',{style:'height:8px;border-radius:4px;background:var(--line,#ddd)'},H('div',{style:'height:8px;border-radius:4px;background:var(--accent,#0e7c86);width:'+Math.round(n/Math.max(1,tot)*100)+'%'})))));
+  const k=(n,t)=>H('div',{class:'stat'},H('b',{text:String(n)}),H('span',{text:t}));
+  const days=[];for(let i=13;i>=0;i--){const d=new Date(now-i*864e5);days.push(d.toISOString().slice(0,10))}
+  const dc=days.map(d=>R.ev.filter(e=>e.event==='open'&&String(e.created_at).slice(0,10)===d).length),mx=Math.max(1,...dc);
+  const sel=H('select',{onchange:e=>{SP=e.target.value;draw()}},[['week','آخر 7 أيام'],['month','آخر 30 يوماً'],['all','الكل']].map(([v,t])=>H('option',{value:v,...(v===SP?{selected:''}:{}),text:t})));
+  const st=x=>cs.filter(c=>c.status===x).length;
+  const top=(rows)=>rows.slice(0,3).map(([a,n])=>a+' ('+n+')').join('، ')||'—';
+  const rep=['تقرير مستشار الدمج الذكي ('+({week:'آخر 7 أيام',month:'آخر 30 يوماً',all:'كل الفترة'}[SP])+')','إعداد: مي صبحي',
+    'فتح صفحة الأسرة: '+cnt('parent','open')+' · وصل إلى نتيجة: '+cnt('parent','result')+' · أرسل حالة: '+cnt('parent','send'),
+    'فتح صفحة المعلمين: '+cnt('teacher','open'),
+    'الحالات: '+cs.length+' (جديدة '+st('new')+'، قيد المتابعة '+st('follow')+'، تحسّنت '+st('improved')+'، مغلقة '+st('closed')+')',
+    'أكثر المشكلات: '+top(by(cs,c=>c.problem)),'أكثر الوظائف السلوكية: '+top(by(cs,c=>c.fn)),
+    'متوسط التقييم: '+avg+' · وجدوا الاقتراحات مفيدة: '+hp].join('\n');
+  const csv=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['التاريخ','المصدر','المشكلة','الوظيفة','المرحلة','الحالة','المعلم المسؤول'].map(q).join(',')].concat(cs.map(c=>[String(c.created_at).slice(0,10),c.source,c.problem,c.fn,c.grade,c.status,c.owner_code||''].map(q).join(',')));
+    const b=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sia-stats.csv';document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000)};
+  return H('div',{},H('div',{class:'panel'},H('div',{class:'row'},H('h3',{text:'الإحصاءات والتقرير'}),sel)),
+    H('div',{class:'stats'},k(cnt('parent','open'),'فتح صفحة الأسرة'),k(cnt('parent','send'),'أرسل حالة (أسر)'),k(cnt('teacher','open'),'فتح صفحة المعلمين'),k(cs.length,'حالات'),k(st('follow'),'قيد المتابعة'),k(st('improved'),'تحسّنت'),k(avg,'متوسط التقييم'),k(hp,'وجدوها مفيدة')),
+    H('div',{class:'panel'},H('h3',{text:'فتح الصفحات آخر 14 يوماً'}),H('div',{style:'display:flex;align-items:flex-end;gap:3px;height:70px',role:'img','aria-label':dc.join('، ')},dc.map(n=>H('i',{title:String(n),style:'flex:1;background:var(--accent,#0e7c86);border-radius:3px 3px 0 0;height:'+Math.max(3,n/mx*100)+'%'})))),
+    H('div',{class:'panel'},H('h3',{text:'المشكلات حسب النوع'}),bars(by(cs,c=>c.problem),cs.length)),
+    H('div',{class:'panel'},H('h3',{text:'الوظيفة السلوكية المرجّحة'}),bars(by(cs,c=>c.fn),cs.length)),
+    H('div',{class:'panel'},H('h3',{text:'التقرير'}),H('div',{class:'out',style:'white-space:pre-wrap',text:rep}),H('div',{class:'row'},H('button',{onclick:async function(){try{await navigator.clipboard.writeText(rep);this.textContent='تم النسخ'}catch(e){}}},'نسخ التقرير'),H('button',{class:'ghost',onclick:csv},'تنزيل CSV'))))}
 function ratingsView(){const w=H('div');if(!D.rt.length)w.append(H('p',{class:'muted',text:'لا توجد تقييمات بعد.'}));
   const L={yes:'أفادني كثيراً',some:'نوعاً ما',no:'لم يفدني'};D.rt.forEach(r=>w.append(H('div',{class:'case'},H('span',{class:'tag',text:r.source==='parent'?'ولي أمر':'معلم'}),H('b',{text:'★'.repeat(r.stars||0)}),H('span',{class:'muted small',text:' '+(L[r.helpful]||'')+' · '+new Date(r.created_at).toLocaleDateString('ar')}),r.comment&&H('p',{text:r.comment}))));return w}
 function teachersView(){const m={};D.ev.filter(e=>e.source==='teacher').forEach(e=>{const n=e.teacher_name||'(بدون اسم)';const o=m[n]||(m[n]={open:0,result:0,send:0,rate:0,last:e.created_at,probs:{}});o[e.event]=(o[e.event]||0)+1;if(e.created_at>o.last)o.last=e.created_at;if(e.event==='result'&&e.problem)o.probs[e.problem]=(o.probs[e.problem]||0)+1});

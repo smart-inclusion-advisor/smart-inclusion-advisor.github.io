@@ -469,7 +469,7 @@ const SAFETY=[
 const safetyScan=txt=>SAFETY.filter(s=>s.re.test(txt)).map(s=>s.t);
 
 /* ---------- tabs ---------- */
-const TABS=[['chat','المساعد'],['cases','حالاتي'],['stats','الإحصاءات'],['forms','النماذج'],['family','الأسرة'],['coord','للمنسقة']];
+const TABS=[['chat','المساعد'],['cases','حالاتي'],['forms','النماذج'],['family','الأسرة'],['coord','للمنسقة']];
 const RENDER={};let curTab='chat';
 function buildTabs(){
   const nav=$('#tabs');nav.replaceChildren();
@@ -837,7 +837,7 @@ function menuMain(first){
     first&&h('p',{text:'أنا مستشار الدمج الذكي، أساعدك على حل المشكلات السلوكية للطلاب بطرق علمية.'}),
     first&&h('p',{text:'لا أطلب اسم الطالب، ويكفي رمز مثل «أ» لحماية خصوصيته.'}),
     first&&h('p',{text:'ماذا تريد اليوم؟'})));
-  ask({kind:'choice',options:opts([['مشكلة سلوكية لدى طالب','p'],['استبيان للمعلمين','s'],['إحصاءات ومتابعة','st'],['نموذج أو خطة جاهزة','f'],['نصيحة سريعة','t']]),
+  ask({kind:'choice',options:opts([['مشكلة سلوكية لدى طالب','p'],['استبيان للمعلمين','s'],['نموذج أو خطة جاهزة','f'],['نصيحة سريعة','t']]),
     handler:v=>{
       if(v==='p')return askProblem();
       if(v==='t')return tipMenu();
